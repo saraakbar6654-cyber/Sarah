@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التجربة 4 · تتبّع اليد</title><link rel="stylesheet" href="shared.css">
+<style>body{overflow:hidden;background:#0f1f3d}#cv{position:fixed;inset:0;width:100%;height:100%}#video{display:none}#start{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:60}</style></head>
+<body>
+<div class="bar"><button class="btn alt" onclick="history.length>1?history.back():location.href='index.html'">↩ العودة</button><span class="title">مايسترو النور</span><button class="btn alt" data-listen>🔊</button></div>
+<video id="video" playsinline muted></video><canvas id="cv"></canvas>
+<button id="start" class="btn">✋ ابدأ تشغيل الكاميرا</button>
+<div class="bubble"><img src="img/battoor.png" alt="بطّور"><div class="say">ارفع يدك أمام الكاميرا الأمامية.</div></div>
+<div id="diag" class="diag" style="display:none"></div>
+<script src="shared.js"></script>
+<script type="module">
+import {FilesetResolver, HandLandmarker} from './mp/vision_bundle.mjs';
+const cv=document.getElementById('cv'), cx=cv.getContext('2d'), video=document.getElementById('video');
+const bat=new Image(); bat.src='img/battery.jpg'; const bulb=new Image(); bulb.src='img/bulb.jpg';
+let lm=null, grabbed=false, done=false, endP={x:0.55,y:0.32}, hand=null;
+function size(){ cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio; }
+addEventListener('resize',size); size();
+const T={batt:{x:0.72,y:0.55}, bulbT:{x:0.22,y:0.55}};  // نسب من عرض الشاشة وارتفاعها
+async function init(){
+  const fs=await FilesetResolver.forVisionTasks('mp/wasm');
+  const opts=d=>({baseOptions:{modelAssetPath:'mp/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:1});
+  try{ lm=await HandLandmarker.createFromOptions(fs,opts('GPU')); BXR.log('delegate GPU'); }
+  catch(e){ lm=await HandLandmarker.createFromOptions(fs,opts('CPU')); BXR.log('delegate CPU'); }
+}
+document.getElementById('start').onclick=async()=>{
+  document.getElementById('start').style.display='none';
+  BXR.say('لحظة، أجهّز الكاميرا...',false);
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});
+    video.srcObject=st; await video.play(); await init();
+    BXR.say('اقرص بإصبعين لتمسك طرف السلك الذهبي، ثم حرّكه إلى أعلى المصباح ليكتمل الطريق.');
+    loop();
+  }catch(e){ BXR.say('لم تعمل الكاميرا: '+e.name,false); BXR.log('error '+e); }
+};
+function draw(){
+  const W=cv.width,H=cv.height; cx.save();
+  // الفيديو كمرآة بإضاءة خافتة
+  cx.translate(W,0); cx.scale(-1,1); cx.globalAlpha=0.35; cx.drawImage(video,0,0,W,H); cx.restore(); cx.globalAlpha=1;
+  const s=Math.min(W,H)*0.28;
+  const card=(img,p,glow)=>{ const x=p.x*W-s/2,y=p.y*H-s/2; cx.save(); if(glow){cx.shadowColor='#ffc400';cx.shadowBlur=60;} cx.beginPath(); cx.roundRect(x,y,s,s,s*0.12); cx.clip(); cx.drawImage(img,x,y,s,s); cx.restore(); };
+  card(bat,T.batt,false); card(bulb,T.bulbT,done);
+  // سلك ثابت يصل الطرف السفلي للبطارية بالمصباح، وسلك ثانٍ يوصله التلميذ ليكتمل الطريق
+  cx.lineCap='round'; cx.lineWidth=s*0.07; cx.strokeStyle='#1f5fa8';
+  const b1={x:T.batt.x*W-s*0.5,y:T.batt.y*H+s*0.35}, b2={x:T.bulbT.x*W+s*0.5,y:T.bulbT.y*H+s*0.35};
+  cx.beginPath(); cx.moveTo(b1.x,b1.y); cx.bezierCurveTo(b1.x,b1.y+s*0.5,b2.x,b2.y+s*0.5,b2.x,b2.y); cx.stroke();
+  const a={x:T.batt.x*W-s*0.55,y:T.batt.y*H-s*0.2}, e={x:endP.x*W,y:endP.y*H};
+  cx.strokeStyle='#c0392b'; cx.beginPath(); cx.moveTo(a.x,a.y);
+  cx.bezierCurveTo(a.x-s*0.4,a.y-s*0.6,e.x+s*0.4,e.y-s*0.6,e.x,e.y); cx.stroke();
+  cx.fillStyle=grabbed?'#fff2a8':'#f5b82e'; cx.beginPath(); cx.arc(e.x,e.y,s*0.09,0,7); cx.fill();
+  if(hand){ const p=hand[8]; cx.fillStyle='rgba(255,255,255,.9)'; cx.beginPath(); cx.arc((1-p.x)*W,p.y*H,s*0.05,0,7); cx.fill(); }
+}
+let lastT=-1;
+function loop(){
+  if(video.readyState>=2 && lm && video.currentTime!==lastT){
+    lastT=video.currentTime;
+    const r=lm.detectForVideo(video,performance.now());
+    hand=r.landmarks&&r.landmarks[0]||null;
+    if(hand && !done){
+      const th=hand[4], ix=hand[8], wr=hand[0], mid=hand[9];
+      const span=Math.hypot(wr.x-mid.x,wr.y-mid.y)||0.1;
+      const pinch=Math.hypot(th.x-ix.x,th.y-ix.y)/span < 0.35;
+      const px=1-(th.x+ix.x)/2, py=(th.y+ix.y)/2;
+      if(pinch && !grabbed && Math.hypot(px-endP.x,py-endP.y)<0.12){ grabbed=true; BXR.say('أمسكت السلك! حرّكه إلى المصباح.',false); }
+      if(grabbed){ endP={x:px,y:py}; }
+      if(grabbed && !pinch){ grabbed=false;
+        if(Math.hypot(endP.x-(T.bulbT.x+0.08),endP.y-(T.bulbT.y-0.08))<0.12){ done=true; endP={x:T.bulbT.x+0.08,y:T.bulbT.y-0.08}; BXR.say('أحسنت يا مايسترو! اكتمل الطريق من البطارية إلى المصباح ثم إلى البطارية، فأضاء المصباح.'); }
+        else BXR.say('تركت السلك بعيدًا عن المصباح. أمسكه مرة أخرى.',false);
+      }
+    }
+  }
+  draw(); requestAnimationFrame(loop);
+}
+</script>
+</body></html>

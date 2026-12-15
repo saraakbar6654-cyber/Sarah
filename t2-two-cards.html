@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التجربة 2 · بطاقتان معًا</title><link rel="stylesheet" href="shared.css">
+<script src="lib/aframe-v1.5.0.min.js"></script><script src="lib/mindar-image-aframe.prod.js"></script>
+<style>body{overflow:hidden;background:#000}</style>
+<script>
+// يرسم «طريقًا مضيئًا» بين البطاقتين حين تراهما الكاميرا معًا
+AFRAME.registerComponent('bridge',{
+  init(){
+    this.a=document.getElementById('ta'); this.b=document.getElementById('tb');
+    this.va=false; this.vb=false; this.both=false;
+    this.a.addEventListener('targetFound',()=>{this.va=true;this.update2()}); this.a.addEventListener('targetLost',()=>{this.va=false;this.update2()});
+    this.b.addEventListener('targetFound',()=>{this.vb=true;this.update2()}); this.b.addEventListener('targetLost',()=>{this.vb=false;this.update2()});
+    const geo=new THREE.CylinderGeometry(1,1,1,16); geo.rotateX(Math.PI/2);
+    this.mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xffc861,emissive:0xffa000,emissiveIntensity:2}));
+    this.mesh.visible=false; this.el.object3D.add(this.mesh);
+    this.pa=new THREE.Vector3(); this.pb=new THREE.Vector3();
+  },
+  update2(){
+    const n=(this.va?1:0)+(this.vb?1:0);
+    BXR.log('visible cards: '+n);
+    if(n===2 && !this.both){ this.both=true; BXR.say('رائع! أرى البطاقتين معًا، فاكتمل الطريق المضيء بينهما.'); }
+    else if(n<2 && this.both){ this.both=false; BXR.say('انقطع الطريق! أعد البطاقتين أمام الكاميرا.'); }
+    else if(n===1 && !this.both) BXR.say('أرى بطاقة واحدة. أين البطاقة الثانية؟', false);
+    document.getElementById('count').textContent=n;
+  },
+  tick(){
+    const show=this.va&&this.vb; this.mesh.visible=show; if(!show) return;
+    this.a.object3D.getWorldPosition(this.pa); this.b.object3D.getWorldPosition(this.pb);
+    this.el.object3D.worldToLocal(this.pa); this.el.object3D.worldToLocal(this.pb);
+    this.mesh.position.copy(this.pa).add(this.pb).multiplyScalar(0.5);
+    const L=this.pa.distanceTo(this.pb), r=L*0.035; this.mesh.scale.set(r,r,L); this.mesh.lookAt(this.pb);
+  }
+});
+</script></head>
+<body>
+<div class="bar"><button class="btn alt" onclick="history.length>1?history.back():location.href='index.html'">↩ العودة</button><span class="title">بطاقتان معًا · <span id="count">0</span>/2</span><button class="btn alt" data-listen>🔊</button></div>
+<div class="bubble"><img src="img/battoor.png" alt="بطّور"><div class="say">ضع بطاقة المطبخ وبطاقة الكورنيش متجاورتين، ووجّه الكاميرا إليهما.</div></div>
+<a-scene mindar-image="imageTargetSrc: targets/card_ab.mind; maxTrack: 2; uiScanning: no; uiLoading: yes; filterMinCF:0.0001; filterBeta:0.001" color-space="sRGB" renderer="colorManagement: true" vr-mode-ui="enabled: false" xr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+  <a-entity light="type: hemisphere; intensity: 1.2"></a-entity>
+  <a-entity bridge></a-entity>
+  <a-entity id="ta" mindar-image-target="targetIndex: 0">
+    <a-sphere radius="0.08" position="0 0 0.08" material="color:#ffd36b; emissive:#ffb000; emissiveIntensity:1.5"></a-sphere>
+  </a-entity>
+  <a-entity id="tb" mindar-image-target="targetIndex: 1">
+    <a-sphere radius="0.08" position="0 0 0.08" material="color:#7fe3ff; emissive:#18a0d8; emissiveIntensity:1.5"></a-sphere>
+  </a-entity>
+</a-scene>
+<script src="shared.js"></script><div id="diag" class="diag" style="display:none"></div>
+</body></html>

@@ -1,0 +1,17 @@
+@font-face{font-family:"Baloo Bhaijaan 2";src:url(fonts/baloo_bhaijaan2_arabic.woff2) format("woff2");font-weight:400 800}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal_400_arabic.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal_700_arabic.woff2) format("woff2");font-weight:700}
+:root{--navy:#0f1f3d;--gold:#f5b82e;--mint:#2bb673;--sky:#1ea5d6;--violet:#7b4fd6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Tajawal,sans-serif;font-size:22px;line-height:1.6;color:var(--navy);background:#fff6e5}
+h1,h2,.title{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;line-height:1.3;margin:.2em 0}
+.bar{position:fixed;top:0;right:0;left:0;z-index:50;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(180deg,rgba(15,31,61,.92),rgba(15,31,61,.75));color:#fff}
+.bar .title{font-size:24px;color:var(--gold)}
+.btn{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:22px;border:0;border-radius:999px;padding:10px 22px;color:#fff;background:linear-gradient(180deg,#ffd36b,#e9a10c);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.25);text-shadow:0 1px 1px rgba(0,0,0,.3);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:52px}
+.btn.alt{background:linear-gradient(180deg,#5fd0ff,#1784c7)}
+.btn.ok{background:linear-gradient(180deg,#6fe3a4,#1f9d5c)}
+.bubble{position:fixed;bottom:16px;right:16px;left:16px;z-index:40;display:flex;gap:12px;align-items:flex-end}
+.bubble img{width:96px;height:96px;flex:0 0 auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.bubble .say{background:#fff;border-radius:24px;padding:14px 18px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:24px;font-weight:700;flex:1;border:3px solid var(--gold)}
+.diag{font-size:15px;direction:ltr;text-align:left;background:#0f1f3d;color:#cfe;padding:8px 12px;border-radius:12px;white-space:pre-wrap;margin-top:12px}

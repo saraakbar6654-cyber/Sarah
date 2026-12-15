@@ -1,0 +1,13 @@
+/* مساعد بطّور – يعمل داخل EPUB3. بلا direction/unicode-bidi لأن EPUBCheck يرفضهما */
+#bt-fab{position:fixed;bottom:16px;left:16px;z-index:9999;width:84px;height:84px;border-radius:50%;border:4px solid #f5b82e;background:#fff;padding:0;box-shadow:0 8px 20px rgba(15,31,61,.35);cursor:pointer}
+#bt-fab img{width:100%;height:100%;border-radius:50%}
+#bt-panel{position:fixed;bottom:110px;left:12px;right:12px;max-width:520px;z-index:9999;background:#fff;border-radius:24px;border:3px solid #f5b82e;box-shadow:0 14px 34px rgba(15,31,61,.35);padding:14px;font-family:Tajawal,sans-serif;font-size:20px;color:#0f1f3d;display:none}
+#bt-panel.open{display:block}
+#bt-panel h3{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;margin:0 0 6px;font-size:24px}
+#bt-answer{background:#fff6e5;border-radius:16px;padding:10px 12px;min-height:56px;margin:8px 0;line-height:1.6}
+.bt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.bt-chip{border:0;border-radius:999px;padding:8px 14px;background:#e6f6ff;color:#0f1f3d;font-family:inherit;font-size:18px;cursor:pointer}
+.bt-row{display:flex;gap:8px;margin-top:8px}
+#bt-q{flex:1;font-family:inherit;font-size:20px;border:2px solid #cfd8e6;border-radius:14px;padding:8px 10px}
+.bt-btn{border:0;border-radius:999px;padding:8px 16px;font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:20px;color:#fff;background:linear-gradient(180deg,#ffd36b,#e9a10c);cursor:pointer}
+.bt-note{font-size:14px;color:#5b6b85;margin-top:6px}
