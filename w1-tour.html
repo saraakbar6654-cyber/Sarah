@@ -76,6 +76,24 @@
       .task h2 {
         font-size: 26px;
       }
+      .zoom {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+      .zoom img {
+        width: min(340px, 100%);
+        border-radius: 18px;
+        border: 4px solid var(--gold);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      }
+      .zoom span {
+        flex: 1;
+        min-width: 200px;
+        font-weight: 700;
+      }
       .opts {
         display: grid;
         gap: 10px;
@@ -140,6 +158,31 @@
           opacity: 1;
         }
       }
+      #start {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(15, 31, 61, 0.9);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        color: #fff;
+        text-align: center;
+        padding: 20px;
+      }
+      #start img {
+        width: 150px;
+      }
+      #start h1 {
+        color: var(--gold);
+      }
+      #vnote {
+        font-size: 17px;
+        max-width: 540px;
+        color: #ffe9a8;
+      }
       .credit {
         font-size: 14px;
         color: #5a6b85;
@@ -177,6 +220,13 @@
         skybox.blockadelabs.com
       </p>
     </main>
+    <div id="start">
+      <img src="img/battoor.png" alt="بطّور" />
+      <h1>جولة بيت بطّور 360</h1>
+      <p>تجوّل في غرف بيتي، وساعدني أن أفحص أمان الكهرباء.</p>
+      <button class="btn" id="go">🔊 ابدأ الجولة مع بطّور</button>
+      <div id="vnote"></div>
+    </div>
     <div class="bubble">
       <img src="img/battoor.png" alt="بطّور" />
       <div class="say">
@@ -189,12 +239,14 @@
         {
           id: "07c6634c1c1cba3a7fd30e3872be7990",
           name: "🍳 المطبخ",
-          look: "انظر حولك في المطبخ، وابحث عن الأجهزة التي تعمل بالكهرباء وعن المقبس.",
-          q: "أحمد غسل يديه وما زالتا مبللتين، ويريد أن يشغّل الخلاط. ماذا يفعل؟",
+          look: "انظر حولك في المطبخ: أين الموقد؟ وأين النافذة؟ ثم انظر إلى الصورة القريبة.",
+          img: "q05_wet_hands.jpg",
+          cap: "صورة قريبة: يدان مبللتان قرب جهاز موصول بالكهرباء.",
+          q: "غسل أحمد يديه في المطبخ وما زالتا مبللتين، ويريد أن يلمس جهازًا موصولًا بالكهرباء. ماذا يفعل؟",
           o: [
-            "يجفّف يديه جيدًا أولًا، ثم يشغّله",
-            "يشغّله بسرعة قبل أن تجفّ يداه",
-            "يطلب من أخيه الصغير أن يشغّله",
+            "يجفّف يديه جيدًا أولًا، ثم يلمسه",
+            "يلمسه بسرعة قبل أن تجفّ يداه",
+            "يطلب من أخيه الصغير أن يلمسه",
           ],
           a: 0,
           why: "الماء يوصل الكهرباء، فاليد المبللة قد تنقل الكهرباء إلى الجسم. لذلك نجفّف أيدينا قبل لمس أي جهاز.",
@@ -202,7 +254,9 @@
         {
           id: "18cf766af2fe91a9ea27c004c5a3b686",
           name: "🛋️ المجلس",
-          look: "انظر إلى المصابيح والمقابس في المجلس. كم مصباحًا تجد؟",
+          look: "انظر حولك في المجلس: كم مصباحًا تجد؟ ثم انظر إلى الصورة القريبة لسلك المصباح.",
+          img: "q20_d_damaged_cable.jpg",
+          cap: "صورة قريبة: سلك تقشّر غلافه فظهر النحاس من داخله.",
           q: "رأت مريم سلك المصباح مقشورًا ويظهر النحاس من داخله. ماذا تفعل؟",
           o: [
             "تلمسه لتتأكد هل فيه كهرباء",
@@ -215,7 +269,9 @@
         {
           id: "b28156ad8b499997c36384a8b475de01",
           name: "🛏️ غرفة الدراسة",
-          look: "ابحث في غرفة الدراسة عن المقبس، وعن الأجهزة التي تحتاج شحنًا.",
+          look: "انظر حولك في غرفة الدراسة: أين المكتب؟ ثم انظر إلى الصورة القريبة للمقبس.",
+          img: "q19_charger_desk.jpg",
+          cap: "صورة قريبة: مقبس على المكتب موصول به شاحن ومصباح.",
           q: "وصل يوسف الشاحن والمصباح والتلفاز والمدفأة كلها في مقبس واحد. ما الصواب؟",
           o: [
             "يضيف جهازًا آخر لأن المقبس ما زال يعمل",
@@ -228,15 +284,17 @@
         {
           id: "014f1cb570da5be5e03eab065c7a91b2",
           name: "🌴 الحوش",
-          look: "انظر إلى الحوش من حولك وإلى السماء. أين يمكن أن توجد أسلاك الكهرباء خارج البيت؟",
-          q: "علقت طائرة فهد الورقية قرب أسلاك الكهرباء. ماذا يفعل؟",
+          look: "انظر حولك في الحوش وإلى السماء. ثم انظر إلى الصورة القريبة: ماذا وجد فهد على الأرض؟",
+          img: "q12_broken_wire.jpg",
+          cap: "صورة قريبة: سلك كهربائي مقطوع على الأرض.",
+          q: "بعد هبوب ريح قوية، وجد فهد سلكًا كهربائيًا مقطوعًا في الحوش. ماذا يفعل؟",
           o: [
-            "يتركها ويخبر شخصًا بالغًا",
-            "يصعد السلّم ليأخذها",
-            "يرمي عليها حجرًا لتسقط",
+            "يبتعد عنه ويخبر شخصًا بالغًا فورًا",
+            "يرفعه بعصا ليبعده عن الطريق",
+            "يلمسه بحذائه ليعرف هل فيه كهرباء",
           ],
           a: 0,
-          why: "أسلاك الكهرباء في الخارج قوية وخطيرة جدًا. لا نقترب منها أبدًا، ونترك الأمر للكبار والمختصين.",
+          why: "قد يكون في السلك المقطوع كهرباء قوية، ولا نعرف ذلك بالنظر. لذلك لا نقترب منه ولا نلمسه بأي شيء، ونخبر الكبار ليتصلوا بالمختصين.",
         },
       ];
       const KEY = "bxr_w1_tour"; // يحفظ النجوم فقط على هذا الجهاز، بلا أي بيانات شخصية
@@ -253,8 +311,9 @@
         cur = i;
         const r = ROOMS[i];
         $("#pano").src = "https://skybox.blockadelabs.com/e/" + r.id;
-        $("#task").innerHTML =
-          `<h2>${r.name}</h2><p>🔍 ${r.look}</p><p><b>❓ ${r.q}</b></p>
+        $("#task").innerHTML = `<h2>${r.name}</h2><p>🔍 ${r.look}</p>
+   <div class="zoom"><img src="img/w1/${r.img}" alt="${r.cap}"><span>🔎 ${r.cap}</span></div>
+   <p><b>❓ ${r.q}</b></p>
    <div class="opts">${r.o.map((t, k) => `<button class="opt" onclick="pick(${k})">${t}</button>`).join("")}</div>
    <div class="why" id="why"></div>`;
         chips();
@@ -288,7 +347,33 @@
           BXR.say("أحسنت! " + r.why + " والآن أنت حارس الأمان في بيت بطّور!");
         } else BXR.say("أحسنت! " + r.why);
       }
-      go(0);
+      // الصوت لا يعمل في المتصفحات إلا بعد لمسة من المستخدم، لذلك نبدأ بزر
+      function hasAr() {
+        return (
+          "speechSynthesis" in window &&
+          speechSynthesis.getVoices().some((v) => /^ar/i.test(v.lang))
+        );
+      }
+      function vcheck() {
+        const n = $("#vnote");
+        if (!n) return;
+        if (!("speechSynthesis" in window))
+          n.textContent =
+            "هذا المتصفح لا يدعم الصوت، فاقرأ كلام بطّور في الفقاعة.";
+        else if (!hasAr())
+          n.textContent =
+            "تنبيه: لا يوجد صوت عربي في هذا الجهاز. الصوت العربي موجود في الآيباد والآيفون. وعلى Windows أضف اللغة العربية مع ميزة الكلام من إعدادات الوقت واللغة.";
+        else n.textContent = "";
+      }
+      if ("speechSynthesis" in window) {
+        speechSynthesis.onvoiceschanged = vcheck;
+      }
+      setTimeout(vcheck, 800);
+      chips();
+      $("#go").onclick = () => {
+        $("#start").remove();
+        go(0);
+      };
     </script>
   </body>
 </html>
