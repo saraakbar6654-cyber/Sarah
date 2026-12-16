@@ -5,6 +5,8 @@
 <body>
 <div class="bar"><span class="title">Battoor XR · النموذج التجريبي</span><button class="btn alt" onclick="BXR.say(document.querySelector('#intro').textContent)">🔊 استمع</button></div>
 <main>
+<div style="text-align:center;margin:0 0 6px"><img src="img/battoor/welcome.png" alt="بطّور يقول: مرحبًا يا بطل!" style="width:min(300px,70vw);animation:bxrhi 2.4s ease-in-out infinite;transform-origin:50% 100%"></div>
+<style>@keyframes bxrhi{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-3deg) translateY(-6px)}75%{transform:rotate(3deg) translateY(-6px)}}@media (prefers-reduced-motion:reduce){[style*=bxrhi]{animation:none!important}}</style>
 <h1>اختبار التوافق قبل بناء العوالم</h1>
 <p id="intro">هذه أربع تجارب قصيرة نختبر بها الكاميرا والواقع المعزز وتتبّع اليد على أجهزتك. اطبعي صفحة البطاقات أولًا، ثم جرّبي كل تجربة وصوّري الشاشة.</p>
 <div class="card"><h2>0. البطاقات المطبوعة</h2><p>افتحي صفحة البطاقات واطبعيها، أو اعرضيها على شاشة حاسوب.</p><a class="btn" href="cards.html">صفحة البطاقات</a></div>

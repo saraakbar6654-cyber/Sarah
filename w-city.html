@@ -448,9 +448,9 @@
           fb.textContent = msg;
           pose("think");
           BXR.say(
-            msg,
+            s.hint,
             true,
-            "city_s" + (cur + 1) + "_hint" + (okOn ? "_ev" : ""),
+            "city_s" + (cur + 1) + "_hint",
           );
           return;
         }
@@ -464,7 +464,8 @@
         fb.textContent = "لا بأس، نتعلّم معًا. " + s.why.replace("أحسنت! ", "");
         finish();
         pose("think");
-        BXR.say(fb.textContent, true, "city_s" + (cur + 1) + "_learn");
+        BXR.play("city_learn", fb.textContent);
+        BXR.lastText = fb.textContent; BXR.lastKey = "city_learn";
       }
       function finish() {
         $("#check").disabled = true;
@@ -499,7 +500,7 @@
           $("#toA").onclick = assess;
           pose("bulb");
           BXR.say(
-            `رائع! حكمت بشكل صحيح على ${first} من خمس دوائر. أنت مهندس مدينة بطّور! بقي سؤال أخير.`,
+            "رائع! أعدت النور إلى مدينتي، وحكمت على الدوائر بالدليل العلمي. أنت مهندس مدينة بطّور! بقي سؤال أخير.",
             true,
             "city_win",
           );
