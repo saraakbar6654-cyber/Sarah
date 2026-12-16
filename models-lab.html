@@ -7,19 +7,51 @@
 <link rel="stylesheet" href="shared.css">
 <script type="module" src="lib/model-viewer.min.js"></script>
 <style>
-  body{margin:0;background:linear-gradient(#cfefff,#fff8d6)}
+  body{margin:0;background:linear-gradient(#cfefff,#fff8d6);min-height:100vh}
   h1{text-align:center;color:#1b3f8f;margin:14px 0 4px}
-  p.note{text-align:center;color:#1b3f8f;margin:0 0 8px}
-  model-viewer{width:100%;height:72vh;background:transparent}
-  model-viewer button[slot=ar-button]{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font:inherit;font-size:18px;padding:10px 18px;border:0;border-radius:16px;background:#ffd54a;color:#1b3f8f;font-weight:700;box-shadow:0 3px 0 #c9a227}
+  p.note{text-align:center;color:#1b3f8f;margin:0 10px 10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:0 14px 20px;max-width:1100px;margin:auto}
+  .card{background:#ffffffcc;border-radius:20px;box-shadow:0 4px 14px #0002;overflow:hidden;text-align:center}
+  .card h2{margin:10px 0 0;color:#1b3f8f;font-size:20px}
+  .card p{margin:4px 10px 10px;color:#334;min-height:2.6em}
+  model-viewer{width:100%;height:280px;background:transparent}
+  model-viewer button[slot=ar-button]{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font:inherit;font-size:15px;padding:6px 12px;border:0;border-radius:14px;background:#ffd54a;color:#1b3f8f;font-weight:700;box-shadow:0 3px 0 #c9a227}
+  .tap{font:inherit;font-size:16px;margin:0 0 12px;padding:6px 14px;border:0;border-radius:14px;background:#1b3f8f;color:#fff}
 </style>
 </head>
 <body data-no-welcome>
-<h1>بطّور ثلاثي الأبعاد</h1>
-<p class="note" id="n">اسحب لتدوّر بطّور، وقرّب بإصبعين. واضغط الزر لتراه على طاولتك.</p>
-<model-viewer dir="ltr" src="models/battoor.glb" alt="بطّور، بطارية كرتونية تلوّح" camera-controls auto-rotate auto-rotate-delay="2500"
-  ar ar-modes="webxr scene-viewer quick-look" shadow-intensity="1" exposure="1" tone-mapping="neutral" environment-image="neutral" camera-orbit="0deg 80deg auto" touch-action="pan-y">
-  <button slot="ar-button">👀 شاهد بطّور في غرفتك</button>
-</model-viewer>
+<h1>مجسمات عالم بطّور</h1>
+<p class="note">اسحب أي مجسم لتدوّره، وقرّب بإصبعين، واضغط «في غرفتي» لتراه على طاولتك.</p>
+<div class="grid">
+  <div class="card">
+    <h2>بطّور</h2><p>البطارية التي تعطي الدائرة طاقتها.</p>
+    <model-viewer dir="ltr" src="models/battoor.glb" alt="بطّور، بطارية كرتونية تلوّح" camera-controls auto-rotate auto-rotate-delay="2500" ar ar-modes="webxr scene-viewer quick-look" shadow-intensity="1" tone-mapping="neutral" touch-action="pan-y"><button slot="ar-button">👀 في غرفتي</button></model-viewer>
+  </div>
+  <div class="card">
+    <h2>عمود الكورنيش</h2><p>عمود إنارة من كورنيش المنامة.</p>
+    <model-viewer dir="ltr" src="models/lamp_post.glb" alt="عمود إنارة كرتوني فيروزي بفانوس أصفر" camera-controls auto-rotate auto-rotate-delay="2500" ar ar-modes="webxr scene-viewer quick-look" shadow-intensity="1" tone-mapping="neutral" touch-action="pan-y"><button slot="ar-button">👀 في غرفتي</button></model-viewer>
+  </div>
+  <div class="card">
+    <h2>المصباح</h2><p id="bulbText">مصباح سليم يضيء.</p>
+    <model-viewer id="bulb" dir="ltr" src="models/bulb.glb" alt="مصباح كهربائي في حامل" camera-controls auto-rotate auto-rotate-delay="2500" ar ar-modes="webxr scene-viewer quick-look" shadow-intensity="1" tone-mapping="neutral" touch-action="pan-y"><button slot="ar-button">👀 في غرفتي</button></model-viewer>
+    <button class="tap" id="toggle">💥 احرق المصباح</button>
+  </div>
+</div>
+<script type="module">
+const mv = document.getElementById('bulb'), btn = document.getElementById('toggle'), txt = document.getElementById('bulbText');
+let burnt = false, orig = null;
+function apply() {
+  const mats = mv.model?.materials; if (!mats) return;
+  if (!orig) orig = mats.map(m => m.pbrMetallicRoughness.baseColorFactor.slice());
+  mats.forEach((m, i) => {
+    m.pbrMetallicRoughness.setBaseColorFactor(burnt ? [0.3, 0.3, 0.32, 1] : orig[i]);
+    m.setEmissiveFactor(burnt ? [0, 0, 0] : [0.55, 0.42, 0.08]);
+  });
+  txt.textContent = burnt ? 'انقطع السلك داخل المصباح، فلم يعد يضيء.' : 'مصباح سليم يضيء.';
+  btn.textContent = burnt ? '🔧 أصلح المصباح' : '💥 احرق المصباح';
+}
+mv.addEventListener('load', apply);
+btn.addEventListener('click', () => { burnt = !burnt; apply(); });
+</script>
 </body>
 </html>
