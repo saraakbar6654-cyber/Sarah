@@ -19,6 +19,15 @@
         overflow: hidden;
         background: #140b33;
       }
+      /* وضع الكاميرا: تظهر صورة الكاميرا خلف المشهد، ويملأ المشهد الشاشة */
+      #sceneHost {
+        position: fixed;
+        inset: 0;
+      }
+      html.ar,
+      html.ar body {
+        background: transparent;
+      }
       body {
         font-family: Tajawal, sans-serif;
         color: #fff;
@@ -641,21 +650,21 @@
           {
             id: "w3_explore",
             ic: "🌊",
-            t: "استكشف الكورنيش",
+            t: "مهمة مهندس المنامة: استكشف الكورنيش (VR)",
             how: "تتبّع أسلاك الصفين، وسجّل توقّعك: ماذا يحدث لو تعطّل مصباح؟",
             url: "w3-corniche.html#s1",
           },
           {
             id: "w3_try",
             ic: "⚡",
-            t: "جرّب واكتشف",
-            how: "عطّل عمودًا في كل صف، وراقب العدّاد.",
+            t: "جرّب وقارن بين طريقتي التوصيل",
+            how: "عطّل عمودًا في صف التوالي وآخر في صف التوازي، وقارن ما يحدث في العدّاد.",
             url: "w3-corniche.html#s2",
           },
           {
             id: "w3_design",
             ic: "🛠️",
-            t: "صمّم دائرتك",
+            t: "صمّم دوائرك في PhET",
             how: "ابنِ دائرتين بنفسك في محاكاة PhET، وعطّل مصباحًا في كل واحدة.",
             url: "w3-corniche.html#s3",
           },
@@ -1667,29 +1676,21 @@
           const mdl = el("a-entity", { "gltf-model": `#mW${k}` }, inner);
           mdl.addEventListener("model-loaded", () => {
             const o = mdl.getObject3D("mesh");
+            // حدود المجسم في إطاره الخاص (بفصله مؤقتًا، حتى لا تؤثر مصفوفة البطاقة قبل ظهورها)
+            const par = o.parent;
+            par.remove(o);
+            o.position.set(0, 0, 0);
+            o.scale.set(1, 1, 1);
             o.updateMatrixWorld(true);
-            const inv = o.matrixWorld.clone().invert();
-            const box = new THREE.Box3();
-            o.traverse((m) => {
-              if (m.isMesh) {
-                m.geometry.computeBoundingBox();
-                box.union(m.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)));
-              }
-            });
+            const box = new THREE.Box3().setFromObject(o);
+            par.add(o);
             const size = box.getSize(new THREE.Vector3());
             const c = box.getCenter(new THREE.Vector3());
             const sc = 0.27 / Math.max(size.x, size.z, size.y * 0.9);
             o.scale.setScalar(sc);
             o.position.set(-c.x * sc, -box.min.y * sc, -c.z * sc);
-            // يدور كل عالم بواجهته نحو التلميذ
-            const camEl = document.querySelector("[camera]");
-            if (camEl) {
-              const cp = new THREE.Vector3(), wp = new THREE.Vector3();
-              camEl.object3D.getWorldPosition(cp);
-              mdl.object3D.getWorldPosition(wp);
-              mdl.object3D.parent.worldToLocal(cp);
-              mdl.object3D.rotation.y = Math.atan2(cp.x, cp.z);
-            }
+            // يدور كل عالم بواجهته نحو التلميذ (التلميذ أمام المنصة)
+            mdl.object3D.rotation.y = Math.atan2(-x, 1.05 - z);
           });
           mdl.addEventListener("model-error", () => {
             mdl.remove();
@@ -2032,7 +2033,7 @@
         b.id = "openBtn";
         b.className = "pill big";
         b.style.cssText =
-          "position:fixed;z-index:42;left:50%;bottom:130px;transform:translateX(-50%)";
+          "position:fixed;z-index:42;left:50%;top:118px;transform:translateX(-50%);white-space:nowrap;font-size:clamp(15px,4.3vw,22px)";
         b.textContent = "🔓 المس عالمي: " + WORLDS[BXR.store.get().world].name;
         b.onclick = openWorld;
         document.body.appendChild(b);
@@ -2471,11 +2472,12 @@
         const common = `<a-assets timeout="15000"><a-asset-item id="mBt" src="models/battoor.glb"></a-asset-item><a-asset-item id="mW1" src="models/portal/house.glb"></a-asset-item><a-asset-item id="mW2" src="models/portal/lab.glb"></a-asset-item><a-asset-item id="mW3" src="models/portal/corniche.glb"></a-asset-item></a-assets>
     <a-entity light="type: ambient; intensity: 0.8"></a-entity><a-entity light="type: hemisphere; intensity: 0.8; groundColor: #6a4fb0"></a-entity>
     <a-entity light="type: directional; intensity: 1.2" position="0.6 2 1.4"></a-entity>`;
+        document.documentElement.classList.toggle("ar", !!cam);
         if (cam) {
           host.innerHTML = `<a-scene mindar-image="imageTargetSrc: targets/key_card.mind; maxTrack: 1; uiScanning: no; uiLoading: yes; uiError: no; filterMinCF: 0.0001; filterBeta: 0.001; autoStart: false"
       color-space="sRGB" renderer="colorManagement: true; antialias: true" vr-mode-ui="enabled: false" xr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
       ${common}<a-camera position="0 0 0" look-controls="enabled: false" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .clickable"></a-camera>
-      <a-entity id="tgt" mindar-image-target="targetIndex: 0"><a-entity id="root" rotation="90 0 0" scale="1.05 1.05 1.05"></a-entity></a-entity></a-scene>`;
+      <a-entity id="tgt" mindar-image-target="targetIndex: 0"><a-entity id="root" rotation="90 0 0" scale="0.85 0.85 0.85"></a-entity></a-entity></a-scene>`;
         } else {
           host.innerHTML = `<a-scene renderer="colorManagement: true; antialias: true" vr-mode-ui="enabled: false" xr-mode-ui="enabled: false" background="color: #24115c">
       ${common}<a-sky color="#2a1366"></a-sky>
