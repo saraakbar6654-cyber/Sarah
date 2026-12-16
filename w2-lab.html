@@ -473,7 +473,7 @@ const STAGES = {
     BXR.pose("wave"); BXR.say("أحسنت في المختبر! الآن أجب وحدك عن سؤال التقويم أسفل الصفحة.", true, "lab_assess");
     const a = document.getElementById("assess"); a.style.display = "block";
     a.innerHTML = `<h2>📝 تقويم المسار الثاني</h2>
-      <p class="q">صمّم يوسف هذه الدائرة. السلك الأحمر يصل طرف البطارية بالمصباح، والسلك الأسود يخرج من المصباح ويقف قبل البطارية.</p>
+      <p class="q">صمّم حمد هذه الدائرة. السلك الأحمر يصل طرف البطارية بالمصباح، والسلك الأسود يخرج من المصباح ويقف قبل البطارية.</p>
       <svg viewBox="0 0 360 170" width="100%" style="max-width:420px;display:block;margin:0 auto" role="img" aria-label="بطارية ومصباح وسلكان، والسلك الأسود لا يصل إلى البطارية">
         <rect x="30" y="60" width="90" height="46" rx="10" fill="#f2c94c" stroke="#333" stroke-width="3"/><rect x="120" y="72" width="10" height="22" fill="#333"/>
         <text x="75" y="89" font-size="20" text-anchor="middle" fill="#333">بطارية</text>
@@ -486,7 +486,7 @@ const STAGES = {
       <p class="q">أ) هل يضيء المصباح؟</p><div class="opts" id="qa"></div>
       <p class="q">ب) ما دليلك؟</p><div class="opts" id="qb"></div>
       <button class="btn" id="qSend" disabled style="margin-top:10px">📨 أرسل إجابتي</button>
-      <div class="fb" id="qFb"></div>`;
+      <div class="fb" id="qFb"></div><p id="navOut" style="display:none;text-align:center;margin-top:10px"><a class="btn" href="w-city.html">🌃 إلى نشاط الهدف: أعد النور إلى المنامة</a> <a class="btn alt" href="index.html">🏠 عوالم بطّور</a></p>`;
     const A = ["يضيء", "لا يضيء"], B = ["لأن الطريق منقطع: السلك الأسود لا يعود إلى طرف البطارية الآخر", "لأن في الدائرة سلكين", "لأن المصباح بعيد عن البطارية"];
     const ans = {};
     const fill = (id, list, key) => { const w = document.getElementById(id); list.forEach((t, k) => { const b = document.createElement("button"); b.className = "opt"; b.textContent = t;
@@ -501,7 +501,7 @@ const STAGES = {
       if (okA && okB) { f.className = "fb ok"; f.textContent = "✔️ إجابة كاملة: حكمت صحيحًا، وذكرت الدليل. المصباح لا يضيء لأن الطريق لا يعود إلى طرف البطارية الآخر."; BXR.pose("celebrate"); BXR.say("أحسنت! حكمك ودليلك صحيحان.", true, "lab_q_ok"); }
       else if (okA) { f.className = "fb no"; f.textContent = "حكمك صحيح، لكن الدليل يحتاج إلى مراجعة: انظر إلى نهاية السلك الأسود؛ إنه لا يصل إلى البطارية، فالطريق منقطع."; BXR.say("حكمك صحيح، وراجع الدليل: تتبّع نهاية السلك الأسود.", true, "lab_q_half"); }
       else { f.className = "fb no"; f.textContent = "المصباح لا يضيء، لأن السلك الأسود يقف قبل البطارية، فلا يكتمل الطريق من طرفها إلى المصباح ثُمَّ إلى طرفها الآخر. ارجع إلى طاولة التوقّع، الدائرة (ب)."; BXR.sadThen("think"); BXR.say("تتبّع السلك الأسود: أين ينتهي؟ ارجع إلى الدائرة (ب) في طاولة التوقّع.", true, "lab_q_no"); }
-      a.scrollIntoView({ behavior: "smooth", block: "end" });
+      document.getElementById("navOut").style.display = "block"; a.scrollIntoView({ behavior: "smooth", block: "end" });
     };
     a.scrollIntoView({ behavior: "smooth" });
   },

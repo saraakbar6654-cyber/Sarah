@@ -456,11 +456,14 @@ function showAssess() {
   const w2 = choice(box, ["لأن كل المصابيح تكون على مسار واحد", "لأن لكل مصباح مسارًا مستقلًّا، فإذا تعطّل أحدها وانقطع مساره تبقى المسارات الأخرى مكتملة", "لأن الحديقة كبيرة"], (k) => { a2 = k; });
   const go = document.createElement("button"); go.className = "btn"; go.textContent = "✔️ أرسل إجابتي"; box.appendChild(go);
   const fb = document.createElement("div"); fb.className = "fb"; box.appendChild(fb);
+  const nav = document.createElement("p"); nav.style.cssText = "display:none;text-align:center;margin-top:10px";
+  nav.innerHTML = '<a class="btn" href="w-city.html">🌃 إلى نشاط الهدف: أعد النور إلى المنامة</a> <a class="btn alt" href="index.html">🏠 عوالم بطّور</a>';
+  box.appendChild(nav);
   go.onclick = () => {
     if (a1 === undefined || a2 === undefined) { fb.className = "fb no"; fb.textContent = "اختر الطريقة والسبب."; return; }
     [...w1.children].forEach((b, k) => { b.disabled = true; b.classList.add(k === 1 ? "right" : k === a1 ? "wrong" : "x"); });
     [...w2.children].forEach((b, k) => { b.disabled = true; b.classList.add(k === 1 ? "right" : k === a2 ? "wrong" : "x"); });
-    go.disabled = true;
+    go.disabled = true; nav.style.display = "block";
     const ok = a1 === 1 && a2 === 1;
     fb.className = "fb " + (ok ? "ok" : "no");
     fb.textContent = ok ? "✔️ إجابة صحيحة ومبرّرة: التوصيل على التوازي، لأن لكل مصباح مسارًا مستقلًّا مكتملًا."
