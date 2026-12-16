@@ -188,3 +188,36 @@ BXR.aim = (cam, pos, pitchDeg = -32, yawDeg = 0) => {
     li.innerHTML = (k + 1 < step ? "✔ " : ic + " ") + (href && k + 1 !== step ? `<a href="${href}">${t}</a>` : t); ol.appendChild(li); });
   const main = document.querySelector("main"); if (main) main.prepend(ol);
 })();
+
+// ===== رحلة البوابة: حفظ الإنجاز على جهاز التلميذ فقط (localStorage)، دون أسماء أو بيانات شخصية =====
+BXR.KEY = "bxr_journey_v1";
+BXR.store = {
+  get() { try { return JSON.parse(localStorage.getItem(BXR.KEY) || "{}"); } catch (e) { return {}; } },
+  set(o) { try { localStorage.setItem(BXR.KEY, JSON.stringify(o)); } catch (e) {} },
+};
+// تُستدعى من داخل النشاط نفسه عند إنجاز المهمة فعلًا (لا عند فتح الرابط)
+BXR.done = (task, info) => {
+  const s = BXR.store.get(); s.done = s.done || {};
+  s.done[task] = Object.assign({ at: Date.now(), auto: true }, info || {});
+  BXR.store.set(s);
+};
+BXR.muted = () => BXR.store.get().mute === true;
+BXR.setMute = (m) => { const s = BXR.store.get(); s.mute = !!m; BXR.store.set(s); if (m) { try { speechSynthesis.cancel(); } catch (e) {} if (BXR.cur) try { BXR.cur.pause(); } catch (e) {} } };
+(function () { // احترام الكتم في كل الأصوات
+  const p = BXR.play, x = BXR.sfx, sp = BXR.speak;
+  BXR.play = (k, t) => { if (!BXR.muted()) p(k, t); };
+  BXR.sfx = (k) => { if (!BXR.muted()) x(k); };
+  BXR.speak = (t) => { if (!BXR.muted()) sp(t); };
+})();
+// رقم المرحلة من رابط مثل w2-lab.html#t2 أو w3-corniche.html#s3
+BXR.startStep = (max) => { const m = /^#[ts](\d)$/.exec(location.hash); const n = m ? +m[1] : 1; return n >= 1 && n <= max ? n : 1; };
+// زر العودة إلى البوابة يظهر في الأنشطة عندما يكون للتلميذ عالم في البوابة
+(function () {
+  if (!document.body || !document.body.dataset.journey) return;
+  const s = BXR.store.get(); if (!s.world) return;
+  const a = document.createElement("a"); a.href = "portal.html"; a.className = "bxr-portal-btn";
+  a.innerHTML = "🔑 بوابتي"; a.setAttribute("aria-label", "العودة إلى بوابة بطّور");
+  const st = document.createElement("style");
+  st.textContent = ".bxr-portal-btn{position:fixed;left:12px;bottom:12px;z-index:80;background:linear-gradient(180deg,#ffe07a,#f5b400);color:#3b1d6e;font:800 17px Tajawal,system-ui;padding:10px 16px;border-radius:999px;box-shadow:0 6px 0 #c48a00,0 10px 18px rgba(0,0,0,.25);text-decoration:none;border:3px solid #fff}";
+  document.head.appendChild(st); document.body.appendChild(a);
+})();

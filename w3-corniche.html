@@ -472,6 +472,7 @@ function showAssess() {
     [...w2.children].forEach((b, k) => { b.disabled = true; b.classList.add(k === 1 ? "right" : k === a2 ? "wrong" : "x"); });
     go.disabled = true; nav.style.display = "block";
     const ok = a1 === 1 && a2 === 1;
+    BXR.done("w3_check", { ok, need: ok ? null : "w3_try" });
     fb.className = "fb " + (ok ? "ok" : "no");
     fb.textContent = ok ? "✔️ إجابة صحيحة ومبرّرة: التوصيل على التوازي، لأن لكل مصباح مسارًا مستقلًّا مكتملًا."
       : "الإجابة الصحيحة: التوصيل على التوازي، لأن لكل مصباح مسارًا مستقلًّا، فإذا تعطّل أحدها تبقى المسارات الأخرى مكتملة.";
@@ -481,7 +482,9 @@ function showAssess() {
 new MutationObserver((ms) => { for (const m of ms) { const c = m.target.className; if (m.target.classList && m.target.classList.contains("fb")) { if (/\bok\b/.test(c)) BXR.sfx("ok"); else if (/\bno\b/.test(c)) BXR.sfx("no"); } } })
   .observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
 document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("button,.opt")) BXR.sfx("click"); }, true);
-const start = () => { BXR.aim(cam, "-0.4 2.05 2.45", -42, 0); setStep(1); render(); };
+const W3T = { 2: "w3_explore", 3: "w3_try", 4: "w3_design", 6: "w3_decide" };
+const _ss = setStep; setStep = (n) => { if (W3T[n] && n > step) BXR.done(W3T[n]); _ss(n); };
+const start = () => { BXR.aim(cam, "-0.4 2.05 2.45", -42, 0); _ss(BXR.startStep(6)); render(); };
 if (scene.hasLoaded) start(); else scene.addEventListener("loaded", start);
 </script>
 </body>

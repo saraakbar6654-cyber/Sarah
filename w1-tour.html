@@ -454,7 +454,7 @@
         }
         chips();
         if (done.length === ROOMS.length) {
-          $("#badge").classList.add("show");
+          $("#badge").classList.add("show"); BXR.done("w1_tour");
           BXR.pose("bulb");
           BXR.say("أحسنت! " + r.why + " والآن أنت حارس الأمان في بيت بطّور!", true, "w1_badge");
         } else BXR.say("أحسنت! " + r.why, true, "w1_r" + cur + "_why");

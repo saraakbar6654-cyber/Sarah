@@ -62,6 +62,7 @@ qSend.onclick = () => {
   const okA = ans.a === 1, okB = ans.b === 0;
   document.querySelectorAll("#qa .opt").forEach((x, j) => { x.disabled = true; if (j === 1) x.classList.add("right"); else if (j === ans.a) x.classList.add("wrong"); });
   document.querySelectorAll("#qb .opt").forEach((x, j) => { x.disabled = true; if (j === 0) x.classList.add("right"); else if (j === ans.b) x.classList.add("wrong"); });
+  BXR.done("w1_check", { ok: okA && okB, need: okA && okB ? null : "w1_tour" });
   const f = document.getElementById("qFb");
   if (okA && okB) { f.className = "fb ok"; f.textContent = "✔️ إجابة كاملة: المصباح يأخذ الكهرباء من المقبس، والسلك المقشور يظهر منه النحاس فيصبح لمسه خطرًا، لذلك يبتعد سلمان ويخبر شخصًا بالغًا."; BXR.pose("celebrate"); BXR.say("أحسنت يا حارس الأمان! إجابتك كاملة.", true, "w1q_ok"); }
   else if (okA) { f.className = "fb no"; f.textContent = "عرفت مصدر الكهرباء، وراجع التصرّف الآمن: السلك المقشور يظهر منه النحاس، فلا نلمسه أبدًا، ونبتعد ونخبر شخصًا بالغًا. ارجع إلى غرفة المجلس في جولة البيت."; BXR.sadThen("think"); BXR.say("راجع التصرّف الآمن في غرفة المجلس.", true, "w1q_half_b"); }

@@ -540,6 +540,7 @@ const STAGES = {
       const okA = ans.a === 1, okB = ans.b === 0;
       document.querySelectorAll("#qa .opt").forEach((x, j) => { x.disabled = true; if (j === 1) x.classList.add("right"); else if (j === ans.a) x.classList.add("wrong"); });
       document.querySelectorAll("#qb .opt").forEach((x, j) => { x.disabled = true; if (j === 0) x.classList.add("right"); else if (j === ans.b) x.classList.add("wrong"); });
+      BXR.done("w2_check", { ok: okA && okB, need: okA && okB ? null : (okA ? "w2_t2" : "w2_t1") });
       const f = document.getElementById("qFb");
       if (okA && okB) { f.className = "fb ok"; f.textContent = "✔️ إجابة كاملة: حكمت صحيحًا، وذكرت الدليل. المصباح لا يضيء لأن الطريق لا يعود إلى طرف البطارية الآخر."; BXR.pose("celebrate"); BXR.say("أحسنت! حكمك ودليلك صحيحان.", true, "lab_q_ok"); }
       else if (okA) { f.className = "fb no"; f.textContent = "حكمك صحيح، لكن الدليل يحتاج إلى مراجعة: انظر إلى نهاية السلك الأسود؛ إنه لا يصل إلى البطارية، فالطريق منقطع."; BXR.say("حكمك صحيح، وراجع الدليل: تتبّع نهاية السلك الأسود.", true, "lab_q_half"); }
@@ -549,7 +550,9 @@ const STAGES = {
     a.scrollIntoView({ behavior: "smooth" });
   },
 };
-if (scene.hasLoaded) setStep(1); else scene.addEventListener("loaded", () => setStep(1));
+const _ss = setStep; setStep = (n) => { if (n >= 2 && n <= 4) BXR.done("w2_t" + (n - 1)); _ss(n); };
+const first = BXR.startStep(4);
+if (scene.hasLoaded) _ss(first); else scene.addEventListener("loaded", () => _ss(first));
 </script>
 </body>
 </html>

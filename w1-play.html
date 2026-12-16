@@ -461,7 +461,7 @@ const STAGES = {
     st.innerHTML = `<h2>⭐ إنجازاتي</h2><div class="res">${rows}</div>
       <p>كل إجابة صحيحة من أول مرة نجمة. وما احتجت فيه إلى تلميح، ستراجعه معك معلمتك.</p>
       <p style="text-align:center"><a class="btn" href="w1-check.html">📝 تقويم المسار الأول</a> <a class="btn alt" href="index.html">🏠 عوالم بطّور</a></p>`;
-    BXR.sfx("star"); BXR.pose("celebrate"); BXR.say("أنهيت غرفة الألعاب! الآن أجب عن سؤال تقويم المسار وحدك.", true, "play_done");
+    BXR.done("w1_play"); BXR.sfx("star"); BXR.pose("celebrate"); BXR.say("أنهيت غرفة الألعاب! الآن أجب عن سؤال تقويم المسار وحدك.", true, "play_done");
   },
 };
 if (scene.hasLoaded) setStep(1); else scene.addEventListener("loaded", () => setStep(1));
