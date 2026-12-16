@@ -275,8 +275,8 @@
       <h1>أعد النور إلى المنامة</h1>
       <p>
         انطفأت أنوار مدينتي! في كل بيت من البيوت الخمسة دائرة كهربائية. افحص كل
-        دائرة، واحكم: هل يضيء المصباح؟ ثم قدّم دليلك العلمي. أعِد النور إلى
-        أربعة بيوت على الأقل!
+        دائرة بالواقع المعزز على طاولتك، واحكم: هل يضيء المصباح؟ ثُمَّ قدّم دليلك
+        العلمي. إذا أخطأت ساعدك بطّور بتلميح. وبعد البيوت الخمسة ينتظرك التقويم النهائي.
       </p>
       <button class="btn" id="go">🔊 ابدأ المهمة مع بطّور</button>
     </div>
@@ -366,7 +366,7 @@
         const first = res.filter((r) => r === "first").length;
         const n = res.filter((r) => r).length;
         $("#score").textContent =
-          `حكمت على ${n} من 5 دوائر · الإجابات الصحيحة من أول محاولة: ${first}`;
+          `تدرّبت على ${n} من 5 بيوت · من أول محاولة: ${first}`;
       }
       const done = () => res.every((r) => r);
 
@@ -430,7 +430,7 @@
         const okOn = pick.on === s.on,
           okEv = pick.ev === s.ev;
         if (okOn && okEv) {
-          res[cur] = tries === 1 ? "first" : "later";
+          BXR.sfx("ok"); res[cur] = tries === 1 ? "first" : "later";
           if (s.lit) setModel(s.lit);
           fb.className = "fb good";
           fb.textContent = (s.on ? "💡 " : "🔧 ") + s.why;
@@ -439,6 +439,7 @@
           BXR.say(s.why, true, "city_s" + (cur + 1) + "_why");
           return;
         }
+        BXR.sfx("no");
         if (tries === 1) {
           let msg = !okOn
             ? "حكمك يحتاج مراجعة. "
@@ -484,94 +485,16 @@
       function results() {
         drawCity();
         const first = res.filter((r) => r === "first").length;
-        try {
-          localStorage.setItem(
-            "bxr_city",
-            JSON.stringify({ score: first, of: 5, t: Date.now() }),
-          );
-        } catch (e) {}
         $("#stage").style.display = "none";
         const f = $("#final");
         f.style.display = "block";
-        if (first >= 4) {
-          f.innerHTML = `<img src="img/battoor/celebrate.png" alt="بطّور يحتفل" style="width:150px"><h2>أنت «مهندس مدينة بطّور»!</h2>
-            <p>حكمت بشكل صحيح على ${first} من 5 دوائر من أول محاولة، وقدّمت الدليل العلمي. عاد النور إلى المدينة!</p>
-            <div class="actions" style="justify-content:center"><button class="btn" id="toA">📝 سؤال التقويم</button></div>`;
-          $("#toA").onclick = assess;
-          pose("bulb");
-          BXR.say(
-            "رائع! أعدت النور إلى مدينتي، وحكمت على الدوائر بالدليل العلمي. أنت مهندس مدينة بطّور! بقي سؤال أخير.",
-            true,
-            "city_win",
-          );
-        } else {
-          f.innerHTML = `<div class="medal">🔦</div><h2>أوشكت يا مهندس!</h2>
-            <p>حكمت بشكل صحيح على ${first} من 5 دوائر من أول محاولة. نحتاج 4 على الأقل. تذكّر سرّين: المسار يجب أن يكون مكتملًا من الطرف الموجب إلى الطرف السالب، والجسم في المسار يجب أن يكون موصلًا (فلزًا).</p>
-            <div class="actions" style="justify-content:center"><button class="btn" id="again">🔁 أعد المهمة</button></div>`;
-          BXR.sadThen();
-          $("#again").onclick = () => {
-            res.fill(null);
-            f.style.display = "none";
-            $("#stage").style.display = "";
-            station(0);
-          };
-          BXR.say(
-            "أوشكت! نحتاج أربع دوائر صحيحة على الأقل. تذكّر: المسار المكتمل، والمادة الموصلة. لنحاول مرة أخرى.",
-            true,
-            "city_retry",
-          );
-        }
-      }
-
-      const AQ = {
-        q: "ريم وصلت مصباحًا ببطارية بسلكين، كل سلك عند طرف من طرفي البطارية. وفي أحد السلكين فجوة، فوضعت فيها مفتاحًا من الحديد يلمس طرفي الفجوة. هل يضيء المصباح؟ ولماذا؟",
-        o: [
-          {
-            t: "يضيء، لأن المسار مكتمل، والمفتاح من الحديد، والحديد فلز موصل للكهرباء.",
-            ok: true,
-            f: "إجابة صحيحة ودليل علمي سليم! المسار مكتمل من الطرف الموجب إلى الطرف السالب، والحديد فلز موصل أغلق الفجوة.",
-          },
-          {
-            t: "لا يضيء، لأن المفتاح يوقف الكهرباء.",
-            f: "المفتاح هنا مصنوع من الحديد، والحديد فلز موصل يسمح للكهرباء بالمرور، فلا يوقفها.",
-          },
-          {
-            t: "يضيء، لأن البطارية جديدة فقط.",
-            f: "البطارية وحدها لا تكفي. يضيء المصباح لأن المسار مكتمل والمادة موصلة، لا لأن البطارية جديدة.",
-          },
-          {
-            t: "لا يضيء، لأن الحديد عازل للكهرباء.",
-            f: "الحديد فلز، والفلزات موصلة للكهرباء. أما العوازل فمثل البلاستيك والخشب والمطاط.",
-          },
-        ],
-      };
-      function assess() {
-        $("#final").style.display = "none";
-        const a = $("#assess");
-        a.style.display = "block";
-        a.innerHTML = `<h2>📝 سؤال التقويم</h2><p style="font:600 19px/1.7 Tajawal,sans-serif">${AQ.q}</p>
-          <div class="opts" id="ao">${AQ.o.map((o, k) => `<button class="opt" data-k="${k}">${o.t}</button>`).join("")}</div><div class="fb" id="afb"></div>`;
-        BXR.say(AQ.q, true, "city_assess_q");
-        let answered = false;
-        $("#ao").onclick = (e) => {
-          const b = e.target.closest(".opt");
-          if (!b || answered) return;
-          const o = AQ.o[+b.dataset.k],
-            fb = $("#afb");
-          if (o.ok) {
-            answered = true;
-            b.classList.add("ok");
-            fb.className = "fb good";
-            fb.textContent = "🌟 " + o.f + " عُد إلى الكتاب لتكمل رحلتك.";
-            pose("bulb");
-            BXR.say(o.f, true, "city_assess_ok");
-          } else {
-            b.classList.add("no");
-            fb.className = "fb bad";
-            fb.textContent = o.f + " حاول مرة أخرى.";
-            BXR.say(fb.textContent, true, "city_assess_no" + b.dataset.k);
-          }
-        };
+        f.innerHTML = `<img src="img/battoor/celebrate.png" alt="بطّور يحتفل" style="width:150px"><h2>عاد النور إلى بيوت المنامة!</h2>
+          <p>تدرّبت على الحكم على خمس دوائر بالدليل العلمي. أصبت من أول محاولة في ${first} من 5، وما احتجت فيه إلى تلميح تعلّمته الآن.</p>
+          <p>بقي أن تثبت أنك مهندس المنامة: <b>تقويم فردي بخمس دوائر جديدة</b>، دون تلميحات.</p>
+          <div class="actions" style="justify-content:center"><a class="btn" href="w-goal-check.html">🏅 التقويم النهائي: شهادة مهندس المنامة</a><button class="btn alt" id="again">🔁 أتدرّب مرة أخرى</button></div>`;
+        $("#again").onclick = () => { res.fill(null); f.style.display = "none"; $("#stage").style.display = ""; station(0); };
+        pose("bulb"); BXR.sfx("star");
+        BXR.say("رائع! أعدت النور إلى بيوت المنامة. والآن، التقويم النهائي: خمس دوائر جديدة تحكم عليها وحدك.", true, "city_win2");
       }
 
       $("#go").onclick = () => {

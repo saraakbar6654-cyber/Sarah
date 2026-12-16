@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>تقويم الهدف: شهادة مهندس المنامة</title>
+<link rel="stylesheet" href="shared.css" />
+<style>
+  body{background:radial-gradient(circle at 80% 0,#fdf1d4,#fff6e5 60%)}
+  main{max-width:980px;margin:0 auto;padding:84px 14px 170px}
+  .card{background:#fff;border-radius:22px;box-shadow:0 8px 24px #0002;padding:16px 18px;border:3px solid var(--gold);margin-bottom:14px}
+  h2{color:#0f1f3d;font-size:24px}
+  .dots{display:flex;gap:8px;justify-content:center;margin:0 0 10px}
+  .dots span{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#e3e9f5;font-weight:700}
+  .dots span.on{background:var(--gold);color:#fff}.dots span.done{background:#0f1f3d;color:#fff}
+  svg{display:block;margin:0 auto;max-width:520px;width:100%}
+  svg text{font-family:Tajawal,sans-serif}
+  .q{font-weight:700;margin:10px 0 6px;font-size:20px}
+  .opts{display:flex;flex-direction:column;gap:8px}.opts.row{flex-direction:row}
+  .opt{font:700 18px Tajawal,sans-serif;text-align:right;padding:10px 12px;border-radius:14px;border:2px solid #d6dbe6;background:#f7f9fc;cursor:pointer}
+  .opts.row .opt{flex:1;text-align:center;font-size:20px}
+  .opt.sel{border-color:#e9a10c;background:#fff4d6}
+  .rule{font-size:16px;color:#5a6680}
+  table{width:100%;border-collapse:collapse;font-size:17px}td,th{border:1px solid #d6dbe6;padding:6px 8px;text-align:right;vertical-align:top}
+  th{background:#0f1f3d;color:#fff}.ok{color:#1b5e20;font-weight:700}.no{color:#b23a35;font-weight:700}
+  .cert{text-align:center}.cert .seal{font-size:64px}
+</style>
+</head>
+<body>
+<div class="bar"><span class="title">🏅 تقويم الهدف: شهادة مهندس المنامة</span><button class="btn alt" data-listen>🔊 استمع</button></div>
+<main>
+  <section class="card" id="intro">
+    <h2>قبل أن تبدأ</h2>
+    <p>هذا تقويم فردي لهدف الدرس. أمامك <b>خمس دوائر جديدة</b> لم ترها في المدينة.</p>
+    <p>في كل دائرة: <b>احكم</b> هل يضيء المصباح، ثُمَّ <b>اختر الدليل العلمي</b> الذي يثبت حكمك.</p>
+    <p class="rule">• لا توجد تلميحات هنا، ولا يساعدك بطّور. • تُحتسب إجابتك الأولى. • تُحتسب الدائرة صحيحة إذا كان الحكم والدليل صحيحين معًا. • ترى نتيجتك وتصحيح كل دائرة في النهاية.</p>
+    <button class="btn" id="go">▶ ابدأ التقويم</button>
+  </section>
+  <section class="card" id="stage" style="display:none">
+    <div class="dots" id="dots"></div>
+    <h2 id="title"></h2><p id="story"></p>
+    <div id="pic"></div>
+    <p class="q">1) حكمي: هل يضيء المصباح؟</p>
+    <div class="opts row" id="o1"><button class="opt" data-v="1">💡 يضيء</button><button class="opt" data-v="0">⚫ لا يضيء</button></div>
+    <p class="q">2) دليلي العلمي:</p>
+    <div class="opts" id="o2"></div>
+    <p style="margin-top:12px"><button class="btn" id="send" disabled>📨 أعتمد إجابتي</button></p>
+  </section>
+  <section class="card" id="result" style="display:none"></section>
+</main>
+<div class="bubble"><img src="img/battoor/wave.png" alt="بطّور" /><div class="say">هذا تقويمك أنت يا مهندس. احكم، ثُمَّ قدّم دليلك.</div></div>
+<script src="shared.js"></script>
+<script>
+const EV = [
+  "المسار مكتمل: يخرج الطريق من طرف البطارية، ويمرّ بالمصباح، ويعود إلى طرفها الآخر",
+  "في المسار فجوة: الطريق مقطوع",
+  "في الفجوة جسم من مادة موصلة للكهرباء",
+  "في الفجوة جسم من مادة عازلة للكهرباء",
+];
+// دوائر جديدة لم تظهر في نشاط التعلّم (لا ملعقة ولا مسطرة ولا السلكين على طرف واحد)
+const C = [
+  { name: "مصباح غرفة حمد", story: "وصل حمد البطارية بالمصباح بسلكين ومفتاح، ثُمَّ أغلق المفتاح.", kind: "switch", closed: true, on: true, ev: 0,
+    why: "المفتاح مغلق، فالطريق مكتمل من طرف البطارية عبر المصباح إلى طرفها الآخر." },
+  { name: "مصباح مكتب ريم", story: "وصلت ريم البطارية بالمصباح بسلكين، وفي أحد السلكين فجوة، فوضعت فيها مفتاح باب من الحديد يلمس طرفيها.", kind: "gap", item: "key", on: true, ev: 2,
+    why: "الحديد فلز موصل، فأغلق الفجوة وأكمل الطريق." },
+  { name: "مصباح حديقة عائشة", story: "وصلت عائشة البطارية بالمصباح بسلكين ومفتاح، وتركت المفتاح مفتوحًا.", kind: "switch", closed: false, on: false, ev: 1,
+    why: "المفتاح المفتوح يترك فجوة في الطريق، فلا تصل الكهرباء إلى المصباح." },
+  { name: "مصباح دكان جاسم", story: "في دائرة جاسم فجوة، فوضع فيها ممحاة من المطاط تلمس طرفيها.", kind: "gap", item: "eraser", on: false, ev: 3,
+    why: "المطاط عازل لا يسمح للكهرباء بالمرور، فبقيت الفجوة." },
+  { name: "مصباح سفينة يوسف", story: "في دائرة يوسف فجوة، فوضع فيها قطعة نقود معدنية تلمس طرفيها.", kind: "gap", item: "coin", on: true, ev: 2,
+    why: "قطعة النقود من الفلز، والفلز موصل، فاكتمل الطريق." },
+];
+function svg(c, lit = false) {
+  const W = (d, col) => `<polyline points="${d}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const lbl = (t) => `<text x="245" y="238" font-size="17" text-anchor="middle" fill="#333">${t}</text>`;
+  let mid;
+  if (c.kind === "switch") mid = `<circle cx="270" cy="200" r="6" fill="#555"/><circle cx="220" cy="200" r="6" fill="#555"/>` +
+    (c.closed ? `<line x1="270" y1="200" x2="220" y2="200" stroke="#777" stroke-width="7" stroke-linecap="round"/>` : `<line x1="270" y1="200" x2="228" y2="168" stroke="#777" stroke-width="7" stroke-linecap="round"/>`) + lbl("مفتاح " + (c.closed ? "مغلق" : "مفتوح"));
+  else if (c.item === "key") mid = `<rect x="224" y="194" width="58" height="12" rx="4" fill="#8f9aa8"/><circle cx="222" cy="200" r="12" fill="none" stroke="#8f9aa8" stroke-width="6"/>` + lbl("مفتاح باب من الحديد");
+  else if (c.item === "eraser") mid = `<rect x="212" y="186" width="66" height="28" rx="6" fill="#ee8fb0"/>` + lbl("ممحاة من المطاط");
+  else mid = `<ellipse cx="245" cy="200" rx="32" ry="13" fill="#c9a227" stroke="#8a6d12" stroke-width="3"/>` + lbl("قطعة نقود معدنية");
+  return `<svg viewBox="0 0 420 250" role="img" aria-label="${c.name}: ${c.story}">
+    ${W("90,110 90,40 290,40 290,84", "#d33")}
+    ${W("310,124 310,200 270,200", "#222")}${W("220,200 200,200 200,135 190,135", "#222")}
+    <rect x="70" y="110" width="110" height="50" rx="10" fill="#f2c94c" stroke="#333" stroke-width="3"/><rect x="180" y="124" width="10" height="22" fill="#333"/>
+    <text x="125" y="141" font-size="20" text-anchor="middle" fill="#333">بطارية</text>
+    <text x="80" y="104" font-size="24" fill="#d33">+</text><text x="184" y="118" font-size="26" fill="#222">−</text>
+    ${lit ? '<circle cx="300" cy="100" r="40" fill="#fff3a0" opacity=".5"/>' : ""}
+    <circle cx="300" cy="100" r="24" fill="${lit ? "#ffe27a" : "#eee"}" stroke="#555" stroke-width="3"/><rect x="288" y="120" width="24" height="10" fill="#999"/>
+    ${mid}</svg>`;
+}
+const $ = (s) => document.querySelector(s);
+let i = 0, pick = {}; const ans = [];
+function show() {
+  const c = C[i]; pick = {};
+  $("#dots").innerHTML = C.map((_, k) => `<span class="${k < i ? "done" : k === i ? "on" : ""}">${k + 1}</span>`).join("");
+  $("#title").textContent = `الدائرة ${i + 1} من 5: ${c.name}`;
+  $("#story").textContent = c.story;
+  $("#pic").innerHTML = svg(c);
+  $("#o1").querySelectorAll(".opt").forEach((b) => b.classList.remove("sel"));
+  $("#o2").innerHTML = EV.map((e, k) => `<button class="opt" data-v="${k}">${e}</button>`).join("");
+  $("#send").disabled = true;
+  BXR.say(`الدائرة ${i + 1}: ${c.name}. ${c.story} احكم، ثُمَّ اختر دليلك.`, true, null);
+}
+function sel(box, key) { box.onclick = (e) => { const b = e.target.closest(".opt"); if (!b) return; BXR.sfx("click");
+  box.querySelectorAll(".opt").forEach((x) => x.classList.toggle("sel", x === b)); pick[key] = +b.dataset.v; $("#send").disabled = !(pick.on !== undefined && pick.ev !== undefined); }; }
+sel($("#o1"), "on"); sel($("#o2"), "ev");
+$("#send").onclick = () => { const c = C[i]; ans.push({ on: pick.on === 1, ev: pick.ev }); i++; i < C.length ? show() : result(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+$("#go").onclick = () => { $("#intro").style.display = "none"; $("#stage").style.display = "block"; show(); };
+function result() {
+  $("#stage").style.display = "none"; const r = $("#result"); r.style.display = "block";
+  let score = 0;
+  const rows = C.map((c, k) => { const a = ans[k], okOn = a.on === c.on, okEv = a.ev === c.ev, ok = okOn && okEv; score += ok;
+    const note = ok ? "حكم ودليل صحيحان." : !okOn ? "الحكم يحتاج مراجعة." : "الحكم صحيح، والدليل يحتاج مراجعة.";
+    return `<tr><td>${k + 1}. ${c.name}</td><td>${a.on ? "يضيء" : "لا يضيء"}<br><small>${EV[a.ev]}</small></td><td class="${ok ? "ok" : "no"}">${ok ? "✔️" : "✖️"} ${note}<br><small>الصحيح: ${c.on ? "يضيء" : "لا يضيء"}، ${c.why}</small></td></tr>`; }).join("");
+  const pass = score >= 4;
+  const pathErr = C.some((c, k) => (c.ev <= 1) && !(ans[k].on === c.on && ans[k].ev === c.ev));
+  const matErr = C.some((c, k) => (c.ev >= 2) && !(ans[k].on === c.on && ans[k].ev === c.ev));
+  const advice = pass ? "" : `<p><b>خطتك للمراجعة:</b> ${pathErr ? '<a class="btn alt" href="w2-lab.html">🔬 طاولة التوقّع والفجوة (اكتمال الطريق)</a> ' : ""}${matErr ? '<a class="btn alt" href="w2-lab.html">🧺 سلال المواد، ثُمَّ صفحة الموصلات والعوازل في الكتاب</a>' : ""}</p><p>ثُمَّ أعد التقويم مع معلمتك.</p>`;
+  r.innerHTML = `<div class="cert"><div class="seal">${pass ? "🏅" : "🔦"}</div><h2>${pass ? "شهادة مهندس المنامة" : "أوشكت يا مهندس"}</h2>
+    <p>حكمت بالحكم والدليل الصحيحين على <b>${score} من 5</b> دوائر. ${pass ? "حققت هدف الدرس (4 من 5 على الأقل)." : "الهدف 4 من 5 على الأقل."}</p></div>
+    <table><tr><th>الدائرة</th><th>إجابتك</th><th>التصحيح</th></tr>${rows}</table>${advice}
+    <p style="text-align:center;margin-top:12px"><a class="btn" href="index.html">🏠 عوالم بطّور</a></p>`;
+  BXR.sfx(pass ? "star" : "no"); BXR.pose(pass ? "celebrate" : "think");
+  BXR.say(pass ? `مبروك! حكمت بالدليل على ${score} من 5 دوائر. أنت مهندس المنامة!` : `حكمت بالدليل على ${score} من 5. راجع ما يحتاج إلى مراجعة، ثُمَّ حاول مع معلمتك.`, true, null);
+}
+</script>
+</body>
+</html>
