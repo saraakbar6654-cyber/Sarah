@@ -281,7 +281,7 @@
       <button class="btn" id="go">🔊 ابدأ المهمة مع بطّور</button>
     </div>
     <div class="bubble">
-      <img src="img/battoor/wave.png" alt="بطّور" />
+      <img src="img/battoor/point_left.png" alt="بطّور" />
       <div class="say">أهلًا! أنا بطّور. ساعدني لنعيد النور إلى مدينتي.</div>
     </div>
     <script src="shared.js"></script>
@@ -405,7 +405,7 @@
         $("#check").onclick = check;
         $("#next").onclick = next;
         drawCity();
-        pose("point");
+        pose("point_left");
         BXR.say(s.look, true, "city_s" + (i + 1) + "_look");
       }
       const locked = () => $("#check").disabled;
