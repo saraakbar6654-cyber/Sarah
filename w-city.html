@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>مدينة بطّور – احكم على الدائرة (WebAR)</title>
+    <link rel="stylesheet" href="shared.css" />
+    <script type="module" src="lib/model-viewer.min.js"></script>
+    <style>
+      body {
+        background: radial-gradient(circle at 80% 0, #d7f3ff, #fff6e5 60%);
+      }
+      main {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 84px 14px 170px;
+      }
+      .city {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 4px 0 10px;
+      }
+      .house {
+        width: 78px;
+        height: 78px;
+        border-radius: 18px;
+        background: #44506b;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font:
+          700 15px Tajawal,
+          sans-serif;
+        border: 3px solid transparent;
+        cursor: default;
+        transition: 0.3s;
+      }
+      .house .ic {
+        font-size: 30px;
+        filter: grayscale(1) brightness(0.7);
+      }
+      .house.cur {
+        border-color: #ffb300;
+        transform: translateY(-4px);
+      }
+      .house.on {
+        background: linear-gradient(#ffe066, #ffb300);
+        color: #3a2a00;
+        box-shadow: 0 0 22px #ffd54f;
+      }
+      .house.on .ic {
+        filter: none;
+      }
+      .house.half {
+        background: #8a7a5a;
+      }
+      .stage {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 14px;
+      }
+      @media (max-width: 820px) {
+        .stage {
+          grid-template-columns: 1fr;
+        }
+      }
+      .viewer {
+        position: relative;
+        border-radius: 22px;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 35%, #fff, #ffe7b8);
+        box-shadow: 0 6px 22px #0002;
+        min-height: 360px;
+      }
+      model-viewer {
+        width: 100%;
+        height: 420px;
+        --poster-color: transparent;
+      }
+      .arbtn {
+        position: absolute;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      .vhint {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        background: #fffd;
+        border-radius: 12px;
+        padding: 4px 10px;
+        font:
+          600 15px Tajawal,
+          sans-serif;
+      }
+      .panel {
+        background: #fff;
+        border-radius: 22px;
+        padding: 16px;
+        box-shadow: 0 6px 22px #0001;
+      }
+      .panel h2 {
+        margin: 0 0 6px;
+        font-family: "Baloo Bhaijaan 2", Tajawal, sans-serif;
+        font-size: 24px;
+        color: #1d2a44;
+      }
+      .panel h3 {
+        margin: 12px 0 6px;
+        font-size: 19px;
+        color: #2f5d8a;
+      }
+      .opts {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .opts.row {
+        flex-direction: row;
+      }
+      .opt {
+        font:
+          700 18px Tajawal,
+          sans-serif;
+        text-align: right;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 2px solid #d6dbe6;
+        background: #f7f9fc;
+        cursor: pointer;
+      }
+      .opts.row .opt {
+        flex: 1;
+        text-align: center;
+        font-size: 20px;
+      }
+      .opt.sel {
+        border-color: #2fb5a6;
+        background: #e3fbf7;
+      }
+      .opt.ok {
+        border-color: #2e7d32;
+        background: #e8f5e9;
+      }
+      .opt.no {
+        border-color: #c62828;
+        background: #ffebee;
+      }
+      .fb {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        font:
+          600 17px/1.6 Tajawal,
+          sans-serif;
+        display: none;
+      }
+      .fb.good {
+        display: block;
+        background: #e8f5e9;
+        color: #1b5e20;
+      }
+      .fb.bad {
+        display: block;
+        background: #fff3e0;
+        color: #8a4b00;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      .score {
+        text-align: center;
+        font:
+          700 18px Tajawal,
+          sans-serif;
+        color: #1d2a44;
+        margin-bottom: 6px;
+      }
+      #final,
+      #assess {
+        display: none;
+        text-align: center;
+      }
+      #final .medal {
+        font-size: 70px;
+      }
+      #assess {
+        text-align: right;
+      }
+      #start {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: #fff6e5f2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 20px;
+      }
+      #start img {
+        width: 170px;
+      }
+      #start h1 {
+        font-family: "Baloo Bhaijaan 2", Tajawal, sans-serif;
+        margin: 6px 0;
+      }
+      #start p {
+        font:
+          600 19px/1.7 Tajawal,
+          sans-serif;
+        max-width: 560px;
+      }
+      .credit {
+        text-align: center;
+        font-size: 13px;
+        color: #667;
+        margin-top: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <span class="title">🏙️ مدينة بطّور · احكم على الدائرة</span
+      ><button class="btn alt" data-listen>🔊 استمع</button>
+    </div>
+    <main>
+      <div class="score" id="score"></div>
+      <div class="city" id="city"></div>
+      <section class="stage" id="stage">
+        <div class="viewer">
+          <model-viewer
+            id="mv"
+            alt="دائرة كهربائية ثلاثية الأبعاد"
+            ar
+            ar-modes="webxr scene-viewer quick-look"
+            ar-scale="auto"
+            ar-placement="floor"
+            camera-controls
+            touch-action="pan-y"
+            shadow-intensity="1"
+            environment-image="neutral"
+            exposure="1.05"
+            camera-orbit="0deg 60deg 0.75m"
+            min-camera-orbit="auto auto 0.2m"
+            interaction-prompt="auto"
+          >
+            <button slot="ar-button" class="btn arbtn">
+              📱 ضع الدائرة على طاولتك (AR)
+            </button>
+          </model-viewer>
+          <div class="vhint">👆 حرّك الدائرة وكبّرها، وتتبّع المسار</div>
+        </div>
+        <div class="panel" id="panel"></div>
+      </section>
+      <section class="panel" id="final"></section>
+      <section class="panel" id="assess"></section>
+      <p class="credit">
+        نماذج الدوائر ثلاثية الأبعاد صُمّمت خصيصًا لهذا النشاط (three.js) وتُعرض
+        بتقنية WebAR عبر model-viewer.
+      </p>
+    </main>
+    <div id="start">
+      <img src="img/battoor/wave.png" alt="بطّور يلوّح" />
+      <h1>مدينة بطّور</h1>
+      <p>
+        انطفأت أنوار مدينتي! في كل بيت من البيوت الخمسة دائرة كهربائية. افحص كل
+        دائرة، واحكم: هل يضيء المصباح؟ ثم قدّم دليلك العلمي. أعِد النور إلى
+        أربعة بيوت على الأقل!
+      </p>
+      <button class="btn" id="go">🔊 ابدأ المهمة مع بطّور</button>
+    </div>
+    <div class="bubble">
+      <img src="img/battoor/wave.png" alt="بطّور" />
+      <div class="say">أهلًا! أنا بطّور. ساعدني لنعيد النور إلى مدينتي.</div>
+    </div>
+    <script src="shared.js"></script>
+    <script>
+      const EV = [
+        "المسار مكتمل: الكهرباء تخرج من البطارية وتعود إليها",
+        "في المسار فجوة: السلك مقطوع",
+        "السلكان موصولان بطرف واحد من البطارية",
+        "في المسار جسم فلزي موصل للكهرباء",
+        "في المسار جسم بلاستيكي عازل للكهرباء",
+      ];
+      const ST = [
+        {
+          m: "c1",
+          lit: "c1_lit",
+          name: "بيت نورة",
+          on: true,
+          ev: 0,
+          look: "بيت نورة: تتبّع السلك الأحمر والسلك الأسود. من أين يخرجان؟ وأين يذهبان؟",
+          hint: "تلميح: ابدأ من طرف البطارية الموجب (+) وتتبّع السلك حتى المصباح، ثم ارجع إلى الطرف السالب (−). هل الطريق متصل؟",
+          why: "أحسنت! المسار مكتمل: الكهرباء تخرج من طرف البطارية الموجب، وتمر في المصباح، وتعود إلى الطرف السالب. لذلك يضيء المصباح.",
+        },
+        {
+          m: "c2",
+          name: "بيت يوسف",
+          on: false,
+          ev: 1,
+          look: "بيت يوسف: انظر جيدًا إلى السلك الأسود. هل هو متصل من أوله إلى آخره؟",
+          hint: "تلميح: كبّر الصورة عند السلك الأسود. هل ترى مكانًا ينقطع فيه السلك؟",
+          why: "أحسنت! في السلك فجوة، فالمسار مفتوح ولا تستطيع الكهرباء أن تكمل طريقها. لذلك لا يضيء المصباح.",
+        },
+        {
+          m: "c3",
+          name: "بيت مريم",
+          on: false,
+          ev: 2,
+          look: "بيت مريم: انظر إلى طرفي البطارية. أين يتصل كل سلك؟",
+          hint: "تلميح: انظر إلى طرفَي البطارية. هل يوجد سلك عند الطرف السالب (−)؟",
+          why: "أحسنت! السلكان موصولان بالطرف الموجب نفسه، والطرف السالب لا يصله شيء. الكهرباء لا تعود إلى البطارية، فلا يضيء المصباح.",
+        },
+        {
+          m: "c4",
+          lit: "c4_lit",
+          name: "بيت فهد",
+          on: true,
+          ev: 3,
+          look: "بيت فهد: في السلك فجوة، ووضع فهد ملعقة بين طرفيها. فكّر في المادة المصنوعة منها الملعقة.",
+          hint: "تلميح: الملعقة مصنوعة من الفلز. هل الفلزات تسمح للكهرباء بالمرور؟",
+          why: "أحسنت! الملعقة من الفلز، والفلز موصل للكهرباء، فأغلقت الفجوة وأكملت المسار. لذلك يضيء المصباح.",
+        },
+        {
+          m: "c5",
+          name: "بيت سارة",
+          on: false,
+          ev: 4,
+          look: "بيت سارة: وضعت سارة مسطرة بين طرفي الفجوة. من أي مادة صُنعت المسطرة؟",
+          hint: "تلميح: المسطرة مصنوعة من البلاستيك. هل البلاستيك يسمح للكهرباء بالمرور؟",
+          why: "أحسنت! المسطرة من البلاستيك، والبلاستيك عازل لا يسمح للكهرباء بالمرور، فبقيت الفجوة مفتوحة. لذلك لا يضيء المصباح.",
+        },
+      ];
+      const mv = document.getElementById("mv");
+      const pose = (n) => { const im = document.querySelector(".bubble img"); if (im) im.src = "img/battoor/" + n + ".png"; };
+      const $ = (s) => document.querySelector(s);
+      let cur = 0,
+        tries = 0,
+        pick = { on: null, ev: null };
+      const res = ST.map(() => null); // 'first' | 'later' | 'miss'
+
+      function setModel(name) {
+        mv.src = "models/city/" + name + ".glb";
+        mv.setAttribute("ios-src", "models/city/" + name + ".usdz");
+      }
+      function drawCity() {
+        $("#city").innerHTML = ST.map((s, i) => {
+          const cls = ["house"];
+          if (i === cur && !done()) cls.push("cur");
+          if (res[i] && s.on) cls.push("on");
+          if (res[i] && !s.on) cls.push("half");
+          const ic = res[i] ? (s.on ? "💡" : "🔧") : "🏠";
+          return `<div class="${cls.join(" ")}"><span class="ic">${ic}</span>${i + 1}</div>`;
+        }).join("");
+        const first = res.filter((r) => r === "first").length;
+        const n = res.filter((r) => r).length;
+        $("#score").textContent =
+          `حكمت على ${n} من 5 دوائر · الإجابات الصحيحة من أول محاولة: ${first}`;
+      }
+      const done = () => res.every((r) => r);
+
+      function station(i) {
+        cur = i;
+        tries = 0;
+        pick = { on: null, ev: null };
+        const s = ST[i];
+        setModel(s.m);
+        $("#panel").innerHTML = `
+          <h2>🏠 ${i + 1}. ${s.name}</h2>
+          <h3>1) هل يضيء المصباح في هذه الدائرة؟</h3>
+          <div class="opts row" id="o1">
+            <button class="opt" data-on="1">💡 يضيء</button>
+            <button class="opt" data-on="0">⚫ لا يضيء</button>
+          </div>
+          <h3>2) ما دليلك العلمي؟</h3>
+          <div class="opts" id="o2">${EV.map((e, k) => `<button class="opt" data-ev="${k}">${e}</button>`).join("")}</div>
+          <div class="fb" id="fb"></div>
+          <div class="actions">
+            <button class="btn" id="check">✔ تحقّق من حكمي</button>
+            <button class="btn alt" id="next" style="display:none">⬅ البيت التالي</button>
+          </div>`;
+        $("#o1").onclick = (e) => {
+          const b = e.target.closest(".opt");
+          if (!b || locked()) return;
+          pick.on = b.dataset.on === "1";
+          mark("#o1", b);
+        };
+        $("#o2").onclick = (e) => {
+          const b = e.target.closest(".opt");
+          if (!b || locked()) return;
+          pick.ev = +b.dataset.ev;
+          mark("#o2", b);
+        };
+        $("#check").onclick = check;
+        $("#next").onclick = next;
+        drawCity();
+        pose("point");
+        BXR.say(s.look, true, "city_s" + (i + 1) + "_look");
+      }
+      const locked = () => $("#check").disabled;
+      function mark(sel, b) {
+        document
+          .querySelectorAll(sel + " .opt")
+          .forEach((x) => x.classList.remove("sel"));
+        b.classList.add("sel");
+      }
+
+      function check() {
+        const s = ST[cur],
+          fb = $("#fb");
+        if (pick.on === null || pick.ev === null) {
+          fb.className = "fb bad";
+          fb.textContent = "اختر حكمك (يضيء أو لا يضيء)، ثم اختر دليلك.";
+          pose("think");
+          BXR.say(fb.textContent, true, "city_choose");
+          return;
+        }
+        tries++;
+        const okOn = pick.on === s.on,
+          okEv = pick.ev === s.ev;
+        if (okOn && okEv) {
+          res[cur] = tries === 1 ? "first" : "later";
+          if (s.lit) setModel(s.lit);
+          fb.className = "fb good";
+          fb.textContent = (s.on ? "💡 " : "🔧 ") + s.why;
+          finish();
+          pose("celebrate");
+          BXR.say(s.why, true, "city_s" + (cur + 1) + "_why");
+          return;
+        }
+        if (tries === 1) {
+          let msg = !okOn
+            ? "حكمك يحتاج مراجعة. "
+            : "حكمك صحيح، لكن دليلك يحتاج مراجعة. ";
+          msg += s.hint;
+          fb.className = "fb bad";
+          fb.textContent = msg;
+          pose("think");
+          BXR.say(
+            msg,
+            true,
+            "city_s" + (cur + 1) + "_hint" + (okOn ? "_ev" : ""),
+          );
+          return;
+        }
+        res[cur] = "miss";
+        if (s.lit) setModel(s.lit);
+        document
+          .querySelector(`#o1 [data-on="${s.on ? 1 : 0}"]`)
+          .classList.add("ok");
+        document.querySelector(`#o2 [data-ev="${s.ev}"]`).classList.add("ok");
+        fb.className = "fb bad";
+        fb.textContent = "لا بأس، نتعلّم معًا. " + s.why.replace("أحسنت! ", "");
+        finish();
+        pose("think");
+        BXR.say(fb.textContent, true, "city_s" + (cur + 1) + "_learn");
+      }
+      function finish() {
+        $("#check").disabled = true;
+        $("#check").style.opacity = 0.5;
+        $("#next").style.display = "";
+        drawCity();
+        if (done()) $("#next").textContent = "🏁 النتيجة";
+      }
+      function next() {
+        if (done()) return results();
+        let i = res.findIndex((r) => !r);
+        station(i);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function results() {
+        drawCity();
+        const first = res.filter((r) => r === "first").length;
+        try {
+          localStorage.setItem(
+            "bxr_city",
+            JSON.stringify({ score: first, of: 5, t: Date.now() }),
+          );
+        } catch (e) {}
+        $("#stage").style.display = "none";
+        const f = $("#final");
+        f.style.display = "block";
+        if (first >= 4) {
+          f.innerHTML = `<img src="img/battoor/celebrate.png" alt="بطّور يحتفل" style="width:150px"><h2>أنت «مهندس مدينة بطّور»!</h2>
+            <p>حكمت بشكل صحيح على ${first} من 5 دوائر من أول محاولة، وقدّمت الدليل العلمي. عاد النور إلى المدينة!</p>
+            <div class="actions" style="justify-content:center"><button class="btn" id="toA">📝 سؤال التقويم</button></div>`;
+          $("#toA").onclick = assess;
+          pose("bulb");
+          BXR.say(
+            `رائع! حكمت بشكل صحيح على ${first} من خمس دوائر. أنت مهندس مدينة بطّور! بقي سؤال أخير.`,
+            true,
+            "city_win",
+          );
+        } else {
+          f.innerHTML = `<div class="medal">🔦</div><h2>أوشكت يا مهندس!</h2>
+            <p>حكمت بشكل صحيح على ${first} من 5 دوائر من أول محاولة. نحتاج 4 على الأقل. تذكّر سرّين: المسار يجب أن يكون مكتملًا من الطرف الموجب إلى الطرف السالب، والجسم في المسار يجب أن يكون موصلًا (فلزًا).</p>
+            <div class="actions" style="justify-content:center"><button class="btn" id="again">🔁 أعد المهمة</button></div>`;
+          pose("think");
+          $("#again").onclick = () => {
+            res.fill(null);
+            f.style.display = "none";
+            $("#stage").style.display = "";
+            station(0);
+          };
+          BXR.say(
+            "أوشكت! نحتاج أربع دوائر صحيحة على الأقل. تذكّر: المسار المكتمل، والمادة الموصلة. لنحاول مرة أخرى.",
+            true,
+            "city_retry",
+          );
+        }
+      }
+
+      const AQ = {
+        q: "ريم وصلت مصباحًا ببطارية بسلكين، كل سلك عند طرف من طرفي البطارية. وفي أحد السلكين فجوة، فوضعت فيها مفتاحًا من الحديد يلمس طرفي الفجوة. هل يضيء المصباح؟ ولماذا؟",
+        o: [
+          {
+            t: "يضيء، لأن المسار مكتمل، والمفتاح من الحديد، والحديد فلز موصل للكهرباء.",
+            ok: true,
+            f: "إجابة صحيحة ودليل علمي سليم! المسار مكتمل من الطرف الموجب إلى الطرف السالب، والحديد فلز موصل أغلق الفجوة.",
+          },
+          {
+            t: "لا يضيء، لأن المفتاح يوقف الكهرباء.",
+            f: "المفتاح هنا مصنوع من الحديد، والحديد فلز موصل يسمح للكهرباء بالمرور، فلا يوقفها.",
+          },
+          {
+            t: "يضيء، لأن البطارية جديدة فقط.",
+            f: "البطارية وحدها لا تكفي. يضيء المصباح لأن المسار مكتمل والمادة موصلة، لا لأن البطارية جديدة.",
+          },
+          {
+            t: "لا يضيء، لأن الحديد عازل للكهرباء.",
+            f: "الحديد فلز، والفلزات موصلة للكهرباء. أما العوازل فمثل البلاستيك والخشب والمطاط.",
+          },
+        ],
+      };
+      function assess() {
+        $("#final").style.display = "none";
+        const a = $("#assess");
+        a.style.display = "block";
+        a.innerHTML = `<h2>📝 سؤال التقويم</h2><p style="font:600 19px/1.7 Tajawal,sans-serif">${AQ.q}</p>
+          <div class="opts" id="ao">${AQ.o.map((o, k) => `<button class="opt" data-k="${k}">${o.t}</button>`).join("")}</div><div class="fb" id="afb"></div>`;
+        BXR.say(AQ.q, true, "city_assess_q");
+        let answered = false;
+        $("#ao").onclick = (e) => {
+          const b = e.target.closest(".opt");
+          if (!b || answered) return;
+          const o = AQ.o[+b.dataset.k],
+            fb = $("#afb");
+          if (o.ok) {
+            answered = true;
+            b.classList.add("ok");
+            fb.className = "fb good";
+            fb.textContent = "🌟 " + o.f + " عُد إلى الكتاب لتكمل رحلتك.";
+            pose("bulb");
+            BXR.say(o.f, true, "city_assess_ok");
+          } else {
+            b.classList.add("no");
+            fb.className = "fb bad";
+            fb.textContent = o.f + " حاول مرة أخرى.";
+            BXR.say(fb.textContent, true, "city_assess_no" + b.dataset.k);
+          }
+        };
+      }
+
+      $("#go").onclick = () => {
+        try {
+          speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+        } catch (e) {}
+        $("#start").remove();
+        station(0);
+      };
+      drawCity();
+    </script>
+  </body>
+</html>
