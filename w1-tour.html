@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>جولة بيت بطّور 360 – عدسة الأمان</title>
+    <link rel="stylesheet" href="shared.css" />
+    <style>
+      body {
+        background: radial-gradient(circle at 20% 0, #ffe9b8, #fff6e5 55%);
+      }
+      main {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 84px 14px 170px;
+      }
+      .rooms {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 6px 0 10px;
+      }
+      .chip {
+        font-family: "Baloo Bhaijaan 2", Tajawal, sans-serif;
+        font-size: 19px;
+        border: 3px solid var(--gold);
+        background: #fff;
+        border-radius: 999px;
+        padding: 6px 14px;
+        cursor: pointer;
+        color: var(--navy);
+      }
+      .chip.on {
+        background: var(--gold);
+        color: #fff;
+      }
+      .chip.done::after {
+        content: " ⭐";
+      }
+      .view {
+        position: relative;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(15, 31, 61, 0.3);
+        background: #0f1f3d;
+        aspect-ratio: 16/9;
+        max-height: 62vh;
+        width: 100%;
+      }
+      .view iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      .hint {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(15, 31, 61, 0.8);
+        color: #fff;
+        border-radius: 14px;
+        padding: 6px 12px;
+        font-size: 17px;
+        pointer-events: none;
+      }
+      .task {
+        background: #fff;
+        border-radius: 24px;
+        padding: 16px 18px;
+        margin-top: 14px;
+        box-shadow: 0 6px 18px rgba(15, 31, 61, 0.12);
+        border-right: 8px solid var(--sky);
+      }
+      .task h2 {
+        font-size: 26px;
+      }
+      .opts {
+        display: grid;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .opt {
+        font-family: Tajawal, sans-serif;
+        font-size: 21px;
+        font-weight: 700;
+        text-align: right;
+        border: 3px solid #d8e3f0;
+        background: #f7fbff;
+        border-radius: 18px;
+        padding: 12px 16px;
+        cursor: pointer;
+        color: var(--navy);
+      }
+      .opt.right {
+        border-color: var(--mint);
+        background: #e8fff2;
+      }
+      .opt.wrong {
+        border-color: #e85a5a;
+        background: #fff0f0;
+      }
+      .why {
+        display: none;
+        margin-top: 10px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        background: #fff8e1;
+        border: 2px dashed var(--gold);
+      }
+      .why.show {
+        display: block;
+      }
+      .badge {
+        display: none;
+        text-align: center;
+        background: #fff;
+        border-radius: 28px;
+        padding: 24px;
+        margin-top: 14px;
+        border: 4px solid var(--gold);
+        box-shadow: 0 0 40px rgba(245, 184, 46, 0.6);
+      }
+      .badge.show {
+        display: block;
+        animation: pop 0.6s ease;
+      }
+      .badge .medal {
+        font-size: 80px;
+        line-height: 1;
+      }
+      @keyframes pop {
+        0% {
+          transform: scale(0.6);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .credit {
+        font-size: 14px;
+        color: #5a6b85;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <span class="title">🌐 جولة بيت بطّور · عدسة الأمان</span
+      ><button class="btn alt" data-listen>🔊 استمع</button>
+    </div>
+    <main>
+      <div class="rooms" id="rooms"></div>
+      <div class="view">
+        <iframe
+          id="pano"
+          allow="fullscreen; xr-spatial-tracking; gyroscope; accelerometer"
+          allowfullscreen
+          title="غرفة 360"
+        ></iframe>
+        <div class="hint">👆 اسحب لتنظر حولك 360°</div>
+      </div>
+      <section class="task" id="task"></section>
+      <section class="badge" id="badge">
+        <div class="medal">🏅</div>
+        <h2>أنت «حارس الأمان»!</h2>
+        <p>
+          فحصت غرف بيت بطّور الأربع، وعرفت كيف تحمي نفسك من خطر الكهرباء. عُد
+          إلى الكتاب لتكمل رحلتك.
+        </p>
+      </section>
+      <p class="credit">
+        المشاهد مولّدة بالذكاء الاصطناعي عبر Skybox AI (Blockade Labs) –
+        skybox.blockadelabs.com
+      </p>
+    </main>
+    <div class="bubble">
+      <img src="img/battoor.png" alt="بطّور" />
+      <div class="say">
+        أهلًا! أنا بطّور. تعال نتجوّل في بيتي ونفحص الكهرباء فيه.
+      </div>
+    </div>
+    <script src="shared.js"></script>
+    <script>
+      const ROOMS = [
+        {
+          id: "07c6634c1c1cba3a7fd30e3872be7990",
+          name: "🍳 المطبخ",
+          look: "انظر حولك في المطبخ، وابحث عن الأجهزة التي تعمل بالكهرباء وعن المقبس.",
+          q: "أحمد غسل يديه وما زالتا مبللتين، ويريد أن يشغّل الخلاط. ماذا يفعل؟",
+          o: [
+            "يجفّف يديه جيدًا أولًا، ثم يشغّله",
+            "يشغّله بسرعة قبل أن تجفّ يداه",
+            "يطلب من أخيه الصغير أن يشغّله",
+          ],
+          a: 0,
+          why: "الماء يوصل الكهرباء، فاليد المبللة قد تنقل الكهرباء إلى الجسم. لذلك نجفّف أيدينا قبل لمس أي جهاز.",
+        },
+        {
+          id: "18cf766af2fe91a9ea27c004c5a3b686",
+          name: "🛋️ المجلس",
+          look: "انظر إلى المصابيح والمقابس في المجلس. كم مصباحًا تجد؟",
+          q: "رأت مريم سلك المصباح مقشورًا ويظهر النحاس من داخله. ماذا تفعل؟",
+          o: [
+            "تلمسه لتتأكد هل فيه كهرباء",
+            "تبتعد عنه وتخبر شخصًا بالغًا",
+            "تلفّه بورقة وتكمل اللعب",
+          ],
+          a: 1,
+          why: "الغلاف البلاستيكي مادة عازلة تحمينا. وإذا تقشّر ظهر النحاس، وهو مادة موصلة، فيصبح لمسه خطرًا.",
+        },
+        {
+          id: "b28156ad8b499997c36384a8b475de01",
+          name: "🛏️ غرفة الدراسة",
+          look: "ابحث في غرفة الدراسة عن المقبس، وعن الأجهزة التي تحتاج شحنًا.",
+          q: "وصل يوسف الشاحن والمصباح والتلفاز والمدفأة كلها في مقبس واحد. ما الصواب؟",
+          o: [
+            "يضيف جهازًا آخر لأن المقبس ما زال يعمل",
+            "يغطّي المقبس ببطانية",
+            "يفصل بعض الأجهزة ويطلب المساعدة من شخص بالغ",
+          ],
+          a: 2,
+          why: "كثرة الأجهزة على مقبس واحد تسخّنه، وقد تسبب حريقًا. لذلك نوزّع الأجهزة ولا نحمّل المقبس فوق طاقته.",
+        },
+        {
+          id: "014f1cb570da5be5e03eab065c7a91b2",
+          name: "🌴 الحوش",
+          look: "انظر إلى الحوش من حولك وإلى السماء. أين يمكن أن توجد أسلاك الكهرباء خارج البيت؟",
+          q: "علقت طائرة فهد الورقية قرب أسلاك الكهرباء. ماذا يفعل؟",
+          o: [
+            "يتركها ويخبر شخصًا بالغًا",
+            "يصعد السلّم ليأخذها",
+            "يرمي عليها حجرًا لتسقط",
+          ],
+          a: 0,
+          why: "أسلاك الكهرباء في الخارج قوية وخطيرة جدًا. لا نقترب منها أبدًا، ونترك الأمر للكبار والمختصين.",
+        },
+      ];
+      const KEY = "bxr_w1_tour"; // يحفظ النجوم فقط على هذا الجهاز، بلا أي بيانات شخصية
+      let done = JSON.parse(localStorage.getItem(KEY) || "[]"),
+        cur = 0;
+      const $ = (s) => document.querySelector(s);
+      function chips() {
+        $("#rooms").innerHTML = ROOMS.map(
+          (r, i) =>
+            `<button class="chip ${i === cur ? "on" : ""} ${done.includes(i) ? "done" : ""}" onclick="go(${i})">${r.name}</button>`,
+        ).join("");
+      }
+      function go(i) {
+        cur = i;
+        const r = ROOMS[i];
+        $("#pano").src = "https://skybox.blockadelabs.com/e/" + r.id;
+        $("#task").innerHTML =
+          `<h2>${r.name}</h2><p>🔍 ${r.look}</p><p><b>❓ ${r.q}</b></p>
+   <div class="opts">${r.o.map((t, k) => `<button class="opt" onclick="pick(${k})">${t}</button>`).join("")}</div>
+   <div class="why" id="why"></div>`;
+        chips();
+        BXR.say(r.look + " ثم أجب عن سؤالي: " + r.q);
+      }
+      function pick(k) {
+        const r = ROOMS[cur],
+          btns = document.querySelectorAll(".opt");
+        if (k !== r.a) {
+          btns[k].classList.add("wrong");
+          BXR.say("فكّر مرة أخرى: هل هذا التصرف آمن؟ تذكّر أن الكهرباء خطيرة.");
+          return;
+        }
+        btns.forEach((b) => (b.disabled = true));
+        btns[k].classList.add("right");
+        const w = $("#why");
+        w.innerHTML =
+          "💡 <b>لماذا؟</b> " +
+          r.why +
+          (cur < ROOMS.length - 1
+            ? ` <br><button class="btn ok" style="margin-top:8px" onclick="go(${cur + 1})">الغرفة التالية ⬅️</button>`
+            : "");
+        w.classList.add("show");
+        if (!done.includes(cur)) {
+          done.push(cur);
+          localStorage.setItem(KEY, JSON.stringify(done));
+        }
+        chips();
+        if (done.length === ROOMS.length) {
+          $("#badge").classList.add("show");
+          BXR.say("أحسنت! " + r.why + " والآن أنت حارس الأمان في بيت بطّور!");
+        } else BXR.say("أحسنت! " + r.why);
+      }
+      go(0);
+    </script>
+  </body>
+</html>
