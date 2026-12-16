@@ -171,3 +171,20 @@ BXR.aim = (cam, pos, pitchDeg = -32, yawDeg = 0) => {
   if (lc && lc.pitchObject) { lc.pitchObject.rotation.x = (pitchDeg * Math.PI) / 180; lc.yawObject.rotation.y = (yawDeg * Math.PI) / 180; }
   else cam.setAttribute("rotation", `${pitchDeg} ${yawDeg} 0`);
 };
+
+// شريط «رحلتي»: يُظهر للتلميذ أين هو من رحلة الدرس كلها (يُضاف عندما يحمل body السمة data-journey)
+(function () {
+  const step = +document.body.dataset.journey; if (!step) return;
+  const path = document.body.dataset.path || "";
+  const S = [["📖", "الاختبار التشخيصي", ""], ["🧭", "مساري" + (path ? ": " + path : ""), "index.html"], ["📖", "هيا نتعلم (في الكتاب)", ""], ["🌃", "أعد النور إلى المنامة", "w-city.html"], ["🏅", "التقويم النهائي", "w-goal-check.html"]];
+  const css = document.createElement("style");
+  css.textContent = `.jrny{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:0 auto 10px;max-width:1100px;padding:0 10px;list-style:none;font-size:14px}
+  .jrny li{padding:3px 10px;border-radius:999px;background:#eef2f9;color:#7a869e;font-weight:700}
+  .jrny li.done{background:#d9f2e4;color:#1f7a49}.jrny li.now{background:var(--gold);color:#fff}
+  .jrny li:not(:last-child)::after{content:" ←";color:#b8c2d6}.jrny a{color:inherit;text-decoration:none}`;
+  document.head.appendChild(css);
+  const ol = document.createElement("ol"); ol.className = "jrny"; ol.setAttribute("aria-label", "رحلتي في الدرس");
+  S.forEach(([ic, t, href], k) => { const li = document.createElement("li"); li.className = k + 1 < step ? "done" : k + 1 === step ? "now" : "";
+    li.innerHTML = (k + 1 < step ? "✔ " : ic + " ") + (href && k + 1 !== step ? `<a href="${href}">${t}</a>` : t); ol.appendChild(li); });
+  const main = document.querySelector("main"); if (main) main.prepend(ol);
+})();

@@ -52,11 +52,18 @@
   .credit{font-size:13px;color:#5a6680;text-align:center;margin-top:12px}
 </style>
 </head>
-<body>
+<body data-journey="2" data-path="مهمة مهندس المنامة">
 <div class="bar">
   <span class="title">💡 مهمة مهندس المنامة: أنقذ إنارة الكورنيش</span><button class="btn alt" data-listen>🔊 استمع</button>
 </div>
 <main>
+  <details class="panel" open style="margin-bottom:10px;border-color:#7b4fd6">
+    <summary style="font-weight:700;cursor:pointer;color:#7b4fd6">🎯 ملف المهمة الهندسية (مسار إثرائي)</summary>
+    <p style="margin:6px 0"><b>المشكلة:</b> هيئة الكورنيش تريد إنارة لا تنطفئ كلها إذا تعطّل مصباح واحد.</p>
+    <p style="margin:6px 0"><b>القيود:</b> بطّور واحد لكل صف · أربعة أعمدة في كل صف · يجب أن يبقى الممشى مضيئًا عند تعطّل أي عمود.</p>
+    <p style="margin:6px 0"><b>معيار النجاح:</b> تختار طريقة توصيل، وتختبرها بتعطيل عمود، وتبرّر قرارك بدليل علمي من تجربتك.</p>
+    <p class="note" style="margin:0">ما الجديد هنا؟ في المسار الثاني تعرّفت على شرط إضاءة مصباح واحد. وهنا تصمّم نظامًا لعدة مصابيح، وتتخذ قرارًا هندسيًا.</p>
+  </details>
   <ol class="steps" id="steps">
     <li data-s="1">١ أتوقّع · VR</li><li data-s="2">٢ أجرّب · VR</li><li data-s="3">٣ أصمّم · PhET</li><li data-s="4">٤ أفسّر · PhET</li><li data-s="5">٥ أقرّر · تحدٍّ هندسي</li><li data-s="6">٦ أقوّم تعلّمي</li>
   </ol>
@@ -72,14 +79,14 @@
         <a-sky id="sky" color="#0b1d3a"></a-sky>
         <a-entity light="type: ambient; intensity: 0.75"></a-entity>
         <a-entity light="type: directional; intensity: 0.7" position="2 4 3"></a-entity>
-        <a-entity id="rig"><a-entity id="cam" camera look-controls="enabled:false" wasd-controls="enabled:false" position="-0.4 2.05 2.45" rotation="-42 0 0" fov="62"></a-entity>
+        <a-entity id="rig"><a-entity id="cam" camera look-controls="reverseMouseDrag:false; touchEnabled:true; magicWindowTrackingEnabled:false" wasd-controls="enabled:false" position="-0.4 2.05 2.45" fov="62"></a-entity>
           <a-entity laser-controls="hand: right" raycaster="objects: .hit; far: 8"></a-entity>
           <a-entity laser-controls="hand: left" raycaster="objects: .hit; far: 8"></a-entity>
         </a-entity>
         <a-entity id="world"></a-entity>
       </a-scene>
       <div class="legend"><span>الصف أ (الخلفي)</span><span>الصف ب (الأمامي)</span></div>
-      <div class="tip"><span id="tip">🥽 للدخول بالواقع الافتراضي اضغط زر VR في زاوية المشهد · بلا نظارة يعمل المشهد هنا مباشرة</span></div>
+      <div class="tip"><span id="tip">↔️ اسحب لتنظر حولك 360° · 🥽 زر VR للنظارة</span></div>
     </div>
     <div class="panel">
       <div class="counter">
@@ -235,7 +242,7 @@ scene.addEventListener("enter-vr", () => {
 });
 scene.addEventListener("exit-vr", () => {
   world.object3D.scale.set(1, 1, 1); world.object3D.position.set(0, 0, 0); rig.object3D.position.set(0, 0, 0);
-  cam.setAttribute("position", "-0.4 2.05 2.45"); cam.setAttribute("rotation", "-42 0 0"); render();
+  BXR.aim(cam, "-0.4 2.05 2.45", -42, 0); render();
 });
 
 // ---------- مراحل النشاط ----------
@@ -470,7 +477,12 @@ function showAssess() {
       : "الإجابة الصحيحة: التوصيل على التوازي، لأن لكل مصباح مسارًا مستقلًّا، فإذا تعطّل أحدها تبقى المسارات الأخرى مكتملة.";
   };
 }
-setStep(1); render();
+// مؤثرات صوتية لكل تغذية راجعة، ونقرة لكل زر، والنظر 360 بالسحب
+new MutationObserver((ms) => { for (const m of ms) { const c = m.target.className; if (m.target.classList && m.target.classList.contains("fb")) { if (/\bok\b/.test(c)) BXR.sfx("ok"); else if (/\bno\b/.test(c)) BXR.sfx("no"); } } })
+  .observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
+document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("button,.opt")) BXR.sfx("click"); }, true);
+const start = () => { BXR.aim(cam, "-0.4 2.05 2.45", -42, 0); setStep(1); render(); };
+if (scene.hasLoaded) start(); else scene.addEventListener("loaded", start);
 </script>
 </body>
 </html>
