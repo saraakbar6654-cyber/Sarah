@@ -436,10 +436,7 @@
         tries = 0;
       const prog = document.getElementById("prog");
       order.forEach(() => prog.appendChild(document.createElement("span")));
-      const pose = (n) => {
-        const im = document.querySelector(".bubble img");
-        if (im) im.src = "img/battoor/" + n + ".png";
-      };
+      const pose = (n) => BXR.pose(n);
 
       function paint() {
         [...prog.children].forEach(
@@ -469,7 +466,7 @@
           }, 4200);
         } else {
           tries++;
-          pose("think");
+          BXR.sadThen();
           BXR.say(
             FACES[f].is + " أدِر المكعب وابحث عن وجه آخر.",
             true,

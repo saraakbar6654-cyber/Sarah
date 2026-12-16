@@ -374,6 +374,7 @@
       function go(i) {
         cur = i;
         tries = 0;
+        BXR.pose("point_left");
         const r = ROOMS[i];
         $("#pano").src = "https://skybox.blockadelabs.com/e/" + r.id;
         $("#task").innerHTML = `<h2>${r.name}</h2><p>🔍 ${r.look}</p>
@@ -431,11 +432,13 @@
           btns = document.querySelectorAll(".opt");
         if (k !== r.a) {
           btns[k].classList.add("wrong");
+          BXR.sadThen();
           BXR.say("فكّر مرة أخرى: هل هذا التصرف آمن؟ تذكّر أن الكهرباء خطيرة.", true, "w1_wrong");
           return;
         }
         btns.forEach((b) => (b.disabled = true));
         btns[k].classList.add("right");
+        BXR.pose("celebrate");
         const w = $("#why");
         w.innerHTML =
           "💡 <b>لماذا؟</b> " +
@@ -451,6 +454,7 @@
         chips();
         if (done.length === ROOMS.length) {
           $("#badge").classList.add("show");
+          BXR.pose("bulb");
           BXR.say("أحسنت! " + r.why + " والآن أنت حارس الأمان في بيت بطّور!", true, "w1_badge");
         } else BXR.say("أحسنت! " + r.why, true, "w1_r" + cur + "_why");
       }
