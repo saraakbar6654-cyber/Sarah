@@ -44,7 +44,7 @@
         box-shadow: 0 10px 30px rgba(15, 31, 61, 0.3);
         background: #0f1f3d;
         aspect-ratio: 16/9;
-        max-height: 62vh;
+        max-height: 56vh;
         width: 100%;
       }
       .view iframe {
@@ -76,23 +76,73 @@
       .task h2 {
         font-size: 26px;
       }
-      .zoom {
-        display: flex;
-        gap: 14px;
-        align-items: center;
-        flex-wrap: wrap;
-        margin: 8px 0;
+      .lens {
+        position: relative;
+        width: min(560px, 100%);
+        margin: 10px auto;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 5px solid var(--gold);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        cursor: crosshair;
+        touch-action: manipulation;
       }
-      .zoom img {
-        width: min(340px, 100%);
-        border-radius: 18px;
-        border: 4px solid var(--gold);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      .lens img {
+        display: block;
+        width: 100%;
+        height: auto;
+        user-select: none;
+        -webkit-user-drag: none;
       }
-      .zoom span {
-        flex: 1;
-        min-width: 200px;
-        font-weight: 700;
+      .lens .tag {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: rgba(15, 31, 61, 0.85);
+        color: #fff;
+        border-radius: 12px;
+        padding: 4px 10px;
+        font-size: 16px;
+        pointer-events: none;
+      }
+      .ring {
+        position: absolute;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      .ring.miss {
+        width: 46px;
+        height: 46px;
+        border: 4px solid #e85a5a;
+        animation: fade 1s forwards;
+      }
+      .ring.hit {
+        border: 6px solid #ff3b3b;
+        box-shadow:
+          0 0 0 6px rgba(255, 255, 255, 0.8),
+          0 0 24px #ff3b3b;
+        animation: pulse 1.2s infinite;
+      }
+      @keyframes fade {
+        to {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(1.6);
+        }
+      }
+      @keyframes pulse {
+        50% {
+          box-shadow:
+            0 0 0 10px rgba(255, 255, 255, 0.5),
+            0 0 40px #ff3b3b;
+        }
+      }
+      .qbox {
+        display: none;
+      }
+      .qbox.show {
+        display: block;
+        animation: pop 0.5s ease;
       }
       .opts {
         display: grid;
@@ -211,19 +261,19 @@
         <div class="medal">🏅</div>
         <h2>أنت «حارس الأمان»!</h2>
         <p>
-          فحصت غرف بيت بطّور الأربع، وعرفت كيف تحمي نفسك من خطر الكهرباء. عُد
-          إلى الكتاب لتكمل رحلتك.
+          فحصت غرف بيت بطّور الأربع، ووجدت الخطر بعدسة الأمان، وعرفت كيف تحمي
+          نفسك. عُد إلى الكتاب لتكمل رحلتك.
         </p>
       </section>
       <p class="credit">
-        المشاهد مولّدة بالذكاء الاصطناعي عبر Skybox AI (Blockade Labs) –
-        skybox.blockadelabs.com
+        المشاهد الدائرية مولّدة بالذكاء الاصطناعي عبر Skybox AI (Blockade Labs)
+        – skybox.blockadelabs.com
       </p>
     </main>
     <div id="start">
       <img src="img/battoor.png" alt="بطّور" />
       <h1>جولة بيت بطّور 360</h1>
-      <p>تجوّل في غرف بيتي، وساعدني أن أفحص أمان الكهرباء.</p>
+      <p>تجوّل في غرف بيتي، ثم استعمل «عدسة الأمان» لتجد الخطر.</p>
       <button class="btn" id="go">🔊 ابدأ الجولة مع بطّور</button>
       <div id="vnote"></div>
     </div>
@@ -235,31 +285,39 @@
     </div>
     <script src="shared.js"></script>
     <script>
+      // x,y,r: مكان الخطر في الصورة القريبة بالنسبة المئوية من العرض والارتفاع
       const ROOMS = [
         {
           id: "07c6634c1c1cba3a7fd30e3872be7990",
           name: "🍳 المطبخ",
-          look: "انظر حولك في المطبخ: أين الموقد؟ وأين النافذة؟ ثم انظر إلى الصورة القريبة.",
+          look: "تجوّل في المطبخ. ثم انظر بعدسة الأمان: نورة غسلت يديها، والجهاز اللوحي موصول بالشاحن. اضغط على مكان الخطر.",
           img: "q05_wet_hands.jpg",
-          cap: "صورة قريبة: يدان مبللتان قرب جهاز موصول بالكهرباء.",
-          q: "غسل أحمد يديه في المطبخ وما زالتا مبللتين، ويريد أن يلمس جهازًا موصولًا بالكهرباء. ماذا يفعل؟",
+          x: 55,
+          y: 48,
+          r: 17,
+          found:
+            "وجدته! يدا نورة مبللتان بالماء، وهي قريبة من جهاز موصول بالكهرباء.",
+          q: "ماذا تفعل نورة قبل أن تلمس الجهاز اللوحي الموصول بالشاحن؟",
           o: [
-            "يجفّف يديه جيدًا أولًا، ثم يلمسه",
-            "يلمسه بسرعة قبل أن تجفّ يداه",
-            "يطلب من أخيه الصغير أن يلمسه",
+            "تجفّف يديها جيدًا أولًا، ثم تلمسه",
+            "تلمسه بسرعة قبل أن تجفّ يداها",
+            "تمسح الجهاز بيدها المبللة لتنظّفه",
           ],
           a: 0,
-          why: "الماء يوصل الكهرباء، فاليد المبللة قد تنقل الكهرباء إلى الجسم. لذلك نجفّف أيدينا قبل لمس أي جهاز.",
+          why: "الماء يوصل الكهرباء، فاليد المبللة قد تنقل الكهرباء إلى الجسم. لذلك نجفّف أيدينا قبل لمس أي جهاز موصول بالكهرباء.",
         },
         {
           id: "18cf766af2fe91a9ea27c004c5a3b686",
           name: "🛋️ المجلس",
-          look: "انظر حولك في المجلس: كم مصباحًا تجد؟ ثم انظر إلى الصورة القريبة لسلك المصباح.",
+          look: "تجوّل في المجلس. ثم انظر بعدسة الأمان إلى سلك الشاحن الذي على الأرض قرب الكنبة. اضغط على مكان الخطر في السلك.",
           img: "q20_d_damaged_cable.jpg",
-          cap: "صورة قريبة: سلك تقشّر غلافه فظهر النحاس من داخله.",
-          q: "رأت مريم سلك المصباح مقشورًا ويظهر النحاس من داخله. ماذا تفعل؟",
+          x: 32,
+          y: 69,
+          r: 11,
+          found: "وجدته! الغلاف البلاستيكي تقشّر، وظهر النحاس من داخل السلك.",
+          q: "رأت مريم هذا السلك المقشور. ماذا تفعل؟",
           o: [
-            "تلمسه لتتأكد هل فيه كهرباء",
+            "تلمس النحاس لتتأكد هل فيه كهرباء",
             "تبتعد عنه وتخبر شخصًا بالغًا",
             "تلفّه بورقة وتكمل اللعب",
           ],
@@ -269,37 +327,44 @@
         {
           id: "b28156ad8b499997c36384a8b475de01",
           name: "🛏️ غرفة الدراسة",
-          look: "انظر حولك في غرفة الدراسة: أين المكتب؟ ثم انظر إلى الصورة القريبة للمقبس.",
+          look: "تجوّل في غرفة الدراسة. ثم انظر بعدسة الأمان إلى المكتب: من أين يأخذ المصباح والشاحن الكهرباء؟ اضغط عليه.",
           img: "q19_charger_desk.jpg",
-          cap: "صورة قريبة: مقبس على المكتب موصول به شاحن ومصباح.",
-          q: "وصل يوسف الشاحن والمصباح والتلفاز والمدفأة كلها في مقبس واحد. ما الصواب؟",
+          x: 59,
+          y: 33,
+          r: 15,
+          found: "وجدته! هذا هو المقبس، ومنه تصل الكهرباء إلى المصباح والشاحن.",
+          q: "يريد يوسف أن يفصل الشاحن من هذا المقبس. كيف يفعل ذلك بأمان؟",
           o: [
-            "يضيف جهازًا آخر لأن المقبس ما زال يعمل",
-            "يغطّي المقبس ببطانية",
-            "يفصل بعض الأجهزة ويطلب المساعدة من شخص بالغ",
+            "يشدّ السلك بقوة حتى يخرج",
+            "يمسك القابس نفسه بيد جافة ويسحبه",
+            "يُدخل قلمًا في فتحة المقبس ليدفعه",
           ],
-          a: 2,
-          why: "كثرة الأجهزة على مقبس واحد تسخّنه، وقد تسبب حريقًا. لذلك نوزّع الأجهزة ولا نحمّل المقبس فوق طاقته.",
+          a: 1,
+          why: "شدّ السلك يقطع غلافه العازل مع الوقت. والقلم المعدني أو أي فلز في فتحة المقبس يوصل الكهرباء إلى الجسم. لذلك نمسك القابس نفسه بيد جافة.",
         },
         {
           id: "014f1cb570da5be5e03eab065c7a91b2",
           name: "🌴 الحوش",
-          look: "انظر حولك في الحوش وإلى السماء. ثم انظر إلى الصورة القريبة: ماذا وجد فهد على الأرض؟",
+          look: "تجوّل في الحوش. ثم انظر بعدسة الأمان إلى الشارع أمام البيت بعد المطر. اضغط على مكان الخطر.",
           img: "q12_broken_wire.jpg",
-          cap: "صورة قريبة: سلك كهربائي مقطوع على الأرض.",
-          q: "بعد هبوب ريح قوية، وجد فهد سلكًا كهربائيًا مقطوعًا في الحوش. ماذا يفعل؟",
+          x: 64,
+          y: 80,
+          r: 14,
+          found: "وجدته! سلك كهربائي مقطوع على الأرض المبللة بماء المطر.",
+          q: "وجد فهد هذا السلك المقطوع بعد هبوب الريح والمطر. ماذا يفعل؟",
           o: [
             "يبتعد عنه ويخبر شخصًا بالغًا فورًا",
             "يرفعه بعصا ليبعده عن الطريق",
             "يلمسه بحذائه ليعرف هل فيه كهرباء",
           ],
           a: 0,
-          why: "قد يكون في السلك المقطوع كهرباء قوية، ولا نعرف ذلك بالنظر. لذلك لا نقترب منه ولا نلمسه بأي شيء، ونخبر الكبار ليتصلوا بالمختصين.",
+          why: "قد يكون في السلك المقطوع كهرباء قوية، والماء حوله يوصل الكهرباء. لذلك لا نقترب منه ولا نلمسه بأي شيء، ونخبر الكبار ليتصلوا بالمختصين.",
         },
       ];
       const KEY = "bxr_w1_tour"; // يحفظ النجوم فقط على هذا الجهاز، بلا أي بيانات شخصية
       let done = JSON.parse(localStorage.getItem(KEY) || "[]"),
-        cur = 0;
+        cur = 0,
+        tries = 0;
       const $ = (s) => document.querySelector(s);
       function chips() {
         $("#rooms").innerHTML = ROOMS.map(
@@ -309,22 +374,65 @@
       }
       function go(i) {
         cur = i;
+        tries = 0;
         const r = ROOMS[i];
         $("#pano").src = "https://skybox.blockadelabs.com/e/" + r.id;
         $("#task").innerHTML = `<h2>${r.name}</h2><p>🔍 ${r.look}</p>
-   <div class="zoom"><img src="img/w1/${r.img}" alt="${r.cap}"><span>🔎 ${r.cap}</span></div>
-   <p><b>❓ ${r.q}</b></p>
+   <div class="lens" id="lens"><img src="img/w1/${r.img}" alt="صورة قريبة من ${r.name}" draggable="false"><span class="tag">🔎 عدسة الأمان: اضغط على الخطر</span></div>
+   <div class="qbox" id="qbox"><p><b>✅ ${r.found}</b></p><p><b>❓ ${r.q}</b></p>
    <div class="opts">${r.o.map((t, k) => `<button class="opt" onclick="pick(${k})">${t}</button>`).join("")}</div>
-   <div class="why" id="why"></div>`;
+   <div class="why" id="why"></div></div>`;
+        $("#lens").addEventListener("click", tap);
         chips();
-        BXR.say(r.look + " ثم أجب عن سؤالي: " + r.q);
+        BXR.say(r.look, true, "w1_r" + cur + "_look");
+      }
+      function ring(cls, x, y, size) {
+        const d = document.createElement("div");
+        d.className = "ring " + cls;
+        d.style.left = x + "%";
+        d.style.top = y + "%";
+        if (size) {
+          d.style.width = d.style.height = size + "px";
+        }
+        $("#lens").appendChild(d);
+        if (cls === "miss") setTimeout(() => d.remove(), 1000);
+      }
+      function tap(e) {
+        const r = ROOMS[cur],
+          box = e.currentTarget.getBoundingClientRect();
+        const x = ((e.clientX - box.left) / box.width) * 100,
+          y = ((e.clientY - box.top) / box.height) * 100;
+        const dx = x - r.x,
+          dy = ((y - r.y) * box.height) / box.width;
+        if (Math.hypot(dx, dy) <= r.r) {
+          $("#lens").removeEventListener("click", tap);
+          ring("hit", r.x, r.y, (box.width * r.r) / 50);
+          $("#qbox").classList.add("show");
+          BXR.say(r.found + " " + r.q, true, "w1_r" + cur + "_found");
+        } else {
+          tries++;
+          ring("miss", x, y);
+          BXR.say(
+            tries < 3
+              ? "ليس هنا. انظر جيدًا: أين يمكن أن تصل الكهرباء إلى الجسم؟"
+              : "تلميح: الخطر داخل الدائرة الصفراء.",
+            true,
+            tries < 3 ? "w1_miss" : "w1_hint",
+          );
+          if (tries === 3) {
+            const h = document.createElement("div");
+            h.className = "ring";
+            h.style.cssText = `left:${r.x}%;top:${r.y}%;width:${(box.width * r.r) / 50}px;height:${(box.width * r.r) / 50}px;border:5px dashed var(--gold)`;
+            $("#lens").appendChild(h);
+          }
+        }
       }
       function pick(k) {
         const r = ROOMS[cur],
           btns = document.querySelectorAll(".opt");
         if (k !== r.a) {
           btns[k].classList.add("wrong");
-          BXR.say("فكّر مرة أخرى: هل هذا التصرف آمن؟ تذكّر أن الكهرباء خطيرة.");
+          BXR.say("فكّر مرة أخرى: هل هذا التصرف آمن؟ تذكّر أن الكهرباء خطيرة.", true, "w1_wrong");
           return;
         }
         btns.forEach((b) => (b.disabled = true));
@@ -344,8 +452,8 @@
         chips();
         if (done.length === ROOMS.length) {
           $("#badge").classList.add("show");
-          BXR.say("أحسنت! " + r.why + " والآن أنت حارس الأمان في بيت بطّور!");
-        } else BXR.say("أحسنت! " + r.why);
+          BXR.say("أحسنت! " + r.why + " والآن أنت حارس الأمان في بيت بطّور!", true, "w1_badge");
+        } else BXR.say("أحسنت! " + r.why, true, "w1_r" + cur + "_why");
       }
       // الصوت لا يعمل في المتصفحات إلا بعد لمسة من المستخدم، لذلك نبدأ بزر
       function hasAr() {
