@@ -493,6 +493,7 @@
           <p>بقي أن تثبت أنك مهندس المنامة: <b>تقويم فردي بخمس دوائر جديدة</b>، دون تلميحات.</p>
           <div class="actions" style="justify-content:center"><a class="btn" href="w-goal-check.html">🏅 التقويم النهائي: شهادة مهندس المنامة</a><button class="btn alt" id="again">🔁 أتدرّب مرة أخرى</button></div>`;
         $("#again").onclick = () => { res.fill(null); f.style.display = "none"; $("#stage").style.display = ""; station(0); };
+        BXR.done("goal_city", { first }); // إنجاز حقيقي: أنهى الحكم على الدوائر الخمس
         pose("bulb"); BXR.sfx("star");
         BXR.say("رائع! أعدت النور إلى بيوت المنامة. والآن، التقويم النهائي: خمس دوائر جديدة تحكم عليها وحدك.", true, "city_win2");
       }

@@ -1,0 +1,2585 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-no-welcome>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>بوابة بطّور إلى عوالم الكهرباء</title>
+    <link rel="icon" href="img/battoor/welcome.png" />
+    <link rel="stylesheet" href="shared.css" />
+    <script src="lib/aframe-v1.5.0.min.js"></script>
+    <script src="lib/mindar-image-aframe.prod.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #140b33;
+      }
+      /* وضع الكاميرا: تظهر صورة الكاميرا خلف المشهد، ويملأ المشهد الشاشة */
+      #sceneHost {
+        position: fixed;
+        inset: 0;
+      }
+      html.ar,
+      html.ar body {
+        background: transparent;
+      }
+      body {
+        font-family: Tajawal, sans-serif;
+        color: #fff;
+      }
+      .pill {
+        font-family: "Baloo Bhaijaan 2", Tajawal, sans-serif;
+        border: 3px solid #fff;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 19px;
+        font-weight: 800;
+        padding: 8px 16px;
+        min-height: 48px;
+        background: linear-gradient(180deg, #ffffff, #e7e2ff);
+        color: #3b1d6e;
+        box-shadow:
+          inset 0 3px 0 rgba(255, 255, 255, 0.7),
+          inset 0 -4px 0 rgba(0, 0, 0, 0.12),
+          0 6px 14px rgba(0, 0, 0, 0.3);
+      }
+      .big {
+        font-size: 26px;
+        padding: 14px 30px;
+        min-height: 64px;
+        background: linear-gradient(180deg, #ffe58a, #f5b400);
+        color: #3b1d6e;
+        box-shadow:
+          inset 0 4px 0 rgba(255, 255, 255, 0.6),
+          inset 0 -6px 0 rgba(150, 90, 0, 0.35),
+          0 10px 22px rgba(0, 0, 0, 0.35);
+      }
+      /* شاشة البداية */
+      #intro {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        overflow: auto;
+        background: radial-gradient(
+          circle at 50% 20%,
+          #7c55e0,
+          #2a1366 55%,
+          #120733
+        );
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: safe center;
+        gap: 12px;
+        padding: 18px;
+        text-align: center;
+      }
+      #intro h1 {
+        font-size: clamp(28px, 6vw, 46px);
+        color: #ffd54a;
+        text-shadow:
+          0 4px 0 #6b3c00,
+          0 8px 18px rgba(0, 0, 0, 0.4);
+        margin: 0;
+      }
+      #intro .hero {
+        position: relative;
+        width: min(380px, 86vw);
+        height: 230px;
+      }
+      #intro .hero img.bt {
+        position: absolute;
+        right: 6%;
+        bottom: 0;
+        height: 100%; width: auto; max-width: 48%; object-fit: contain;
+        animation: jump 1.1s ease-in-out infinite;
+      }
+      #intro .hero .key3d {
+        position: absolute;
+        left: 4%;
+        top: 16%;
+        width: 54%;
+        animation: float 2.6s ease-in-out infinite;
+        filter: drop-shadow(0 0 18px #ffd54a);
+      }
+      @keyframes jump {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        45% {
+          transform: translateY(-26px) rotate(-4deg);
+        }
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-8deg);
+        }
+        50% {
+          transform: translateY(-12px) rotate(6deg);
+        }
+      }
+      .scorecard {
+        background: linear-gradient(160deg, #fff, #f1ecff);
+        color: #2a1366;
+        border-radius: 28px;
+        padding: 14px 22px;
+        border: 4px solid #ffd54a;
+        box-shadow:
+          0 14px 0 #c48a00,
+          0 22px 40px rgba(0, 0, 0, 0.45);
+        transform: perspective(700px) rotateX(10deg);
+        min-width: min(420px, 88vw);
+      }
+      .scorecard .sc {
+        font:
+          800 46px "Baloo Bhaijaan 2",
+          Tajawal;
+        color: #7b4fd6;
+        line-height: 1;
+      }
+      .scorecard .wn {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        font:
+          800 26px "Baloo Bhaijaan 2",
+          Tajawal;
+        margin-top: 6px;
+      }
+      .scorecard .wn i {
+        font-style: normal;
+        font-size: 38px;
+      }
+      #intro p {
+        max-width: 560px;
+        font-size: 20px;
+        margin: 4px 0;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .pick button {
+        min-width: 200px;
+      }
+      .small {
+        font-size: 16px;
+        opacity: 0.85;
+      }
+      .small a {
+        color: #ffd54a;
+      }
+      /* الواجهة فوق المشهد */
+      #hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        flex-wrap: wrap;
+        background: linear-gradient(
+          180deg,
+          rgba(20, 8, 60, 0.85),
+          rgba(20, 8, 60, 0)
+        );
+      }
+      #hud .wname {
+        font:
+          800 22px "Baloo Bhaijaan 2",
+          Tajawal;
+        color: #ffd54a;
+        flex: 1;
+        min-width: 160px;
+      }
+      .battery {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        border-radius: 16px;
+        padding: 4px 10px;
+      }
+      .battery b {
+        font-size: 14px;
+      }
+      .cells {
+        display: flex;
+        gap: 3px;
+        border: 3px solid #fff;
+        border-radius: 8px;
+        padding: 3px;
+        position: relative;
+      }
+      .cells::after {
+        content: "";
+        position: absolute;
+        left: -9px;
+        top: 30%;
+        width: 6px;
+        height: 40%;
+        background: #fff;
+        border-radius: 3px 0 0 3px;
+      }
+      .cells span {
+        width: 18px;
+        height: 22px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.15);
+        transition:
+          background 0.6s,
+          box-shadow 0.6s;
+      }
+      .cells span.on {
+        background: linear-gradient(180deg, #b6ff7a, #2bb673);
+        box-shadow: 0 0 10px #7dff8a;
+      }
+      #hud .pill {
+        font-size: 16px;
+        min-height: 42px;
+        padding: 6px 12px;
+      }
+      /* بطّور يتكلم */
+      .bubble {
+        display: none;
+      }
+      .bubble .say {
+        color: #2a1366;
+        font-size: 21px;
+      }
+      .bubble button {
+        flex: 0 0 auto;
+      }
+      /* لوحة المهام */
+      #tasks {
+        position: fixed;
+        z-index: 41;
+        right: 10px;
+        top: 70px;
+        width: min(360px, 92vw);
+        max-height: calc(100% - 210px);
+        overflow: auto;
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .task {
+        background: rgba(255, 255, 255, 0.96);
+        color: #2a1366;
+        border-radius: 20px;
+        padding: 10px 12px;
+        border: 3px solid #ddd;
+        box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+      }
+      .task .h {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font:
+          800 19px "Baloo Bhaijaan 2",
+          Tajawal;
+      }
+      .task .n {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #ece6ff;
+        font-size: 17px;
+        flex: 0 0 auto;
+      }
+      .task .ic {
+        font-size: 26px;
+      }
+      .task .st {
+        margin-inline-start: auto;
+        font-size: 15px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .task .body {
+        display: none;
+        font-size: 18px;
+        margin-top: 6px;
+      }
+      .task.cur {
+        border-color: #ffd54a;
+        box-shadow:
+          0 0 0 4px rgba(255, 213, 74, 0.5),
+          0 6px 0 rgba(0, 0, 0, 0.15);
+      }
+      .task.cur .body {
+        display: block;
+      }
+      .task.done {
+        border-color: #2bb673;
+      }
+      .task.done .n {
+        background: #2bb673;
+        color: #fff;
+      }
+      .task.review {
+        border-color: #1ea5d6;
+        animation: glow 1.4s ease-in-out infinite;
+      }
+      .task.review .body {
+        display: block;
+      }
+      .task.gold {
+        background: linear-gradient(160deg, #fff8d6, #ffe07a);
+        border-color: #f5b400;
+      }
+      .task.locked {
+        opacity: 0.65;
+      }
+      @keyframes glow {
+        50% {
+          box-shadow: 0 0 0 7px rgba(30, 165, 214, 0.45);
+        }
+      }
+      .task .go {
+        margin-top: 8px;
+        font-size: 19px;
+        min-height: 46px;
+      }
+      /* الجواز والاحتفال */
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 70;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(10, 4, 30, 0.72);
+        padding: 14px;
+      }
+      .card {
+        background: linear-gradient(170deg, #fffdf4, #efe8ff);
+        color: #2a1366;
+        border-radius: 28px;
+        padding: 18px 20px;
+        max-width: 480px;
+        width: 100%;
+        max-height: 92vh;
+        overflow: auto;
+        border: 4px solid #ffd54a;
+        text-align: center;
+        box-shadow: 0 14px 0 #c48a00;
+      }
+      .card h2 {
+        color: #7b4fd6;
+        margin: 0 0 6px;
+      }
+      .card table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 18px;
+        text-align: right;
+      }
+      .card td {
+        padding: 6px 4px;
+        border-bottom: 1px dashed #cfc4f3;
+      }
+      .card canvas {
+        width: 180px;
+        height: 180px;
+      }
+      .note {
+        font-size: 15px;
+        color: #5b4b8a;
+      }
+      #hint {
+        position: fixed;
+        z-index: 45;
+        left: 50%;
+        top: 44%;
+        transform: translate(-50%, -50%);
+        display: none;
+        text-align: center;
+        background: rgba(20, 8, 60, 0.85);
+        border: 3px solid #ffd54a;
+        border-radius: 24px;
+        padding: 12px 16px;
+        width: min(330px, 86vw);
+      }
+      #hint img {
+        width: 150px;
+        border-radius: 12px;
+        animation: float 2.4s ease-in-out infinite;
+      }
+      #flash {
+        position: fixed;
+        inset: 0;
+        z-index: 35;
+        pointer-events: none;
+        background: radial-gradient(
+          circle,
+          rgba(255, 226, 120, 0.85),
+          rgba(255, 226, 120, 0) 60%
+        );
+        opacity: 0;
+        transition: opacity 0.5s;
+      }
+      .reduce * {
+        animation: none !important;
+        transition: none !important;
+      }
+      a-scene {
+        position: fixed;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body data-no-welcome>
+    <div id="flash"></div>
+
+    <!-- المشهد الأول: نتيجة الاختبار ومفتاح الطاقة -->
+    <section id="intro" aria-live="polite">
+      <h1>بوابة بطّور إلى عوالم الكهرباء</h1>
+      <div class="hero" aria-hidden="true">
+        <canvas class="key3d" id="keyArt" width="360" height="220"></canvas>
+        <img class="bt" src="img/battoor/celebrate.png" alt="" />
+      </div>
+      <div id="introBody"></div>
+      <p class="small">
+        <label><input type="checkbox" id="muteChk" /> 🔇 كتم الأصوات</label> ·
+        <label><input type="checkbox" id="calmChk" /> 🐢 حركة أقل</label> ·
+        <a href="img/portal/key_card.jpg" target="_blank"
+          >🖨️ بطاقة «مفتاح عوالم الكهرباء» للطباعة</a
+        >
+      </p>
+    </section>
+
+    <!-- الشريط العلوي: اسم العالم وبطارية «طاقتي تزداد بتعلمي» -->
+    <header id="hud">
+      <div class="wname" id="wname"></div>
+      <div
+        class="battery"
+        title="طاقتي تزداد بتعلمي: تمتلئ بإكمال المهام، وليست درجة"
+      >
+        <b>طاقتي تزداد بتعلمي</b>
+        <div class="cells" id="cells"></div>
+      </div>
+      <button class="pill" id="bPass">🪪 جوازي</button>
+      <button class="pill" id="bMute">🔊</button>
+      <button class="pill" id="bReplay" title="أعد مشهد البوابة">🔁</button>
+    </header>
+
+    <aside id="tasks" aria-label="مهام عالمي"></aside>
+
+    <div id="hint">
+      <img
+        src="img/portal/key_card_thumb.jpg"
+        alt="بطاقة مفتاح عوالم الكهرباء"
+      />
+      <p>
+        وجّه الكاميرا إلى بطاقة <b>مفتاح عوالم الكهرباء</b> وأمسك الجهاز بثبات.
+      </p>
+      <button class="pill" id="hintNoCam">🖐 افتح البوابة من غير كاميرا</button>
+    </div>
+
+    <div class="bubble">
+      <img src="img/battoor/welcome.png" alt="بطّور" />
+      <div class="say"></div>
+      <button class="pill" data-listen aria-label="استمع مرة أخرى">🔈</button>
+    </div>
+
+    <!-- جواز طاقة بطّور -->
+    <div class="modal" id="passport" role="dialog" aria-label="جواز طاقة بطّور">
+      <div class="card">
+        <h2>🪪 جواز طاقة بطّور</h2>
+        <div id="passBody"></div>
+        <p class="note">
+          البطارية تقيس ما أنجزته من مهام، ولا تقيس درجتك. الجواز لك وحدك،
+          ويُحفظ على هذا الجهاز فقط.
+        </p>
+        <button class="pill" onclick="passport.style.display = 'none'">
+          إغلاق
+        </button>
+      </div>
+    </div>
+
+    <!-- الاحتفال بإكمال العالم -->
+    <div class="modal" id="party" role="dialog" aria-label="أكملت عالمك">
+      <div class="card">
+        <canvas id="badgeCv" width="360" height="360"></canvas>
+        <h2 id="partyT"></h2>
+        <p id="partyP"></p>
+        <button class="pill big" id="toBook">
+          هيا نعيد النور إلى المنامة!
+        </button>
+        <div id="bookNote" style="display: none">
+          <p>
+            📖 <b>ارجع إلى الكتاب الآن</b>، وافتح صفحة <b>«هيا نتعلم»</b> من
+            الفهرس، لتتعلم أسرار الكهرباء الجديدة.
+          </p>
+          <p class="note">
+            بعد «هيا نتعلم» تأتي مهمة «أعد النور إلى المنامة»، ثُمَّ التقويم
+            النهائي.
+          </p>
+        </div>
+        <p>
+          <button class="pill" onclick="party.style.display = 'none'">
+            العودة إلى البوابة
+          </button>
+        </p>
+      </div>
+    </div>
+
+    <div id="sceneHost"></div>
+
+    <script src="shared.js"></script>
+    <script>
+      "use strict";
+      /* ============ البيانات ============ */
+      const WORLDS = {
+        1: {
+          name: "بيتي المضيء",
+          hero: "مستكشف الكهرباء",
+          icon: "🏠",
+          col: "#2bb673",
+          col2: "#f5c542",
+          glow: "#7dff8a",
+          hello:
+            "أهلًا بك يا مستكشف الكهرباء! تنتظرنا أسرار كثيرة داخل المنزل. هيا نكتشفها معًا!",
+          vk: "portal_v5",
+        },
+        2: {
+          name: "مختبر الدوائر",
+          hero: "محقق الدوائر",
+          icon: "🔬",
+          col: "#1e8fd6",
+          col2: "#35d4c8",
+          glow: "#6fe9ff",
+          hello:
+            "أهلًا بك يا محقق الدوائر! أمامنا تجارب وألغاز علمية، فهل تستطيع اكتشاف أسرارها؟",
+          vk: "portal_v6",
+        },
+        3: {
+          name: "المهندس الصغير",
+          hero: "المهندس المبدع",
+          icon: "💡",
+          col: "#7b4fd6",
+          col2: "#f5b82e",
+          glow: "#c9a6ff",
+          hello:
+            "أهلًا بك يا مهندس المنامة! لدينا تحدٍّ هندسي يحتاج إلى أفكارك. هيا نصمم حلًا يعيد النور إلى الكورنيش!",
+          vk: "portal_v7",
+        },
+      };
+      // مهام كل عالم: الأنشطة المنفذة فعليًا، ثُمَّ «أتحقق من تعلمي». الإنجاز يسجّله النشاط نفسه عند نهايته.
+      const TASKS = {
+        1: [
+          {
+            id: "w1_tour",
+            ic: "🏠",
+            t: "جولة في بيتي المضيء",
+            how: "تجوّل في غرف البيت الأربع °360، وابحث عن الخطر، واختر التصرف الآمن.",
+            url: "w1-tour.html",
+          },
+          {
+            id: "w1_cube",
+            ic: "🎲",
+            t: "أسرار مكعب بطّور",
+            how: "أمسك مكعب بطّور ووجّه الكاميرا إليه، وأرِ بطّور الجزء الذي يطلبه.",
+            url: "w1-cube.html",
+          },
+          {
+            id: "w1_play",
+            ic: "🧸",
+            t: "تحدي غرفة الألعاب",
+            how: "شاهد بطّور أولًا، ثُمَّ جرّب بنفسك: صنّف الأجهزة، وأصلح اللعبة، وحدّد المواد.",
+            url: "w1-play.html",
+          },
+          {
+            id: "w1_check",
+            ic: "📝",
+            t: "أتحقق من تعلمي",
+            how: "أجب وحدك عن سؤال سلمان ومصباح المكتب.",
+            url: "w1-check.html",
+            check: true,
+          },
+        ],
+        2: [
+          {
+            id: "w2_t1",
+            ic: "🔮",
+            t: "طاولة التوقّع",
+            how: "توقّع أي الدوائر تضيء، ثُمَّ المس كل دائرة لتجرّبها، وفسّر ما لاحظت.",
+            url: "w2-lab.html#t1",
+          },
+          {
+            id: "w2_t2",
+            ic: "✂️",
+            t: "طاولة الفجوة",
+            how: "افصل الوصلة بنفسك وصلها، وتوقّع قبل كل تجربة.",
+            url: "w2-lab.html#t2",
+          },
+          {
+            id: "w2_t3",
+            ic: "🧺",
+            t: "سلال المواد",
+            how: "ضع كل شيء في سلة مادته، ثُمَّ اكتشف مادتي المفك.",
+            url: "w2-lab.html#t3",
+          },
+          {
+            id: "w2_check",
+            ic: "📝",
+            t: "أتحقق من تعلمي",
+            how: "احكم على دائرة حمد، واختر دليلك وحدك.",
+            url: "w2-lab.html#t4",
+            check: true,
+          },
+        ],
+        3: [
+          {
+            id: "w3_explore",
+            ic: "🌊",
+            t: "مهمة مهندس المنامة: استكشف الكورنيش (VR)",
+            how: "تتبّع أسلاك الصفين، وسجّل توقّعك: ماذا يحدث لو تعطّل مصباح؟",
+            url: "w3-corniche.html#s1",
+          },
+          {
+            id: "w3_try",
+            ic: "⚡",
+            t: "جرّب وقارن بين طريقتي التوصيل",
+            how: "عطّل عمودًا في صف التوالي وآخر في صف التوازي، وقارن ما يحدث في العدّاد.",
+            url: "w3-corniche.html#s2",
+          },
+          {
+            id: "w3_design",
+            ic: "🛠️",
+            t: "صمّم دوائرك في PhET",
+            how: "ابنِ دائرتين بنفسك في محاكاة PhET، وعطّل مصباحًا في كل واحدة.",
+            url: "w3-corniche.html#s3",
+          },
+          {
+            id: "w3_decide",
+            ic: "🏗️",
+            t: "اتخذ قرارك الهندسي",
+            how: "فسّر ما حدث، ثُمَّ اختر طريقة التوصيل وبرّرها، واختبر تصميمك.",
+            url: "w3-corniche.html#s4",
+          },
+          {
+            id: "w3_check",
+            ic: "📝",
+            t: "أتحقق من تعلمي",
+            how: "اقترح طريقة لإنارة الحديقة العامة، وبرّر اختيارك وحدك.",
+            url: "w3-corniche.html#s6",
+            check: true,
+          },
+        ],
+      };
+      const V = {
+        result: [
+          "أحسنت يا بطل! لقد تعرّفت الآن إلى مهاراتك، وجهّزت لك عالمًا خاصًا يناسبك. حصلت على مفتاح الطاقة، فهل أنت مستعد لاكتشاف مغامرتك؟",
+          "portal_v1",
+        ],
+        open: [
+          "أخرج مفتاح الطاقة الخاص بك، وافتح بوابة عوالم الكهرباء!",
+          "portal_v2",
+        ],
+        found: [
+          "وجدنا عالمك يا بطل! المس مجسم عالمك لنبدأ مغامرتنا الكهربائية.",
+          "portal_v3",
+        ],
+        other: ["لدينا مغامرة خاصة بك أولًا، هيا نبدأ بعالمك!", "portal_v4"],
+        energy: ["أحسنت! اكتسبت طاقة جديدة.", "portal_v8"],
+        task: ["رائع! اكتملت مهمتك.", "portal_v9"],
+        check: [
+          "حان وقت التحقق من تعلمك. أجب وحدك، وأنا أنتظرك هنا.",
+          "portal_v10",
+        ],
+        review: [
+          "لا بأس، سنراجع المهارة معًا. المس البطاقة المضيئة لتتدرب عليها، ثُمَّ حاول مرة أخرى.",
+          "portal_v11",
+        ],
+        done: [
+          "أحسنت يا بطل! لقد أكملت مغامرتك واكتسبت طاقة جديدة. ولكن مدينة المنامة ما زالت بحاجة إلينا! هيا نتعلم أسرارًا جديدة حتى نعيد إليها النور.",
+          "portal_v12",
+        ],
+        aim: [
+          "وجّه الكاميرا إلى بطاقة مفتاح عوالم الكهرباء، وأمسك الجهاز بثبات.",
+          "portal_v13",
+        ],
+        nocam: [
+          "لم تعمل الكاميرا؟ لا بأس! يمكنك دخول البوابة من غير كاميرا.",
+          "portal_v14",
+        ],
+      };
+      const say = (k, extra) => {
+        BXR.say(V[k][0] + (extra || ""), true, extra ? null : V[k][1]);
+      };
+      const $ = (s) => document.querySelector(s);
+      const bubble = $(".bubble");
+      const pose = (n) => BXR.pose(n);
+
+      /* ============ تحديد العالم من نتيجة الاختبار ============ */
+      // الحدود المعتمدة: أقل من 25 ← بيتي المضيء، 25 إلى 75 ← مختبر الدوائر، أكثر من 75 ← المهندس الصغير
+      function worldFor(score) {
+        return score < 25 ? 1 : score <= 75 ? 2 : 3;
+      }
+      const Q = new URLSearchParams(location.search);
+      let S = BXR.store.get();
+      if (Q.has("s")) {
+        const sc = Math.max(0, Math.min(100, Math.round(+Q.get("s"))));
+        if (!isNaN(sc)) {
+          const w = worldFor(sc);
+          if (S.world !== w || S.score !== sc)
+            S = {
+              mute: S.mute,
+              calm: S.calm,
+              score: sc,
+              world: w,
+              done: S.world === w ? S.done : {},
+              via: "score",
+            };
+        }
+      } else if (Q.has("w") && WORLDS[+Q.get("w")]) {
+        const w = +Q.get("w");
+        if (S.world !== w)
+          S = { mute: S.mute, calm: S.calm, world: w, done: {}, via: "link" };
+      }
+      BXR.store.set(S);
+      const calm = () =>
+        BXR.store.get().calm === true ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const T = (ms) => (calm() ? Math.min(ms, 250) : ms);
+
+      /* ============ مؤثرات صوتية: ملف من ElevenLabs إن وُجد، وإلا نغمة مولّدة ============ */
+      const FX = {};
+      function fx(
+        name,
+        notes,
+        type = "sine",
+        gap = 0.09,
+        vol = 0.14,
+        dur = 0.22,
+      ) {
+        if (BXR.muted()) return;
+        const f =
+          FX[name] === undefined
+            ? (FX[name] = new Audio("audio/sfx_" + name + ".mp3"))
+            : FX[name];
+        if (f && f.readyState >= 2 && !f.error) {
+          try {
+            f.currentTime = 0;
+            f.play();
+            return;
+          } catch (e) {}
+        }
+        if (f) f.load && f.readyState === 0 && f.load();
+        try {
+          const C = (BXR._ac =
+            BXR._ac ||
+            new (window.AudioContext || window.webkitAudioContext)());
+          if (C.state === "suspended") C.resume();
+          const t0 = C.currentTime;
+          notes.forEach((hz, i) => {
+            const o = C.createOscillator(),
+              g = C.createGain();
+            o.type = type;
+            o.frequency.value = hz;
+            const s = t0 + i * gap;
+            g.gain.setValueAtTime(0.0001, s);
+            g.gain.exponentialRampToValueAtTime(vol, s + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+            o.connect(g).connect(C.destination);
+            o.start(s);
+            o.stop(s + dur + 0.03);
+          });
+        } catch (e) {}
+      }
+      const SFX = {
+        portal: () =>
+          fx(
+            "portal",
+            [262, 330, 392, 523, 659, 784, 1047],
+            "triangle",
+            0.07,
+            0.1,
+            0.5,
+          ),
+        w1: () => fx("world1", [392, 523, 659], "triangle", 0.08, 0.14),
+        w2: () => fx("world2", [660, 990, 880, 1320], "sine", 0.06, 0.12, 0.14),
+        w3: () => fx("world3", [784, 1175, 1568], "sine", 0.12, 0.12, 0.6),
+        key: () =>
+          fx("key", [1568, 1319, 1175, 1568, 2093], "sine", 0.08, 0.08, 0.18),
+        unlock: () =>
+          fx("unlock", [523, 784, 1047, 1568], "triangle", 0.07, 0.14, 0.3),
+        charge: () =>
+          fx("charge", [220, 330, 494, 740, 1109], "square", 0.06, 0.05, 0.16),
+        party: () =>
+          fx(
+            "party",
+            [523, 659, 784, 1047, 784, 1047, 1319],
+            "triangle",
+            0.11,
+            0.14,
+            0.3,
+          ),
+        gentle: () => fx("gentle", [587, 784], "sine", 0.16, 0.1, 0.35),
+      };
+      // موسيقى خلفية هادئة للبوابة (ملف إن وُجد، وإلا نغمة ناعمة مولّدة)، تتوقف بالكتم
+      let bg = null;
+      function startBg() {
+        if (BXR.muted() || bg) return;
+        const a = new Audio("audio/sfx_portal_bg.mp3");
+        a.loop = true;
+        a.volume = 0.25;
+        a.play()
+          .then(() => {
+            bg = a;
+          })
+          .catch(() => {
+            try {
+              const C = (BXR._ac =
+                BXR._ac ||
+                new (window.AudioContext || window.webkitAudioContext)());
+              const g = C.createGain();
+              g.gain.value = 0.025;
+              g.connect(C.destination);
+              const os = [196, 247, 294].map((hz, i) => {
+                const o = C.createOscillator();
+                o.type = "sine";
+                o.frequency.value = hz;
+                const l = C.createOscillator(),
+                  lg = C.createGain();
+                l.frequency.value = 0.08 + i * 0.03;
+                lg.gain.value = 3;
+                l.connect(lg).connect(o.frequency);
+                l.start();
+                o.connect(g);
+                o.start();
+                return [o, l];
+              });
+              bg = {
+                pause() {
+                  os.forEach(([o, l]) => {
+                    try {
+                      o.stop();
+                      l.stop();
+                    } catch (e) {}
+                  });
+                },
+              };
+            } catch (e) {}
+          });
+      }
+      function stopBg() {
+        if (bg) {
+          try {
+            bg.pause();
+          } catch (e) {}
+          bg = null;
+        }
+      }
+
+      /* ============ رسم مفتاح الطاقة (شاشة البداية) ============ */
+      (function drawKeyArt() {
+        const c = $("#keyArt"),
+          g = c.getContext("2d");
+        const gold = g.createLinearGradient(0, 0, 0, 220);
+        gold.addColorStop(0, "#fff2a8");
+        gold.addColorStop(0.45, "#ffcc33");
+        gold.addColorStop(1, "#c98a00");
+        g.lineWidth = 8;
+        g.strokeStyle = "#8a5a00";
+        g.fillStyle = gold;
+        g.beginPath();
+        g.arc(90, 110, 74, 0, 7);
+        g.fill();
+        g.stroke();
+        g.fillStyle = "#3b1d6e";
+        g.beginPath();
+        g.arc(90, 110, 36, 0, 7);
+        g.fill();
+        g.fillStyle = "#ffe24a";
+        g.beginPath();
+        [
+          [96, 80],
+          [72, 116],
+          [88, 116],
+          [80, 142],
+          [108, 104],
+          [92, 104],
+        ].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        g.closePath();
+        g.fill();
+        g.fillStyle = gold;
+        g.beginPath();
+        g.roundRect(150, 94, 196, 34, 17);
+        g.fill();
+        g.stroke();
+        [
+          [250, 40],
+          [300, 26],
+        ].forEach(([x, h]) => {
+          g.beginPath();
+          g.roundRect(x, 118, 28, h, 8);
+          g.fill();
+          g.stroke();
+        });
+        g.fillStyle = "rgba(255,255,255,.75)";
+        g.beginPath();
+        g.ellipse(62, 70, 22, 12, -0.5, 0, 7);
+        g.fill();
+      })();
+
+      /* ============ المشهد الأول: النتيجة ============ */
+      function introScreen() {
+        const s = BXR.store.get(),
+          w = s.world,
+          ib = $("#introBody");
+        $("#muteChk").checked = !!s.mute;
+        $("#calmChk").checked = !!s.calm;
+        if (!w) {
+          ib.innerHTML = `<p>ما اسم العالم الذي ظهر لك في نتيجة اختبار «رحلة النور»؟</p>
+      <div class="row pick">${[1, 2, 3].map((k) => `<button class="pill big" data-w="${k}">${WORLDS[k].icon} ${WORLDS[k].name}</button>`).join("")}</div>
+      <p class="small">لا تحتاج إلى إعادة الاختبار. اختر اسم العالم كما ظهر لك.</p>`;
+          ib.querySelectorAll("[data-w]").forEach(
+            (b) =>
+              (b.onclick = () => {
+                const st = BXR.store.get();
+                st.world = +b.dataset.w;
+                st.done = {};
+                st.via = "chosen";
+                BXR.store.set(st);
+                introScreen();
+              }),
+          );
+          return;
+        }
+        const W = WORLDS[w],
+          back = s.opened;
+        ib.innerHTML = `
+    <div class="scorecard">${s.score !== undefined ? `<div>درجتك في رحلة النور</div><div class="sc" dir="ltr">${s.score} / 100</div>` : ""}
+      <div class="wn"><i>${W.icon}</i> عالمك: ${W.name}</div>
+      <div>🔑 حصلت على مفتاح الطاقة!</div></div>
+    <p>${back ? "أهلًا بعودتك يا بطل! طاقتك محفوظة، فتابع مغامرتك." : "كل عالم مهم في مهمتنا الكبرى: أن نعيد النور إلى المنامة."}</p>
+    <div class="row"><button class="pill big" id="goCam">📷 اكتشف عالمي</button></div>
+    <div class="row"><button class="pill" id="goFlat">🖐 افتح البوابة من غير كاميرا</button>
+      <button class="pill" onclick="history.length > 1 ? history.back() : (location.href = 'index.html')">📖 العودة إلى الكتاب</button></div>
+    <p class="small">📷 بالكاميرا: اطبع بطاقة «مفتاح عوالم الكهرباء» أو اعرضها على شاشة أخرى، ثُمَّ وجّه الكاميرا إليها.</p>`;
+        $("#goCam").onclick = () => start(true);
+        $("#goFlat").onclick = () => start(false);
+        if (!back) {
+          fx("win", [523, 659, 784, 1047], "triangle", 0.1, 0.14, 0.3);
+          setTimeout(() => BXR.play(V.result[1], V.result[0]), 400);
+        }
+      }
+      $("#muteChk").onchange = (e) => {
+        BXR.setMute(e.target.checked);
+        syncMute();
+      };
+      $("#calmChk").onchange = (e) => {
+        const s = BXR.store.get();
+        s.calm = e.target.checked;
+        BXR.store.set(s);
+        document.body.classList.toggle("reduce", e.target.checked);
+      };
+      function syncMute() {
+        $("#bMute").textContent = BXR.muted() ? "🔇" : "🔊";
+        if (BXR.muted()) stopBg();
+      }
+      $("#bMute").onclick = () => {
+        BXR.setMute(!BXR.muted());
+        syncMute();
+        if (!BXR.muted() && phase >= 1) startBg();
+      };
+
+      /* ============ بناء المشهد ============ */
+      let scene,
+        root,
+        mode = "flat",
+        phase = 0,
+        built = false;
+      const parts = {};
+      function el(tag, attrs, parent) {
+        const e = document.createElement(tag);
+        for (const k in attrs) e.setAttribute(k, attrs[k]);
+        (parent || root).appendChild(e);
+        return e;
+      }
+      function anim(e, name, a) {
+        e.setAttribute(
+          "animation__" + name,
+          Object.assign({ easing: "easeOutElastic", dur: T(900) }, a),
+        );
+      }
+      const GLOSS = (c, extra = "") =>
+        `color: ${c}; metalness: 0.15; roughness: 0.28; ${extra}`;
+      function labelTex(text, bg, fg = "#fff", w = 512, h = 160, size = 76) {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const g = c.getContext("2d");
+        g.fillStyle = bg;
+        g.beginPath();
+        g.roundRect(6, 6, w - 12, h - 12, h / 2 - 6);
+        g.fill();
+        g.lineWidth = 10;
+        g.strokeStyle = "#fff";
+        g.stroke();
+        g.fillStyle = "rgba(255,255,255,.28)";
+        g.beginPath();
+        g.roundRect(28, 18, w - 56, h * 0.32, h * 0.16);
+        g.fill();
+        g.fillStyle = fg;
+        g.font = `800 ${size}px "Baloo Bhaijaan 2", Tajawal, sans-serif`;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.direction = "rtl";
+        g.fillText(text, w / 2, h / 2 + 6);
+        return c;
+      }
+      function texPlane(canvas, w, h, attrs, parent) {
+        const id = "tx" + Math.random().toString(36).slice(2);
+        canvas.id = id;
+        $("a-assets").appendChild(canvas);
+        return el(
+          "a-plane",
+          Object.assign(
+            {
+              src: "#" + id,
+              width: w,
+              height: h,
+              material: "shader: flat; transparent: true; side: double",
+            },
+            attrs,
+          ),
+          parent,
+        );
+      }
+      function fitModel(e, height) {
+        // يوحّد ارتفاع المجسم ويضع قاعدته على المنصة
+        e.addEventListener("model-loaded", () => {
+          const o = e.getObject3D("mesh");
+          const cl = o.clone();
+          cl.position.set(0, 0, 0);
+          cl.rotation.set(0, 0, 0);
+          cl.scale.set(1, 1, 1);
+          cl.updateMatrixWorld(true);
+          const bx = new THREE.Box3().setFromObject(cl),
+            sz = new THREE.Vector3(),
+            c = new THREE.Vector3();
+          bx.getSize(sz);
+          bx.getCenter(c);
+          o.traverse((m) => { if (m.material && m.material.normalMap) { m.material.normalMap = null; m.material.needsUpdate = true; } }); // خريطة التضاريس تُظلم المجسم الصغير
+    const k = height / (sz.y || 1);
+          o.scale.setScalar(k);
+          o.position.set(-c.x * k, -bx.min.y * k, -c.z * k);
+        });
+      }
+      AFRAME.registerComponent("look-at", {
+        schema: { type: "string" },
+        tick() {
+          const cam = this.el.sceneEl.camera;
+          if (!cam) return;
+          const p = new THREE.Vector3();
+          cam.getWorldPosition(p);
+          this.el.object3D.lookAt(p);
+        },
+      });
+
+      // المجسمات الثلاثة مبنية من أشكال لامعة بأسلوب ألعاب الأطفال (بديل احتياطي إذا تعذّر تحميل مجسمات TRELLIS)
+      function buildHouse(g) {
+        el(
+          "a-cylinder",
+          {
+            radius: 0.13,
+            height: 0.03,
+            material: GLOSS("#2bb673"),
+            position: "0 0.015 0",
+          },
+          g,
+        );
+        el(
+          "a-box",
+          {
+            width: 0.13,
+            height: 0.09,
+            depth: 0.1,
+            material: GLOSS("#fff1d0"),
+            position: "0 0.075 -0.01",
+          },
+          g,
+        );
+        el(
+          "a-cone",
+          {
+            "radius-bottom": 0.105,
+            "radius-top": 0.0,
+            height: 0.07,
+            "segments-radial": 4,
+            rotation: "0 45 0",
+            material: GLOSS("#f5c542"),
+            position: "0 0.155 -0.01",
+          },
+          g,
+        );
+        el(
+          "a-box",
+          {
+            width: 0.026,
+            height: 0.05,
+            depth: 0.004,
+            material: GLOSS("#9b5b2a"),
+            position: "0 0.055 0.042",
+          },
+          g,
+        );
+        ["-0.042", "0.042"].forEach((x) =>
+          el(
+            "a-box",
+            {
+              class: "win",
+              width: 0.026,
+              height: 0.024,
+              depth: 0.004,
+              material:
+                "color: #ffe27a; emissive: #ffcc33; emissiveIntensity: 0.9",
+              position: `${x} 0.085 0.042`,
+              animation: `property: material.emissiveIntensity; from: 0.25; to: 1.1; dir: alternate; loop: true; dur: ${1300 + Math.random() * 600}`,
+            },
+            g,
+          ),
+        );
+        el(
+          "a-sphere",
+          {
+            radius: 0.012,
+            material: "color: #fff6b0; emissive: #ffd54a; emissiveIntensity: 1",
+            position: "0 0.115 0.046",
+            animation:
+              "property: material.emissiveIntensity; from: 0.3; to: 1.4; dir: alternate; loop: true; dur: 900",
+          },
+          g,
+        );
+        // نخلة وحديقة
+        el(
+          "a-cylinder",
+          {
+            radius: 0.006,
+            height: 0.08,
+            material: GLOSS("#a0703c"),
+            position: "0.085 0.07 0.05",
+          },
+          g,
+        );
+        [0, 72, 144, 216, 288].forEach((r) =>
+          el(
+            "a-cone",
+            {
+              "radius-bottom": 0.012,
+              "radius-top": 0,
+              height: 0.05,
+              material: GLOSS("#31b45a"),
+              position: "0.085 0.112 0.05",
+              rotation: `70 ${r} 0`,
+            },
+            g,
+          ),
+        );
+        // بطارية صغيرة
+        el(
+          "a-cylinder",
+          {
+            radius: 0.011,
+            height: 0.034,
+            material: GLOSS("#f5c542"),
+            position: "-0.085 0.047 0.055",
+          },
+          g,
+        );
+        el(
+          "a-cylinder",
+          {
+            radius: 0.0112,
+            height: 0.012,
+            material: GLOSS("#1d2b55"),
+            position: "-0.085 0.036 0.055",
+          },
+          g,
+        );
+        // مكعب بطّور يدور
+        el(
+          "a-box",
+          {
+            width: 0.024,
+            height: 0.024,
+            depth: 0.024,
+            material: GLOSS("#ff8a3d"),
+            position: "-0.05 0.05 0.075",
+            animation:
+              "property: rotation; to: 360 360 0; loop: true; dur: 5000; easing: linear",
+          },
+          g,
+        );
+        // علامة السلامة
+        el(
+          "a-cone",
+          {
+            "radius-bottom": 0.014,
+            "radius-top": 0,
+            height: 0.026,
+            "segments-radial": 3,
+            material: GLOSS("#ffd23f"),
+            position: "0.068 0.09 0.043",
+            rotation: "90 0 0",
+          },
+          g,
+        );
+      }
+      function buildLab(g) {
+        el(
+          "a-cylinder",
+          {
+            radius: 0.13,
+            height: 0.03,
+            material: GLOSS("#1e8fd6"),
+            position: "0 0.015 0",
+          },
+          g,
+        );
+        [
+          [-0.065, -0.03],
+          [0.065, -0.03],
+          [0, 0.055],
+        ].forEach(([x, z], i) => {
+          el(
+            "a-box",
+            {
+              width: 0.07,
+              height: 0.008,
+              depth: 0.045,
+              material: GLOSS("#e8f6ff"),
+              position: `${x} 0.068 ${z}`,
+            },
+            g,
+          );
+          [
+            [-0.03, -0.018],
+            [0.03, -0.018],
+            [-0.03, 0.018],
+            [0.03, 0.018],
+          ].forEach(([lx, lz]) =>
+            el(
+              "a-cylinder",
+              {
+                radius: 0.003,
+                height: 0.036,
+                material: GLOSS("#9aa7b8"),
+                position: `${x + lx} 0.048 ${z + lz}`,
+              },
+              g,
+            ),
+          );
+          el(
+            "a-cylinder",
+            {
+              radius: 0.007,
+              height: 0.02,
+              material: GLOSS("#f5c542"),
+              position: `${x - 0.02} 0.082 ${z}`,
+            },
+            g,
+          );
+          el(
+            "a-sphere",
+            {
+              radius: 0.011,
+              material:
+                "color: #fff6b0; emissive: #ffd54a; emissiveIntensity: 1",
+              position: `${x + 0.018} 0.086 ${z}`,
+              animation: `property: material.emissiveIntensity; from: 0.1; to: 1.4; dir: alternate; loop: true; dur: ${700 + i * 350}`,
+            },
+            g,
+          );
+          el(
+            "a-torus",
+            {
+              radius: 0.019,
+              "radius-tubular": 0.0025,
+              arc: 180,
+              material: GLOSS(["#e63946", "#2bb673", "#ff8a3d"][i]),
+              position: `${x} 0.073 ${z}`,
+              rotation: "90 0 0",
+            },
+            g,
+          );
+        });
+        // عدسة مكبرة
+        el(
+          "a-torus",
+          {
+            radius: 0.022,
+            "radius-tubular": 0.004,
+            material: GLOSS("#c0c8d6", "metalness: 0.6"),
+            position: "0.085 0.13 0.03",
+            rotation: "0 -30 20",
+          },
+          g,
+        );
+        el(
+          "a-circle",
+          {
+            radius: 0.02,
+            material:
+              "color: #bff4ff; opacity: 0.45; transparent: true; side: double",
+            position: "0.085 0.13 0.03",
+            rotation: "0 -30 20",
+          },
+          g,
+        );
+        el(
+          "a-cylinder",
+          {
+            radius: 0.004,
+            height: 0.04,
+            material: GLOSS("#35d4c8"),
+            position: "0.1 0.098 0.03",
+            rotation: "0 0 20",
+          },
+          g,
+        );
+        // سلال المواد
+        el(
+          "a-cylinder",
+          {
+            radius: 0.017,
+            height: 0.022,
+            "open-ended": true,
+            material: GLOSS("#c98a3c", "side: double"),
+            position: "-0.09 0.042 0.07",
+          },
+          g,
+        );
+        el(
+          "a-box",
+          {
+            width: 0.012,
+            height: 0.012,
+            depth: 0.012,
+            material: GLOSS("#b98545"),
+            position: "-0.09 0.048 0.07",
+          },
+          g,
+        );
+        // رمز الذرة يدور
+        const at = el(
+          "a-entity",
+          {
+            position: "-0.02 0.15 -0.02",
+            animation:
+              "property: rotation; to: 0 360 0; loop: true; dur: 4000; easing: linear",
+          },
+          g,
+        );
+        [0, 60, 120].forEach((r) =>
+          el(
+            "a-torus",
+            {
+              radius: 0.024,
+              "radius-tubular": 0.0018,
+              material:
+                "color: #6fe9ff; emissive: #35d4c8; emissiveIntensity: 0.8",
+              rotation: `${r} 0 ${r / 2}`,
+            },
+            at,
+          ),
+        );
+        el(
+          "a-sphere",
+          {
+            radius: 0.007,
+            material: "color: #fff; emissive: #6fe9ff; emissiveIntensity: 1",
+          },
+          at,
+        );
+      }
+      function buildCorniche(g) {
+        el(
+          "a-cylinder",
+          {
+            radius: 0.13,
+            height: 0.03,
+            material: GLOSS("#7b4fd6"),
+            position: "0 0.015 0",
+          },
+          g,
+        );
+        el(
+          "a-box",
+          {
+            width: 0.22,
+            height: 0.012,
+            depth: 0.07,
+            material:
+              "color: #35c4e8; metalness: 0.3; roughness: 0.1; opacity: 0.9; transparent: true",
+            position: "0 0.036 0.04",
+          },
+          g,
+        );
+        el(
+          "a-box",
+          {
+            width: 0.22,
+            height: 0.016,
+            depth: 0.04,
+            material: GLOSS("#f1dfb8"),
+            position: "0 0.038 -0.012",
+          },
+          g,
+        );
+        // مركب داو صغير
+        el(
+          "a-box",
+          {
+            width: 0.04,
+            height: 0.012,
+            depth: 0.014,
+            material: GLOSS("#a0703c"),
+            position: "0.06 0.046 0.05",
+          },
+          g,
+        );
+        el(
+          "a-cone",
+          {
+            "radius-bottom": 0.016,
+            "radius-top": 0,
+            height: 0.04,
+            "segments-radial": 3,
+            material: GLOSS("#fff6e0"),
+            position: "0.06 0.07 0.05",
+          },
+          g,
+        );
+        // أعمدة إنارة تضيء وتنطفئ
+        [-0.075, -0.025, 0.025, 0.075].forEach((x, i) => {
+          el(
+            "a-cylinder",
+            {
+              radius: 0.0035,
+              height: 0.06,
+              material: GLOSS("#3b2a7a"),
+              position: `${x} 0.076 -0.012`,
+            },
+            g,
+          );
+          el(
+            "a-sphere",
+            {
+              radius: 0.009,
+              material:
+                "color: #fff3a0; emissive: #ffd54a; emissiveIntensity: 1",
+              position: `${x} 0.11 -0.012`,
+              animation: `property: material.emissiveIntensity; from: 0.05; to: 1.5; dir: alternate; loop: true; dur: 1200; delay: ${i * 300}`,
+            },
+            g,
+          );
+        });
+        // مباني المنامة والبرجان الشراعيان
+        [
+          [-0.08, 0.05, "#2e2a6e"],
+          [-0.05, 0.08, "#4a3a9c"],
+          [0.075, 0.06, "#2e2a6e"],
+        ].forEach(([x, h, c]) =>
+          el(
+            "a-box",
+            {
+              width: 0.028,
+              height: h,
+              depth: 0.028,
+              material: GLOSS(c),
+              position: `${x} ${0.03 + h / 2} -0.075`,
+            },
+            g,
+          ),
+        );
+        [-0.012, 0.022].forEach((x) =>
+          el(
+            "a-cone",
+            {
+              "radius-bottom": 0.016,
+              "radius-top": 0.002,
+              height: 0.13,
+              "segments-radial": 3,
+              material: GLOSS("#dfe6f5", "metalness: 0.4"),
+              position: `${x} 0.095 -0.08`,
+            },
+            g,
+          ),
+        );
+        el(
+          "a-entity",
+          {
+            position: "0.005 0.11 -0.078",
+            animation:
+              "property: rotation; to: 0 0 360; loop: true; dur: 2000; easing: linear",
+          },
+          g,
+        ).innerHTML =
+          '<a-box width="0.03" height="0.004" depth="0.002" material="color:#f5b82e"></a-box><a-box width="0.004" height="0.03" depth="0.002" material="color:#f5b82e"></a-box>';
+        // خوذة المهندس
+        el(
+          "a-sphere",
+          {
+            radius: 0.014,
+            "theta-length": 90,
+            material: GLOSS("#f5b82e"),
+            position: "-0.09 0.046 0.0",
+          },
+          g,
+        );
+        // خط طاقة متحرك على الممشى
+        el(
+          "a-sphere",
+          {
+            radius: 0.006,
+            material: "color: #fff; emissive: #f5b82e; emissiveIntensity: 1.5",
+            position: "-0.1 0.05 0.008",
+            animation:
+              "property: position; from: -0.1 0.05 0.008; to: 0.1 0.05 0.008; loop: true; dur: 1600; easing: linear",
+          },
+          g,
+        );
+      }
+
+      // مواقع العوالم من اليمين إلى اليسار: بيتي المضيء، مختبر الدوائر، المهندس الصغير
+      const POS = {
+        1: [0.34, 0, -0.06],
+        2: [0, 0, -0.3],
+        3: [-0.34, 0, -0.06],
+      };
+      function buildPortal() {
+        if (built) return;
+        built = true;
+        const R = root;
+        // قاعدة المحطة اللامعة
+        parts.base = el(
+          "a-entity",
+          { position: "0 -0.15 0", scale: "0.01 0.01 0.01" },
+          R,
+        );
+        el(
+          "a-cylinder",
+          {
+            radius: 0.5,
+            height: 0.05,
+            material: GLOSS("#3b2a7a", "metalness: 0.35; roughness: 0.18"),
+            position: "0 0.025 0",
+          },
+          parts.base,
+        );
+        el(
+          "a-cylinder",
+          {
+            radius: 0.47,
+            height: 0.012,
+            material: "color: #5a3fb0; metalness: 0.2; roughness: 0.15",
+            position: "0 0.056 0",
+          },
+          parts.base,
+        );
+        parts.rim = el(
+          "a-torus",
+          {
+            radius: 0.5,
+            "radius-tubular": 0.014,
+            material:
+              "color: #ffd54a; emissive: #ffb300; emissiveIntensity: 0.7; metalness: 0.6; roughness: 0.2",
+            rotation: "90 0 0",
+            position: "0 0.05 0",
+          },
+          parts.base,
+        );
+        el(
+          "a-cylinder",
+          {
+            radius: 0.09,
+            height: 0.02,
+            material: GLOSS("#ffcc33", "metalness: 0.6"),
+            position: "0 0.07 0.12",
+          },
+          parts.base,
+        );
+        // حلقات الطاقة
+        parts.rings = el("a-entity", { position: "0 0.07 0" }, R);
+        [0.22, 0.58].forEach((r, i) =>
+          el(
+            "a-torus",
+            {
+              radius: r,
+              "radius-tubular": 0.005,
+              material:
+                "color: #fff3a0; emissive: #ffd54a; emissiveIntensity: 1; opacity: 0; transparent: true",
+              rotation: "90 0 0",
+              animation: `property: material.opacity; from: 0; to: 0.9; dur: ${T(900)}; delay: ${T(200 + i * 250)}; easing: easeOutQuad`,
+              animation__spin: `property: rotation; from: 90 0 0; to: 90 0 ${i ? -360 : 360}; loop: true; dur: ${9000 + i * 4000}; easing: linear`,
+            },
+            parts.rings,
+          ),
+        );
+        // خطوط الطاقة إلى العوالم
+        parts.lines = {};
+        for (const k of [1, 2, 3]) {
+          const [x, , z] = POS[k],
+            L = Math.hypot(x, z - 0.12);
+          const ln = el(
+            "a-box",
+            {
+              width: 0.012,
+              height: 0.006,
+              depth: L,
+              material:
+                "color: #a58bff; emissive: #7b4fd6; emissiveIntensity: 0.25; opacity: 0; transparent: true",
+              position: `${x / 2} 0.075 ${(z + 0.12) / 2}`,
+              rotation: `0 ${(Math.atan2(x, z - 0.12) * 180) / Math.PI} 0`,
+            },
+            R,
+          );
+          parts.lines[k] = ln;
+        }
+        // العوالم الثلاثة (متساوية الحجم)
+        parts.worlds = {};
+        for (const k of [1, 2, 3]) {
+          const [x, y, z] = POS[k];
+          const g = el(
+            "a-entity",
+            {
+              position: `${x} 0.07 ${z}`,
+              scale: "0.001 0.001 0.001",
+              class: "world",
+            },
+            R,
+          );
+          const inner = el("a-entity", {}, g);
+          // مجسمات TRELLIS للعوالم الثلاثة، وتُبنى الأشكال البديلة إذا تعذّر التحميل
+          const builder = k === 1 ? buildHouse : k === 2 ? buildLab : buildCorniche;
+          const mdl = el("a-entity", { "gltf-model": `#mW${k}` }, inner);
+          mdl.addEventListener("model-loaded", () => {
+            const o = mdl.getObject3D("mesh");
+            // حدود المجسم في إطاره الخاص (بفصله مؤقتًا، حتى لا تؤثر مصفوفة البطاقة قبل ظهورها)
+            const par = o.parent;
+            par.remove(o);
+            o.position.set(0, 0, 0);
+            o.scale.set(1, 1, 1);
+            o.updateMatrixWorld(true);
+            const box = new THREE.Box3().setFromObject(o);
+            par.add(o);
+            const size = box.getSize(new THREE.Vector3());
+            const c = box.getCenter(new THREE.Vector3());
+            const sc = 0.27 / Math.max(size.x, size.z, size.y * 0.9);
+            o.scale.setScalar(sc);
+            o.position.set(-c.x * sc, -box.min.y * sc, -c.z * sc);
+            // يدور كل عالم بواجهته نحو التلميذ (التلميذ أمام المنصة)
+            mdl.object3D.rotation.y = Math.atan2(-x, 1.05 - z);
+          });
+          mdl.addEventListener("model-error", () => {
+            mdl.remove();
+            builder(inner);
+          });
+          el(
+            "a-cylinder",
+            {
+              class: "clickable",
+              "data-w": k,
+              radius: 0.15,
+              height: 0.26,
+              position: "0 0.12 0",
+              material: "opacity: 0; transparent: true; depthWrite: false",
+            },
+            g,
+          );
+          const sg = texPlane(
+            labelTex(WORLDS[k].name, WORLDS[k].col),
+            0.3,
+            0.094,
+            { position: "0 0.27 0", "look-at": "[camera]" },
+            g,
+          );
+          parts.worlds[k] = { g, inner, sign: sg };
+        }
+        // بطّور في المنتصف
+        parts.bt = el(
+          "a-entity",
+          { position: "0 0.07 0.12", scale: "0.001 0.001 0.001" },
+          R,
+        );
+        const btm = el(
+          "a-entity",
+          {
+            "gltf-model": "#mBt",
+            animation:
+              "property: position; from: 0 0 0; to: 0 0.02 0; dir: alternate; loop: true; dur: 900; easing: easeInOutSine",
+          },
+          parts.bt,
+        );
+        fitModel(btm, 0.27);
+        // مفتاح الطاقة الذهبي
+        const key = (parts.key = el(
+          "a-entity",
+          { position: "0 0.62 0.12", scale: "0.001 0.001 0.001" },
+          R,
+        ));
+        const kin = el(
+          "a-entity",
+          {
+            animation:
+              "property: rotation; to: 0 360 0; loop: true; dur: 3000; easing: linear",
+          },
+          key,
+        );
+        const KG =
+          "color: #ffcc33; metalness: 0.75; roughness: 0.18; emissive: #ffaa00; emissiveIntensity: 0.35";
+        el(
+          "a-torus",
+          {
+            radius: 0.035,
+            "radius-tubular": 0.012,
+            material: KG,
+            position: "-0.05 0 0",
+          },
+          kin,
+        );
+        el(
+          "a-cylinder",
+          {
+            radius: 0.01,
+            height: 0.11,
+            material: KG,
+            rotation: "0 0 90",
+            position: "0.03 0 0",
+          },
+          kin,
+        );
+        el(
+          "a-box",
+          {
+            width: 0.012,
+            height: 0.03,
+            depth: 0.012,
+            material: KG,
+            position: "0.055 -0.018 0",
+          },
+          kin,
+        );
+        el(
+          "a-box",
+          {
+            width: 0.012,
+            height: 0.022,
+            depth: 0.012,
+            material: KG,
+            position: "0.075 -0.014 0",
+          },
+          kin,
+        );
+        el(
+          "a-octahedron",
+          {
+            radius: 0.014,
+            material: "color: #fff6a0; emissive: #ffe24a; emissiveIntensity: 1",
+            position: "-0.05 0 0",
+          },
+          kin,
+        );
+        el(
+          "a-light",
+          { type: "point", color: "#ffd54a", intensity: 0.8, distance: 0.6 },
+          key,
+        );
+        // نجوم وشرارات لطيفة
+        parts.sparks = el("a-entity", {}, R);
+        for (let i = 0; i < 18; i++) {
+          const a = (i / 18) * Math.PI * 2,
+            r = 0.3 + Math.random() * 0.3,
+            y = 0.1 + Math.random() * 0.45;
+          el(
+            "a-octahedron",
+            {
+              radius: 0.008 + Math.random() * 0.01,
+              material:
+                "color: #fff6b0; emissive: #ffd54a; emissiveIntensity: 1; opacity: 0; transparent: true",
+              position: `0 0.07 0`,
+              animation: `property: position; to: ${(Math.cos(a) * r).toFixed(3)} ${y.toFixed(3)} ${(Math.sin(a) * r).toFixed(3)}; dur: ${T(1100)}; easing: easeOutCubic`,
+              animation__o: `property: material.opacity; from: 0; to: 0.95; dur: ${T(500)}`,
+              animation__b: `property: scale; from: 1 1 1; to: 1.6 1.6 1.6; dir: alternate; loop: true; dur: ${900 + i * 40}; delay: ${T(1100)}`,
+            },
+            parts.sparks,
+          );
+        }
+        // لافتة «عالمك جاهز!»
+        parts.ready = texPlane(
+          labelTex("عالمك جاهز!", "#f5b400", "#3b1d6e", 512, 160, 80),
+          0.34,
+          0.106,
+          { position: "0 0.45 0", visible: false, "look-at": "[camera]" },
+          R,
+        );
+        // بطارية بطّور ثلاثية الأبعاد بجانبه
+        parts.bat = el(
+          "a-entity",
+          { position: "0.12 0.07 0.2", visible: false },
+          R,
+        );
+      }
+
+      function battery3D(n, on) {
+        const b = parts.bat;
+        b.innerHTML = "";
+        b.setAttribute("visible", true);
+        el(
+          "a-box",
+          {
+            width: 0.05,
+            height: 0.012 * n + 0.02,
+            depth: 0.03,
+            material: "color: #ffffff; opacity: 0.35; transparent: true",
+            position: `0 ${(0.012 * n + 0.02) / 2} 0`,
+          },
+          b,
+        );
+        el(
+          "a-box",
+          {
+            width: 0.02,
+            height: 0.008,
+            depth: 0.014,
+            material: GLOSS("#dddddd"),
+            position: `0 ${0.012 * n + 0.024} 0`,
+          },
+          b,
+        );
+        for (let i = 0; i < n; i++)
+          el(
+            "a-box",
+            {
+              width: 0.04,
+              height: 0.009,
+              depth: 0.022,
+              position: `0 ${0.016 + i * 0.012} 0`,
+              material:
+                i < on
+                  ? "color: #6dff8a; emissive: #2bb673; emissiveIntensity: 0.9"
+                  : "color: #4a4a6a",
+            },
+            b,
+          );
+      }
+
+      /* ============ المشاهد ============ */
+      const wait = (ms) => new Promise((r) => setTimeout(r, T(ms)));
+      async function playIntro() {
+        if (phase >= 1) return;
+        phase = 1;
+        const s = BXR.store.get(),
+          w = s.world;
+        $("#hint").style.display = "none";
+        startBg();
+        SFX.portal();
+        flash();
+        anim(parts.base, "up", {
+          property: "position",
+          to: "0 0 0",
+          dur: T(900),
+          easing: "easeOutBack",
+        });
+        anim(parts.base, "sc", { property: "scale", to: "1 1 1", dur: T(900) });
+        await wait(800);
+        anim(parts.bt, "in", { property: "scale", to: "1 1 1" });
+        pose("welcome");
+        await wait(600);
+        for (const k of [1, 2, 3]) {
+          anim(parts.worlds[k].g, "in", {
+            property: "scale",
+            to: "1.3 1.3 1.3",
+          });
+          (k === 1 ? SFX.w1 : k === 2 ? SFX.w2 : SFX.w3)();
+          parts.lines[k].setAttribute(
+            "animation__o",
+            `property: material.opacity; to: 0.7; dur: ${T(500)}`,
+          );
+          await wait(600);
+        }
+        anim(parts.key, "in", { property: "scale", to: "1.4 1.4 1.4" });
+        if (s.opened) {
+          await wait(300);
+          revealWorld(w, true);
+          return;
+        }
+        say("open");
+        await wait(1800);
+        // لحظة اكتشاف العالم: المفتاح يطير نحو عالم التلميذ
+        SFX.key();
+        const [x, , z] = POS[w];
+        parts.key.setAttribute("animation__arc1", {
+          property: "position",
+          to: `${x / 2} 0.75 ${(z + 0.12) / 2}`,
+          dur: T(900),
+          easing: "easeOutQuad",
+        });
+        await wait(900);
+        parts.key.setAttribute("animation__arc2", {
+          property: "position",
+          to: `${x} 0.42 ${z}`,
+          dur: T(800),
+          easing: "easeInQuad",
+        });
+        await wait(850);
+        revealWorld(w, false);
+      }
+      function revealWorld(w, quiet) {
+        phase = 2;
+        const W = WORLDS[w],
+          P = parts.worlds[w],
+          [x, , z] = POS[w];
+        parts.key.setAttribute("position", `${x} 0.42 ${z}`);
+        parts.key.setAttribute("animation__s", {
+          property: "scale",
+          to: "0.9 0.9 0.9",
+          dur: T(500),
+          easing: "easeOutQuad",
+        });
+        parts.lines[w].setAttribute(
+          "material",
+          `color: ${W.glow}; emissive: ${W.col}; emissiveIntensity: 1.2; opacity: 1; transparent: true`,
+        );
+        parts.lines[w].setAttribute(
+          "animation__p",
+          "property: material.emissiveIntensity; from: 0.6; to: 1.8; dir: alternate; loop: true; dur: 700",
+        );
+        P.g.setAttribute("animation__lift", {
+          property: "position",
+          to: `${x} 0.13 ${z}`,
+          dur: T(900),
+          easing: "easeOutBack",
+        });
+        P.inner.setAttribute("animation__spin", {
+          property: "rotation",
+          to: "0 360 0",
+          loop: true,
+          dur: 9000,
+          easing: "linear",
+        });
+        el(
+          "a-torus",
+          {
+            radius: 0.15,
+            "radius-tubular": 0.01,
+            rotation: "90 0 0",
+            position: "0 0.005 0",
+            material: `color: ${W.glow}; emissive: ${W.col}; emissiveIntensity: 1.2`,
+            animation:
+              "property: scale; from: 1 1 1; to: 1.15 1.15 1.15; dir: alternate; loop: true; dur: 800",
+          },
+          P.g,
+        );
+        for (let i = 0; i < 6; i++)
+          el(
+            "a-octahedron",
+            {
+              radius: 0.012,
+              material:
+                "color: #fff6b0; emissive: #ffd54a; emissiveIntensity: 1",
+              position: `${(Math.cos(i) * 0.16).toFixed(3)} ${0.08 + (i % 3) * 0.06} ${(Math.sin(i) * 0.16).toFixed(3)}`,
+              animation: `property: rotation; to: 0 360 0; loop: true; dur: ${1500 + i * 200}; easing: linear`,
+            },
+            P.g,
+          );
+        parts.ready.setAttribute("position", `${x} 0.47 ${z}`);
+        parts.ready.setAttribute("visible", true);
+        parts.bt.setAttribute("animation__turn", {
+          property: "rotation",
+          to: w === 2 ? "0 -150 0" : `0 ${(Math.atan2(x, z - 0.12) * 180) / Math.PI} 0`,
+          dur: T(700),
+          easing: "easeOutQuad",
+        });
+        parts.bt.setAttribute("animation__step", {
+          property: "position",
+          // في العالم الخلفي يتنحّى بطّور جانبًا، حتى لا يحجب العالم عن التلميذ
+          to: w === 2 ? "-0.17 0.07 0.02" : `${x * 0.35} 0.07 ${0.12 + (z - 0.12) * 0.35}`,
+          dur: T(900),
+          easing: "easeOutQuad",
+        });
+        parts.rim.setAttribute(
+          "material",
+          `color: ${W.glow}; emissive: ${W.col}; emissiveIntensity: 1`,
+        );
+        SFX.unlock();
+        flash();
+        pose(w === 3 ? "point_left" : "point");
+        if (!quiet) say("found");
+        $("#openBtn") || addOpenBtn();
+      }
+      function addOpenBtn() {
+        const b = document.createElement("button");
+        b.id = "openBtn";
+        b.className = "pill big";
+        b.style.cssText =
+          "position:fixed;z-index:42;left:50%;top:118px;transform:translateX(-50%);white-space:nowrap;font-size:clamp(15px,4.3vw,22px)";
+        b.textContent = "🔓 المس عالمي: " + WORLDS[BXR.store.get().world].name;
+        b.onclick = openWorld;
+        document.body.appendChild(b);
+      }
+      function tapWorld(k) {
+        const w = BXR.store.get().world;
+        if (phase < 2) return;
+        if (k === w) {
+          if (phase === 2) openWorld();
+          return;
+        }
+        SFX.gentle();
+        pose("welcome");
+        say("other");
+        parts.worlds[w].g.setAttribute("animation__hop", {
+          property: "position",
+          from: `${POS[w][0]} 0.13 ${POS[w][2]}`,
+          to: `${POS[w][0]} 0.19 ${POS[w][2]}`,
+          dir: "alternate",
+          loop: 2,
+          dur: 260,
+          easing: "easeOutQuad",
+        });
+      }
+      // المشهد الرابع: فتح العالم وتوزيع المهام
+      function openWorld() {
+        if (phase >= 3) return;
+        phase = 3;
+        const s = BXR.store.get(),
+          w = s.world,
+          W = WORLDS[w];
+        s.opened = true;
+        BXR.store.set(s);
+        const ob = $("#openBtn");
+        if (ob) ob.remove();
+        SFX.unlock();
+        flash();
+        for (const k of [1, 2, 3]) {
+          const P = parts.worlds[k];
+          if (k === w) {
+            P.g.setAttribute("animation__c", {
+              property: "position",
+              to: "0 0.08 -0.08",
+              dur: T(1000),
+              easing: "easeInOutCubic",
+            });
+            P.g.setAttribute("animation__z", {
+              property: "scale",
+              to: "1.9 1.9 1.9",
+              dur: T(1000),
+              easing: "easeInOutCubic",
+            });
+            P.sign.setAttribute("visible", false);
+          } else {
+            P.g.setAttribute("animation__back", {
+              property: "position",
+              to: `${POS[k][0] * 1.5} 0.07 -0.55`,
+              dur: T(1000),
+              easing: "easeInOutCubic",
+            });
+            P.g.setAttribute("animation__small", {
+              property: "scale",
+              to: "0.55 0.55 0.55",
+              dur: T(1000),
+            });
+          }
+          parts.lines[k].setAttribute("visible", false);
+        }
+        parts.ready.setAttribute("visible", false);
+        parts.key.setAttribute("animation__home", {
+          property: "position",
+          to: "0.2 0.55 0.1",
+          dur: T(900),
+          easing: "easeInOutQuad",
+        });
+        parts.bt.setAttribute("animation__side", {
+          property: "position",
+          to: "-0.26 0.07 0.16",
+          dur: T(900),
+          easing: "easeInOutQuad",
+        });
+        parts.bt.setAttribute("animation__face", {
+          property: "rotation",
+          to: "0 25 0",
+          dur: T(900),
+        });
+        parts.bat.setAttribute("position", "-0.14 0.07 0.2");
+        setTimeout(() => {
+          build3DCards();
+          renderTasks(true);
+        }, T(900));
+        pose("wave");
+        BXR.say(W.hello, true, W.vk);
+      }
+      let cards3D = [];
+      function build3DCards() {
+        cards3D.forEach((c) => c.remove());
+        cards3D = [];
+        const w = BXR.store.get().world,
+          list = visibleTasks(w),
+          n = list.length;
+        list.forEach((t, i) => {
+          const a = Math.PI * (0.15 + (0.7 * i) / Math.max(1, n - 1)),
+            x = Math.cos(a) * 0.36,
+            z = -0.08 - Math.sin(a) * 0.05;
+          const st = taskState(t);
+          const c = document.createElement("canvas");
+          c.width = 360;
+          c.height = 300;
+          const g = c.getContext("2d");
+          g.fillStyle = t.check ? "#ffe07a" : "#ffffff";
+          g.beginPath();
+          g.roundRect(8, 8, 344, 284, 40);
+          g.fill();
+          g.lineWidth = 12;
+          g.strokeStyle =
+            st === "done"
+              ? "#2bb673"
+              : st === "review"
+                ? "#1ea5d6"
+                : st === "cur"
+                  ? "#f5b400"
+                  : "#cfc4f3";
+          g.stroke();
+          g.fillStyle = "#3b1d6e";
+          g.textAlign = "center";
+          g.direction = "rtl";
+          g.font = '800 34px "Baloo Bhaijaan 2", Tajawal';
+          g.fillText("المهمة " + (i + 1), 180, 60);
+          g.font = "92px sans-serif";
+          g.fillText(st === "done" ? "✅" : t.ic, 180, 160);
+          g.font = '800 30px "Baloo Bhaijaan 2", Tajawal';
+          g.fillText(t.t, 180, 230);
+          g.font = "700 26px Tajawal";
+          g.fillStyle = st === "done" ? "#1f7a49" : "#7a6aa8";
+          g.fillText(
+            st === "done"
+              ? "اكتملت ✔"
+              : st === "review"
+                ? "راجعها 🔁"
+                : st === "cur"
+                  ? "ابدأ المهمة ◀"
+                  : "تنتظرك",
+            180,
+            272,
+          );
+          const p = texPlane(
+            c,
+            0.17,
+            0.142,
+            {
+              position: `${x.toFixed(3)} 0.36 ${z.toFixed(3)}`,
+              "look-at": "[camera]",
+              class: "clickable",
+              "data-task": t.id,
+              animation:
+                st === "cur" || st === "review"
+                  ? "property: scale; from: 1 1 1; to: 1.12 1.12 1.12; dir: alternate; loop: true; dur: 700"
+                  : "",
+            },
+            root,
+          );
+          cards3D.push(p);
+          const L = Math.hypot(x, 0.28);
+          const ln = el(
+            "a-cylinder",
+            {
+              radius: 0.003,
+              height: L,
+              position: `${(x / 2).toFixed(3)} 0.22 ${z.toFixed(3)}`,
+              rotation: `0 0 ${((Math.atan2(x, 0.28) * 180) / Math.PI).toFixed(1)}`,
+              material:
+                st === "done"
+                  ? "color: #7dff8a; emissive: #2bb673; emissiveIntensity: 1.2"
+                  : "color: #a58bff; emissive: #7b4fd6; emissiveIntensity: 0.3",
+            },
+            root,
+          );
+          cards3D.push(ln);
+        });
+      }
+
+      /* ============ المهام وطاقتي تزداد بتعلمي ============ */
+      function visibleTasks(w) {
+        const all = TASKS[w],
+          acts = all.filter((t) => !t.check),
+          done = BXR.store.get().done || {};
+        const actsDone = acts.every((t) => done[t.id]);
+        return actsDone ? all : acts; // بطاقة «أتحقق من تعلمي» الذهبية تظهر بعد إكمال الأنشطة
+      }
+      function taskState(t) {
+        const s = BXR.store.get(),
+          d = s.done || {},
+          w = s.world,
+          list = visibleTasks(w);
+        const chk = TASKS[w].find((x) => x.check),
+          cd = chk && d[chk.id];
+        if (cd && cd.ok === false && cd.need === t.id) return "review";
+        if (d[t.id]) return "done";
+        const first = list.find((x) => !d[x.id]);
+        return first && first.id === t.id ? "cur" : "wait";
+      }
+      function renderTasks(first) {
+        const s = BXR.store.get(),
+          w = s.world,
+          W = WORLDS[w],
+          d = s.done || {};
+        const all = TASKS[w],
+          list = visibleTasks(w),
+          n = all.length,
+          on = all.filter((t) => d[t.id]).length;
+        $("#hud").style.display = "flex";
+        $("#tasks").style.display = "flex";
+        $("#wname").textContent = W.icon + " " + W.name;
+        $("#cells").innerHTML = all
+          .map((t, i) => `<span class="${i < on ? "on" : ""}"></span>`)
+          .join("");
+        battery3D(n, on);
+        const box = $("#tasks");
+        box.innerHTML = "";
+        list.forEach((t, i) => {
+          const st = taskState(t),
+            cd = d[t.id];
+          const div = document.createElement("div");
+          div.className = "task " + st + (t.check ? " gold" : "");
+          div.id = "card_" + t.id;
+          const status =
+            st === "done"
+              ? t.check
+                ? cd.ok
+                  ? "✔ أتقنت"
+                  : "✔ أجبت"
+                : "✔ اكتملت"
+              : st === "review"
+                ? "🔁 راجعها"
+                : st === "cur"
+                  ? "⭐ الآن"
+                  : "⏳";
+          div.innerHTML = `<div class="h"><span class="n">${i + 1}</span><span class="ic">${t.ic}</span><span>${t.t}</span><span class="st">${status}</span></div>
+      <div class="body"><p style="margin:4px 0">${st === "review" ? "تدرّب على هذه المهمة مرة أخرى، ثُمَّ ارجع وأجب عن «أتحقق من تعلمي»." : t.how}</p>
+      <a class="pill go" href="${t.url}" data-t="${t.id}">${st === "done" ? "🔁 أعد المهمة" : "▶ ابدأ المهمة"}</a>
+      <button class="pill go" data-listen-t="${i}">🔈</button></div>`;
+          div.querySelector(".h").onclick = () => {
+            box
+              .querySelectorAll(".task")
+              .forEach((x) => x !== div && x.classList.remove("cur"));
+            div.classList.add("cur");
+          };
+          div.querySelector("[data-listen-t]").onclick = () =>
+            BXR.say(t.t + ". " + t.how, true);
+          box.appendChild(div);
+        });
+        if (!first) return;
+        // تغذية راجعة على ما أنجزه التلميذ منذ آخر زيارة
+        const seen = s.seen || {},
+          fresh = all.filter((t) => d[t.id] && !seen[t.id]);
+        const chk = all.find((t) => t.check),
+          cd = chk && d[chk.id];
+        s.seen = Object.fromEntries(
+          all.filter((t) => d[t.id]).map((t) => [t.id, 1]),
+        );
+        BXR.store.set(s);
+        if (fresh.length) setTimeout(() => chargeAnim(fresh), T(600));
+        if (cd && fresh.some((t) => t.check)) {
+          setTimeout(() => {
+            if (cd.ok === false) {
+              pose("think");
+              SFX.gentle();
+              say("review");
+            }
+            if (on === n) party();
+          }, T(2200));
+        } else if (on === n && s.party !== true) setTimeout(party, T(2200));
+        else if (!fresh.length && on < n && list.length === n && !cd)
+          setTimeout(() => {
+            pose("think");
+            say("check");
+          }, T(1400));
+      }
+      // شرارة طاقة تنتقل من بطاقة المهمة إلى بطّور، وتمتلئ البطارية
+      function chargeAnim(fresh) {
+        SFX.charge();
+        flash();
+        pose("celebrate");
+        const sp = el(
+          "a-sphere",
+          {
+            radius: 0.02,
+            position: "0.1 0.36 -0.12",
+            material: "color: #ffffff; emissive: #ffd54a; emissiveIntensity: 2",
+            animation: `property: position; to: -0.14 0.15 0.2; dur: ${T(900)}; easing: easeInOutQuad`,
+          },
+          root,
+        );
+        setTimeout(() => sp.remove(), T(1000));
+        fresh.forEach((t) => {
+          const c = $("#card_" + t.id);
+          if (c) {
+            c.style.transition = "transform .4s";
+            c.style.transform = "scale(1.06)";
+            setTimeout(() => (c.style.transform = ""), 500);
+          }
+        });
+        BXR.say(V.energy[0] + " " + V.task[0], true, V.energy[1]);
+      }
+
+      /* ============ الشارات (متساوية الحجم والقيمة) ============ */
+      function drawBadge(cv, w) {
+        const W = WORLDS[w],
+          g = cv.getContext("2d"),
+          c = 180;
+        g.clearRect(0, 0, 360, 360);
+        g.fillStyle = "#ffcc33";
+        for (let i = 0; i < 16; i++) {
+          g.save();
+          g.translate(c, c);
+          g.rotate((i * Math.PI) / 8);
+          g.beginPath();
+          g.moveTo(0, -170);
+          g.lineTo(22, -130);
+          g.lineTo(-22, -130);
+          g.fill();
+          g.restore();
+        }
+        const gr = g.createRadialGradient(150, 130, 20, c, c, 140);
+        gr.addColorStop(0, "#ffffff");
+        gr.addColorStop(0.35, W.col2);
+        gr.addColorStop(1, W.col);
+        g.fillStyle = gr;
+        g.beginPath();
+        g.arc(c, c, 135, 0, 7);
+        g.fill();
+        g.lineWidth = 12;
+        g.strokeStyle = "#fff";
+        g.stroke();
+        g.font = "96px sans-serif";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(W.icon, c, c - 22);
+        g.fillStyle = "#fff";
+        g.beginPath();
+        g.roundRect(44, 222, 272, 66, 33);
+        g.fill();
+        g.fillStyle = W.col;
+        g.direction = "rtl";
+        g.font = '800 38px "Baloo Bhaijaan 2", Tajawal';
+        g.fillText(W.hero, c, 257);
+      }
+      function party() {
+        const s = BXR.store.get(),
+          w = s.world,
+          W = WORLDS[w];
+        s.party = true;
+        BXR.store.set(s);
+        drawBadge($("#badgeCv"), w);
+        $("#partyT").textContent = "🏅 شارة " + W.hero;
+        $("#partyP").textContent =
+          "أكملت مغامرتك في عالم «" +
+          W.name +
+          "». كل عالم دور مهم في إعادة النور إلى المنامة.";
+        $("#party").style.display = "flex";
+        SFX.party();
+        flash();
+        if (parts.base) {
+          parts.rim.setAttribute(
+            "material",
+            "color: #ffffff; emissive: #ffd54a; emissiveIntensity: 2",
+          );
+        }
+        pose("bulb");
+        say("done");
+      }
+      $("#toBook").onclick = () => {
+        $("#bookNote").style.display = "block";
+        $("#toBook").style.display = "none";
+      };
+
+      /* ============ جواز طاقة بطّور ============ */
+      const passport = $("#passport"),
+        party_ = $("#party");
+      $("#bPass").onclick = () => {
+        const s = BXR.store.get(),
+          w = s.world,
+          W = WORLDS[w],
+          d = s.done || {},
+          all = TASKS[w];
+        const acts = all.filter((t) => !t.check),
+          chk = all.find((t) => t.check),
+          cd = d[chk.id];
+        const on = all.filter((t) => d[t.id]).length,
+          pct = Math.round((on / all.length) * 100);
+        const done =
+          acts
+            .filter((t) => d[t.id])
+            .map((t) => t.t)
+            .join("، ") || "لم تكتمل مهمة بعد";
+        const next =
+          on < all.length
+            ? (all.find((t) => !d[t.id]) || {}).t
+            : "📖 «هيا نتعلم» في الكتاب";
+        $("#passBody").innerHTML =
+          `<canvas id="pb" width="360" height="360" style="${on === all.length ? "" : "filter:grayscale(1);opacity:.45"}"></canvas>
+    <table><tr><td>عالمي</td><td><b>${W.icon} ${W.name}</b></td></tr>
+    <tr><td>عدد المهام</td><td>${all.length}</td></tr>
+    <tr><td>المهام المكتملة</td><td>${done}</td></tr>
+    <tr><td>أتحقق من تعلمي</td><td>${!cd ? "لم أجب بعد" : cd.ok ? "✔ أتقنت المهارة" : "أجبت، وأراجع: " + (all.find((t) => t.id === cd.need) || {}).t}</td></tr>
+    <tr><td>تقدّم رحلتي في العالم</td><td><b>${pct}%</b></td></tr>
+    <tr><td>شارتي</td><td>${on === all.length ? "🏅 " + W.hero : "تظهر عند إكمال عالمي"}</td></tr>
+    <tr><td>محطتي التالية</td><td>${next}</td></tr></table>
+    <p class="note">✔ كل إنجاز سجّله النشاط نفسه تلقائيًا عند نهايته، وليس عند فتح الرابط.</p>`;
+        drawBadge($("#pb"), w);
+        passport.style.display = "flex";
+      };
+      $("#bReplay").onclick = () => {
+        const s = BXR.store.get();
+        s.opened = false;
+        BXR.store.set(s);
+        location.reload();
+      };
+
+      /* ============ تشغيل المشهد بالكاميرا أو من غير كاميرا ============ */
+      function flash() {
+        const f = $("#flash");
+        if (calm()) return;
+        f.style.opacity = 1;
+        setTimeout(() => (f.style.opacity = 0), 260);
+      }
+      function start(cam) {
+        mode = cam ? "ar" : "flat";
+        $("#intro").style.display = "none";
+        bubble.style.display = "flex";
+        $("#hud").style.display = "flex";
+        syncMute();
+        renderHudOnly();
+        const host = $("#sceneHost");
+        const common = `<a-assets timeout="15000"><a-asset-item id="mBt" src="models/battoor.glb"></a-asset-item><a-asset-item id="mW1" src="models/portal/house.glb"></a-asset-item><a-asset-item id="mW2" src="models/portal/lab.glb"></a-asset-item><a-asset-item id="mW3" src="models/portal/corniche.glb"></a-asset-item></a-assets>
+    <a-entity light="type: ambient; intensity: 0.8"></a-entity><a-entity light="type: hemisphere; intensity: 0.8; groundColor: #6a4fb0"></a-entity>
+    <a-entity light="type: directional; intensity: 1.2" position="0.6 2 1.4"></a-entity>`;
+        document.documentElement.classList.toggle("ar", !!cam);
+        if (cam) {
+          host.innerHTML = `<a-scene mindar-image="imageTargetSrc: targets/key_card.mind; maxTrack: 1; uiScanning: no; uiLoading: yes; uiError: no; filterMinCF: 0.0001; filterBeta: 0.001; autoStart: false"
+      color-space="sRGB" renderer="colorManagement: true; antialias: true" vr-mode-ui="enabled: false" xr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+      ${common}<a-camera position="0 0 0" look-controls="enabled: false" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .clickable"></a-camera>
+      <a-entity id="tgt" mindar-image-target="targetIndex: 0"><a-entity id="root" rotation="90 0 0" scale="0.72 0.72 0.72"></a-entity></a-entity></a-scene>`;
+        } else {
+          host.innerHTML = `<a-scene renderer="colorManagement: true; antialias: true" vr-mode-ui="enabled: false" xr-mode-ui="enabled: false" background="color: #24115c">
+      ${common}<a-sky color="#2a1366"></a-sky>
+      <a-entity id="camRig"><a-camera id="cam" position="0 0.62 1.05" look-controls="reverseMouseDrag: false; touchEnabled: true; magicWindowTrackingEnabled: false" wasd-controls="enabled: false" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .clickable"></a-camera></a-entity>
+      <a-entity id="root" position="0 0 0"></a-entity>
+      <a-entity id="stars"></a-entity></a-scene>`;
+        }
+        scene = host.querySelector("a-scene");
+        root = host.querySelector("#root");
+        const ready = () => {
+          buildPortal();
+          scene.addEventListener("click", (e) => {
+            const t = e.target;
+            if (!t || !t.dataset) return;
+            if (t.dataset.w) tapWorld(+t.dataset.w);
+            if (t.dataset.task) {
+              const c = $("#card_" + t.dataset.task);
+              if (c) {
+                c.querySelector(".h").click();
+                c.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              }
+            }
+          });
+          if (cam) {
+            const tg = host.querySelector("#tgt");
+            tg.addEventListener("targetFound", () => {
+              $("#hint").style.display = "none";
+              playIntro();
+            });
+            tg.addEventListener("targetLost", () => {
+              if (phase < 2) $("#hint").style.display = "block";
+            });
+            scene.addEventListener("arError", () => {
+              $("#hint").style.display = "none";
+              say("nocam");
+              offerFlat();
+            });
+            try {
+              scene.systems["mindar-image-system"].start();
+            } catch (e) {
+              say("nocam");
+              offerFlat();
+            }
+            say("aim");
+            setTimeout(() => {
+              if (phase === 0) $("#hint").style.display = "block";
+            }, 6000);
+          } else {
+            const c = host.querySelector("#cam");
+            setTimeout(() => BXR.aim(c, "0 0.62 1.05", -24, 0), 50);
+            const st = host.querySelector("#stars");
+            for (let i = 0; i < 40; i++)
+              el(
+                "a-octahedron",
+                {
+                  radius: 0.01 + Math.random() * 0.015,
+                  position: `${(Math.random() * 6 - 3).toFixed(2)} ${(Math.random() * 3).toFixed(2)} ${(-1 - Math.random() * 3).toFixed(2)}`,
+                  material:
+                    "color: #fff6c0; emissive: #ffd54a; emissiveIntensity: 0.8",
+                  animation: `property: rotation; to: 0 360 0; loop: true; dur: ${3000 + i * 50}; easing: linear`,
+                },
+                st,
+              );
+            say("open");
+            setTimeout(playIntro, T(900));
+          }
+        };
+        if (scene.hasLoaded) ready();
+        else scene.addEventListener("loaded", ready);
+      }
+      function offerFlat() {
+        const h = $("#hint");
+        h.style.display = "block";
+        h.querySelector("p").textContent =
+          "لم تعمل الكاميرا؟ لا بأس! ادخل البوابة من غير كاميرا.";
+      }
+      $("#hintNoCam").onclick = () => {
+        try {
+          scene.systems["mindar-image-system"] &&
+            scene.systems["mindar-image-system"].stop();
+        } catch (e) {}
+        $("#sceneHost").innerHTML = "";
+        built = false;
+        phase = 0;
+        start(false);
+      };
+      function renderHudOnly() {
+        const s = BXR.store.get(),
+          w = s.world,
+          all = TASKS[w],
+          d = s.done || {},
+          on = all.filter((t) => d[t.id]).length;
+        $("#wname").textContent = WORLDS[w].icon + " " + WORLDS[w].name;
+        $("#cells").innerHTML = all
+          .map((t, i) => `<span class="${i < on ? "on" : ""}"></span>`)
+          .join("");
+      }
+
+      if (BXR.store.get().calm) document.body.classList.add("reduce");
+      document.fonts && document.fonts.load('800 40px "Baloo Bhaijaan 2"');
+      introScreen();
+    </script>
+  </body>
+</html>

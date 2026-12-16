@@ -121,6 +121,7 @@ function result() {
     <p>حكمت بالحكم والدليل الصحيحين على <b>${score} من 5</b> دوائر. ${pass ? "حققت هدف الدرس (4 من 5 على الأقل)." : "الهدف 4 من 5 على الأقل."}</p></div>
     <table><tr><th>الدائرة</th><th>إجابتك</th><th>التصحيح</th></tr>${rows}</table>${advice}
     <p style="text-align:center;margin-top:12px"><a class="btn" href="index.html">🏠 عوالم بطّور</a></p>`;
+  BXR.done("goal_check", { ok: pass, score }); // يُحفظ على هذا الجهاز فقط
   BXR.sfx(pass ? "star" : "no"); BXR.pose(pass ? "celebrate" : "think");
   BXR.say(pass ? `مبروك! حكمت بالدليل على ${score} من 5 دوائر. أنت مهندس المنامة!` : `حكمت بالدليل على ${score} من 5. راجع ما يحتاج إلى مراجعة، ثُمَّ حاول مع معلمتك.`, true, null);
 }
