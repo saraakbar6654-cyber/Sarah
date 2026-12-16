@@ -1,23 +1,18 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Battoor XR – النموذج التجريبي</title><link rel="stylesheet" href="shared.css">
+<title>Battoor XR – عوالم بطّور</title><link rel="stylesheet" href="shared.css">
 <style>main{max-width:860px;margin:0 auto;padding:90px 18px 40px}.card{background:#fff;border-radius:24px;padding:18px 20px;margin:14px 0;box-shadow:0 6px 18px rgba(15,31,61,.12);border-right:8px solid var(--gold)}.card p{margin:.3em 0 .8em}.row{display:flex;flex-wrap:wrap;gap:10px}</style></head>
 <body>
-<div class="bar"><span class="title">Battoor XR · النموذج التجريبي</span><button class="btn alt" onclick="BXR.say(document.querySelector('#intro').textContent)">🔊 استمع</button></div>
+<div class="bar"><span class="title">Battoor XR</span><button class="btn alt" onclick="BXR.say(document.querySelector('#intro').textContent)">🔊 استمع</button></div>
 <main>
 <div style="text-align:center;margin:0 0 6px"><img src="img/battoor/welcome.png" alt="بطّور يقول: مرحبًا يا بطل!" style="width:min(300px,70vw);animation:bxrhi 2.4s ease-in-out infinite;transform-origin:50% 100%"></div>
 <style>@keyframes bxrhi{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-3deg) translateY(-6px)}75%{transform:rotate(3deg) translateY(-6px)}}@media (prefers-reduced-motion:reduce){[style*=bxrhi]{animation:none!important}}</style>
-<h1>اختبار التوافق قبل بناء العوالم</h1>
-<p id="intro">هذه أربع تجارب قصيرة نختبر بها الكاميرا والواقع المعزز وتتبّع اليد على أجهزتك. اطبعي صفحة البطاقات أولًا، ثم جرّبي كل تجربة وصوّري الشاشة.</p>
-<div class="card"><h2>0. البطاقات المطبوعة</h2><p>افتحي صفحة البطاقات واطبعيها، أو اعرضيها على شاشة حاسوب.</p><a class="btn" href="cards.html">صفحة البطاقات</a></div>
-<div class="card"><h2>1. بطاقة واحدة مع تفاعل</h2><p>وجّهي الكاميرا إلى بطاقة المطبخ. يظهر فانوس ثلاثي الأبعاد، المسيه ليضيء، ثم أجيبي عن سؤال بطّور.</p><a class="btn" href="t1-card.html">ابدأ التجربة 1</a></div>
-<div class="card"><h2>2. بطاقتان معًا (Tangible AR)</h2><p>ضعي بطاقة المطبخ وبطاقة الكورنيش متجاورتين. حين تراهما الكاميرا معًا يظهر بينهما طريق مضيء.</p><a class="btn" href="t2-two-cards.html">ابدأ التجربة 2</a></div>
-<div class="card"><h2>3. مجسّم على الطاولة (Spatial AR)</h2><p>دوّري الفانوس وأضيئيه، ثم اضغطي زر الواقع المعزز لوضعه على الطاولة الحقيقية.</p><a class="btn" href="t3-table.html">ابدأ التجربة 3</a></div>
-<div class="card"><h2>4. تتبّع اليد</h2><p>بالكاميرا الأمامية: اقرصي بإصبعين لتمسكي طرف السلك، وحرّكيه إلى المصباح.</p><a class="btn" href="t4-hand.html">ابدأ التجربة 4</a></div>
+<h1>عوالم بطّور</h1>
+<p id="intro">مرحبًا يا بطل! أنا بطّور. اختر عالمك وابدأ المغامرة معي.</p>
 <div class="card" style="border-right-color:var(--sky)"><h2>🌐 العالم الأول: جولة بيت بطّور 360</h2><p>تجوّل في غرف بيت بطّور الأربع، وافحص أمان الكهرباء في كل غرفة.</p><a class="btn alt" href="w1-tour.html">ابدأ الجولة</a></div>
 <div class="card" style="border-right-color:var(--sun)"><h2>🏙️ الهدف الرئيسي: مدينة بطّور (WebAR)</h2><p>افحص خمس دوائر كهربائية ثلاثية الأبعاد، وضعها على طاولتك بالواقع المعزز، ثم احكم: هل يضيء المصباح؟ وقدّم دليلك العلمي.</p><a class="btn" href="w-city.html">ابدأ المهمة</a></div>
 <div class="card"><h2>🎲 تجربة إضافية: مكعب بطّور السحري (Tangible AR)</h2><p>اطبع المكعب واطوه، ثم أجب عن أسئلة بطّور بتدوير المكعب أمام الكاميرا: أين البطارية؟ وأين السلك؟</p><a class="btn" href="w1-cube.html">العب بالمكعب</a></div>
-<div class="card"><h2>معلومات الجهاز</h2><p>صوّري هذا المربع وأرسليه مع لقطات التجارب.</p><div id="diag" class="diag"></div></div>
+<p style="text-align:center;margin-top:28px;font-size:14px"><a href="tests.html" style="color:#556">🛠️ صفحة المعلمة: اختبار الأجهزة</a></p>
 </main>
-<script src="shared.js"></script><script>BXR.diagnose()</script>
+<script src="shared.js"></script>
 </body></html>

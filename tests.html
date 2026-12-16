@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battoor XR – اختبار الأجهزة</title><link rel="stylesheet" href="shared.css">
+<style>main{max-width:860px;margin:0 auto;padding:90px 18px 40px}.card{background:#fff;border-radius:24px;padding:18px 20px;margin:14px 0;box-shadow:0 6px 18px rgba(15,31,61,.12);border-right:8px solid var(--gold)}.card p{margin:.3em 0 .8em}.row{display:flex;flex-wrap:wrap;gap:10px}</style></head>
+<body>
+<body>
+<div class="bar"><span class="title">Battoor XR · اختبار الأجهزة (للمعلمة)</span><button class="btn alt" onclick="BXR.say(document.querySelector('#intro').textContent)">🔊 استمع</button></div>
+<main>
+<h1>اختبار التوافق قبل بناء العوالم</h1>
+<p id="intro">هذه أربع تجارب قصيرة نختبر بها الكاميرا والواقع المعزز وتتبّع اليد على أجهزتك. اطبعي صفحة البطاقات أولًا، ثم جرّبي كل تجربة وصوّري الشاشة.</p>
+<div class="card"><h2>0. البطاقات المطبوعة</h2><p>افتحي صفحة البطاقات واطبعيها، أو اعرضيها على شاشة حاسوب.</p><a class="btn" href="cards.html">صفحة البطاقات</a></div>
+<div class="card"><h2>1. بطاقة واحدة مع تفاعل</h2><p>وجّهي الكاميرا إلى بطاقة المطبخ. يظهر فانوس ثلاثي الأبعاد، المسيه ليضيء، ثم أجيبي عن سؤال بطّور.</p><a class="btn" href="t1-card.html">ابدأ التجربة 1</a></div>
+<div class="card"><h2>2. بطاقتان معًا (Tangible AR)</h2><p>ضعي بطاقة المطبخ وبطاقة الكورنيش متجاورتين. حين تراهما الكاميرا معًا يظهر بينهما طريق مضيء.</p><a class="btn" href="t2-two-cards.html">ابدأ التجربة 2</a></div>
+<div class="card"><h2>3. مجسّم على الطاولة (Spatial AR)</h2><p>دوّري الفانوس وأضيئيه، ثم اضغطي زر الواقع المعزز لوضعه على الطاولة الحقيقية.</p><a class="btn" href="t3-table.html">ابدأ التجربة 3</a></div>
+<div class="card"><h2>4. تتبّع اليد</h2><p>بالكاميرا الأمامية: اقرصي بإصبعين لتمسكي طرف السلك، وحرّكيه إلى المصباح.</p><a class="btn" href="t4-hand.html">ابدأ التجربة 4</a></div>
+<div class="card"><h2>معلومات الجهاز</h2><p>صوّري هذا المربع وأرسليه مع لقطات التجارب.</p><div id="diag" class="diag"></div></div>
+<p><a class="btn alt" href="index.html">⬅️ العودة إلى عوالم بطّور</a></p>
+</main>
+<script src="shared.js"></script><script>BXR.diagnose()</script>
+</body></html>
