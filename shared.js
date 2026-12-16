@@ -146,3 +146,28 @@ BXR.sadThen = (after = "think", ms = 1800) => {
   if (document.body) show();
   else document.addEventListener("DOMContentLoaded", show);
 })();
+
+// مؤثرات صوتية مولّدة في المتصفح (لا ملفات): نجاح، وخطأ، ونقرة، وإضاءة
+BXR.sfx = (kind) => {
+  try {
+    const C = (BXR._ac = BXR._ac || new (window.AudioContext || window.webkitAudioContext)());
+    if (C.state === "suspended") C.resume();
+    const NOTES = { ok: [523, 659, 784], no: [330, 262], click: [880], zap: [220, 440, 880], star: [784, 988, 1175, 1568] };
+    const ns = NOTES[kind] || NOTES.click, t0 = C.currentTime;
+    ns.forEach((f, i) => {
+      const o = C.createOscillator(), g = C.createGain();
+      o.type = kind === "no" ? "triangle" : kind === "zap" ? "sawtooth" : "sine";
+      o.frequency.value = f;
+      const s = t0 + i * (kind === "click" ? 0 : 0.11), d = kind === "click" ? 0.06 : 0.18;
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(kind === "zap" ? 0.06 : 0.18, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + d);
+      o.connect(g).connect(C.destination); o.start(s); o.stop(s + d + 0.02);
+    });
+  } catch (e) {}
+};
+// يوجّه كاميرا A-Frame (مع السحب للنظر 360) نحو زاوية معيّنة دون تعطيل look-controls
+BXR.aim = (cam, pos, pitchDeg = -32, yawDeg = 0) => {
+  cam.setAttribute("position", pos);
+  const lc = cam.components && cam.components["look-controls"];
+  if (lc && lc.pitchObject) { lc.pitchObject.rotation.x = (pitchDeg * Math.PI) / 180; lc.yawObject.rotation.y = (yawDeg * Math.PI) / 180; }
+  else cam.setAttribute("rotation", `${pitchDeg} ${yawDeg} 0`);
+};

@@ -51,7 +51,7 @@
   <ol class="steps" id="steps">
     <li data-s="1">١ طاولة التوقّع</li><li data-s="2">٢ طاولة الفجوة</li><li data-s="3">٣ سلال المواد</li><li data-s="4">٤ أقوّم تعلّمي</li>
   </ol>
-  <div class="cycle" id="cycle"><span data-c="p">أتوقّع</span><span data-c="t">أجرّب</span><span data-c="o">ألاحظ</span><span data-c="e">أفسّر</span></div>
+  <div class="cycle" id="cycle"><span data-c="p">أتوقّع</span><span data-c="t">أجرّب</span><span data-c="o">ألاحظ</span><span data-c="e">أفسّر</span><span data-c="c">أستنتج</span></div>
   <div class="lab">
     <div class="scene-box" id="sceneBox">
       <a-scene embedded renderer="colorManagement:true; antialias:true" vr-mode-ui="enabled:false"
@@ -64,13 +64,13 @@
         <a-sky color="#cfe8f5"></a-sky>
         <a-entity light="type: ambient; intensity: 0.8"></a-entity>
         <a-entity light="type: directional; intensity: 0.7" position="1 4 3"></a-entity>
-        <a-entity id="rig"><a-entity id="cam" camera look-controls="enabled:false" wasd-controls="enabled:false" position="-2.7 1.5 0.05" rotation="-32 0 0" fov="60"></a-entity>
+        <a-entity id="rig"><a-entity id="cam" camera look-controls="reverseMouseDrag:false; touchEnabled:true; magicWindowTrackingEnabled:false" wasd-controls="enabled:false" position="-2.7 1.5 0.05" fov="60"></a-entity>
           <a-entity laser-controls="hand: right" raycaster="objects: .hit; far: 8"></a-entity>
           <a-entity laser-controls="hand: left" raycaster="objects: .hit; far: 8"></a-entity>
         </a-entity>
         <a-entity id="world"></a-entity>
       </a-scene>
-      <div class="tip"><span id="tip">🥽 زر VR في الزاوية للنظارة · وبلا نظارة يعمل هنا</span></div>
+      <div class="tip"><span id="tip">↔️ اسحب لتنظر حولك 360° · 🥽 زر VR للنظارة</span></div>
     </div>
     <div class="panel"><div id="stage"></div></div>
   </div>
@@ -191,8 +191,12 @@ const T1 = { tested: false, circ: [] };
   }
   b.set(false);
   label("الدائرة " + name, `${x} ${TOP + 0.02} ${z + 0.36}`, 0.4, g).setAttribute("rotation", "-70 0 0");
-  if (path) addDots(path, 10, () => T1.tested);
-  T1.circ.push({ name, bulb: b, lights: k === 0 });
+  const rec = { name, bulb: b, lights: k === 0, on: false };
+  if (path) addDots(path, 10, () => rec.on);
+  const sw = ent("a-ring", { "radius-inner": 0.07, "radius-outer": 0.09, color: "#ffd54a", rotation: "-90 0 0", position: `${x - 0.12} ${TOP + 0.01} ${z + 0.12}`, visible: false, material: "shader:flat" }, g);
+  const h = ent("a-box", { class: "hit", width: 0.5, height: 0.25, depth: 0.55, position: `${x} ${TOP + 0.1} ${z}`, material: "opacity:0; transparent:true" }, g);
+  h.addEventListener("click", () => T1.test && T1.test(k));
+  rec.sw = sw; T1.circ.push(rec);
 });
 
 // طاولة الفجوة: دائرة كبيرة يفصلها التلميذ ويصلها
@@ -265,6 +269,12 @@ const T3 = { sel: null, done: 0, items: [], tries: 0 };
   label("مفك", "0 0.004 0.15", 0.24, g, "#40507a").setAttribute("rotation", "-70 0 0");
 })();
 
+// بطّور المرشد يتحرّك قرب الطاولة الحالية
+const guide = ent("a-entity", { position: `${SX[0] + 1.05} 0 ${TZ - 0.45}`, rotation: "0 -25 0" });
+ent("a-entity", { "gltf-model": "#mBat", scale: "0.75 0.75 0.75", animation: "property: position; from: 0 0 0; to: 0 0.08 0; dir: alternate; loop: true; dur: 900; easing: easeInOutSine",
+  "animation__turn": "property: rotation; from: 0 -12 0; to: 0 12 0; dir: alternate; loop: true; dur: 2200; easing: easeInOutSine" }, guide);
+document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("button,.opt")) BXR.sfx("click"); }, true);
+
 // ---------- لوحة الأسئلة داخل المشهد (تعمل باللمس وبشعاع يد النظارة) ----------
 const board = ent("a-entity", { id: "board" });
 function clearBoard() { while (board.firstChild) board.removeChild(board.firstChild); }
@@ -285,7 +295,7 @@ const rig = document.getElementById("rig"), cam = document.getElementById("cam")
 function goTable(i) {
   const x = SX[i];
   if (scene.is("vr-mode")) { rig.object3D.position.set(x, 0, 0.0); }
-  else { cam.setAttribute("position", `${x} 1.5 0.05`); cam.setAttribute("rotation", "-32 0 0"); }
+  else BXR.aim(cam, `${x} 1.5 0.05`, -32, 0);
 }
 scene.addEventListener("enter-vr", () => {
   cam.setAttribute("position", "0 1.6 0"); cam.object3D.rotation.set(0, 0, 0);
@@ -301,7 +311,7 @@ function cyc(c) { document.querySelectorAll("#cycle span").forEach((s) => s.clas
 function setStep(n) {
   step = n; clearBoard();
   document.querySelectorAll("#steps li").forEach((li) => { const s = +li.dataset.s; li.className = s < n ? "done" : s === n ? "on" : ""; });
-  if (n <= 3) goTable(n - 1);
+  if (n <= 3) { goTable(n - 1); guide.setAttribute("animation__move", `property: position; to: ${SX[n - 1] + 1.05} 0 ${TZ - 0.45}; dur: 1200; easing: easeInOutQuad`); }
   STAGES[n]();
 }
 function el(html, box = st) { const d = document.createElement("div"); d.innerHTML = html; box.appendChild(d); return d; }
@@ -314,8 +324,33 @@ function ask(box, q, opts, onPick, inScene = true) {
   if (inScene) boardAsk(q.replace(/<[^>]+>/g, ""), opts, pick);
   return w;
 }
-function mark(w, k, ok) { w.querySelectorAll(".opt").forEach((x, j) => { x.classList.remove("right", "wrong"); if (j === k) x.classList.add(ok ? "right" : "wrong"); }); }
+function mark(w, k, ok) { BXR.sfx(ok ? "ok" : "no"); w.querySelectorAll(".opt").forEach((x, j) => { x.classList.remove("right", "wrong"); if (j === k) x.classList.add(ok ? "right" : "wrong"); }); }
 function next(label, fn) { const b = document.createElement("button"); b.className = "btn"; b.textContent = label; b.style.marginTop = "10px"; b.onclick = fn; st.appendChild(b); return b; }
+
+// ---------- أستنتج: يبني التلميذ جملة القاعدة بنفسه من بطاقات الكلمات ----------
+function conclude(parts, chips, answer, hints, done, key) {
+  cyc("c");
+  const box = el("<p class='q'>🧠 أستنتج: أكمل القاعدة بالبطاقات المناسبة.</p>");
+  const sent = document.createElement("p"); sent.style.cssText = "font-size:20px;font-weight:700;line-height:2.2"; box.appendChild(sent);
+  const fill = Array(answer.length).fill(null);
+  const draw = () => { sent.innerHTML = parts.map((t, i) => t + (i < answer.length ? ` <span style="display:inline-block;min-width:70px;border-bottom:3px dashed #1b6f4f;margin:0 4px;padding:0 6px;color:#1b6f4f">${fill[i] === null ? "…" : chips[fill[i]]}</span> ` : "")).join(""); };
+  const w = document.createElement("div"); w.className = "opts"; box.appendChild(w);
+  const put = (k) => { const i = fill.indexOf(null); if (i < 0) return; fill[i] = k; draw(); };
+  chips.forEach((c, k) => { const b = document.createElement("button"); b.className = "opt"; b.textContent = c; b.onclick = () => put(k); w.appendChild(b); });
+  const fb = document.createElement("div"); fb.className = "fb";
+  const row = document.createElement("p");
+  const clr = document.createElement("button"); clr.className = "btn alt"; clr.textContent = "↩️ امسح"; clr.onclick = () => { fill.fill(null); draw(); };
+  let miss = 0;
+  const chk = document.createElement("button"); chk.className = "btn"; chk.textContent = "✔ تحقّق"; chk.style.marginInlineStart = "8px";
+  chk.onclick = () => {
+    if (fill.includes(null)) { fb.className = "fb no"; fb.textContent = "أكمل كل الفراغات أولًا."; return; }
+    const ok = fill.every((k, i) => k === answer[i]);
+    if (ok) { BXR.sfx("ok"); fb.className = "fb ok"; fb.textContent = "✔️ " + sent.textContent; BXR.pose("celebrate"); BXR.say("استنتاج صحيح! " + sent.textContent, true, key); chk.disabled = clr.disabled = true; clearBoard(); done(); }
+    else { BXR.sfx("no"); BXR.sadThen("think"); fb.className = "fb no"; fb.textContent = "تلميح: " + hints[Math.min(miss++, hints.length - 1)]; BXR.say(fb.textContent, true, null); fill.fill(null); draw(); }
+  };
+  row.append(clr, chk); box.append(row, fb); draw();
+  boardAsk("أستنتج: " + parts.join(" … "), chips, put);
+}
 
 const STAGES = {
   1() {
@@ -334,20 +369,28 @@ const STAGES = {
       });
     };
     const tryIt = () => {
-      cyc("t");
-      el("<p class='q'>سجّلت توقّعاتك. والآن جرّب!</p>", box);
-      boardAsk("سجّلت توقّعاتك. والآن جرّب!", ["⚡ شغّل الدوائر"], run);
-      const b = document.createElement("button"); b.className = "btn"; b.textContent = "⚡ شغّل الدوائر"; b.onclick = run; box.appendChild(b);
+      cyc("t"); box.innerHTML = "<p class='q'>سجّلت توقّعاتك. والآن جرّب بنفسك: اضغط على كل دائرة في المشهد لتوصلها ببطّور.</p><p id='t1n'>جرّبت 0 من 3</p>";
+      tip.textContent = "👆 اضغط على الدائرة (أ) و(ب) و(ج) لتجرّبها";
+      T1.circ.forEach((c) => (c.sw.object3D.visible = true));
+      const row = document.createElement("div"); row.className = "opts"; box.appendChild(row);
+      T1.circ.forEach((c, k) => { const b = document.createElement("button"); b.className = "opt"; b.textContent = "👆 جرّب الدائرة (" + c.name + ")"; b.onclick = () => T1.test(k); row.appendChild(b); });
+      boardAsk("جرّب بنفسك: اضغط على كل دائرة", T1.circ.map((c) => "جرّب (" + c.name + ")"), (k) => T1.test(k));
+      let n = 0;
+      T1.test = (k) => {
+        const c = T1.circ[k]; if (c.on || c.tried) return; c.tried = true; c.sw.object3D.visible = false;
+        BXR.sfx("zap"); c.on = c.lights; c.bulb.set(c.lights); n++;
+        row.children[k].disabled = true; row.children[k].textContent = `(${c.name}) ${c.lights ? "💡 أضاءت" : "⚫ لم تضئ"}`;
+        document.getElementById("t1n").textContent = `جرّبت ${n} من 3`;
+        if (n === 3) { T1.test = null; T1.tested = true; clearBoard(); setTimeout(observe, 600); }
+      };
     };
-    const run = () => {
-      if (T1.tested) return; T1.tested = true; clearBoard();
-      T1.circ.forEach((c) => c.bulb.set(c.lights));
+    const observe = () => {
       cyc("o"); box.innerHTML = "";
       const r = el('<div class="res"></div>', box).firstChild;
       let right = 0;
       T1.circ.forEach((c, k) => { const ok = pred[k] === c.lights; right += ok;
         r.insertAdjacentHTML("beforeend", `<div>الدائرة (${c.name})<b>${c.lights ? "💡 أضاءت" : "⚫ لم تضئ"}</b>${ok ? "✔️ كما توقّعت" : "✖️ غير ما توقّعت"}</div>`); });
-      BXR.pose(right === 3 ? "celebrate" : "think");
+      BXR.pose(right === 3 ? "celebrate" : "think"); BXR.sfx(right === 3 ? "ok" : "click");
       BXR.say(right === 3 ? "توقّعاتك كلها صحيحة! لاحظ النقاط المضيئة: تتحرك في الدائرة (أ) وحدها." : "بعض النتائج خالفت توقّعك، وهذا جزء من التعلّم. لاحظ النقاط المضيئة: أين تتحرك؟", true, right === 3 ? "lab_t1_allright" : "lab_t1_some");
       const n = document.createElement("button"); n.className = "btn"; n.textContent = "➡️ أفسّر ما لاحظت"; n.style.marginTop = "8px"; n.onclick = explain; box.appendChild(n);
     };
@@ -360,7 +403,7 @@ const STAGES = {
         if (k === 0) {
           fb.textContent = "✔️ أحسنت! " + opts[0] + ". وفي (ب) فجوة بين السلك وبطّور، وفي (ج) يعود السلكان إلى الطرف نفسه، فلا يكتمل الطريق.";
           BXR.pose("celebrate"); BXR.say("أحسنت! يضيء المصباح عندما يخرج الطريق من طرف بطّور، ويمرّ بالمصباح، ثُمَّ يعود إلى طرفه الآخر دون انقطاع.", true, "lab_t1_ok");
-          clearBoard(); next("➡️ إلى طاولة الفجوة", () => setStep(2));
+          clearBoard(); conclude(["يضيء المصباح عندما يخرج الطريق من", "بطّور، ويمرّ عبر", "، ثُمَّ يعود إلى طرف بطّور", "دون انقطاع."], ["طرف", "المصباح", "الآخر", "الطرف نفسه", "الطاولة"], [0, 1, 2], ["تذكّر الدائرة (ج): عاد السلكان إلى الطرف نفسه فلم تضئ.", "الطريق: طرف ← المصباح ← الطرف الآخر."], () => next("➡️ إلى طاولة الفجوة", () => setStep(2)), "lab_t1_rule");
         } else {
           fb.textContent = k === 1 ? "تلميح: انظر إلى الدائرة (ب)، البطارية فيها قريبة أيضًا ولم تضئ. تتبّع نهاية كل سلك." : "تلميح: في الدائرة (ج) يلمس السلكان بطّور، لكن هل يصلان إلى طرفيه الاثنين؟";
           BXR.sadThen("think"); BXR.say(fb.textContent, true, k === 1 ? "lab_t1_h1" : "lab_t1_h2");
@@ -394,7 +437,7 @@ const STAGES = {
           else if (t.act === "bulb" && w === "bulb") T2.bulb = false;
           else if (t.act === "both") { if (w === "bat") T2.bat = true; if (w === "bulb") T2.bulb = true; }
           else return;
-          renderT2();
+          renderT2(); BXR.sfx("zap");
           const on = T2.bat && T2.bulb;
           if (t.act === "both" && !on) return;
           T2.tap = null; cyc("o");
@@ -415,7 +458,7 @@ const STAGES = {
           if (k === 0) {
             fb.textContent = "✔️ صحيح! كما انطفأ مصباح المختبر عندما فصلت الوصلة، تتوقف المكنسة عندما ينقطع طريقها إلى مصدر الكهرباء.";
             BXR.pose("celebrate"); BXR.say("صحيح! الجهاز يحتاج إلى طريق متصل بمصدر الكهرباء، وإذا انقطع الطريق توقّف.", true, "lab_t2_ok");
-            clearBoard(); next("➡️ إلى سلال المواد", () => setStep(3));
+            clearBoard(); conclude(["إذا", "الطريق في أي مكان،", "المصباح أو يتوقف الجهاز."], ["انقطع", "اتصل", "ينطفئ", "يبقى مضيئًا"], [0, 2], ["تذكّر تجربتيك: فصلت الوصلة عند بطّور، ثُمَّ عند المصباح.", "في المرتين: انقطع الطريق، فانطفأ المصباح."], () => next("➡️ إلى سلال المواد", () => setStep(3)), "lab_t2_rule");
           } else {
             fb.textContent = "تلميح: تذكّر ماذا حدث لمصباح المختبر عندما فصلت الوصلة: هل بقي يضيء قليلًا؟";
             BXR.sadThen("think"); BXR.say(fb.textContent, true, "lab_t2_hint");
@@ -437,13 +480,13 @@ const STAGES = {
     T3.basket = (m, bx, bz) => {
       const r = T3.sel; if (!r) { fb.textContent = "اضغط على شيء أولًا."; return; }
       if (r.m === m) {
-        r.placed = true; r.ring.object3D.visible = false; T3.sel = null; T3.done++;
+        BXR.sfx("ok"); r.placed = true; r.ring.object3D.visible = false; T3.sel = null; T3.done++;
         r.g.setAttribute("animation", `property: position; to: ${bx} ${TOP + 0.06} ${bz}; dur: 600; easing: easeOutQuad`);
         fb.className = "fb ok"; fb.textContent = `✔️ ${r.n} مصنوع من ${m}.`;
         document.getElementById("t3c").textContent = `أنجزت ${T3.done} من 6`;
         if (T3.done === 6) twoMat();
       } else {
-        T3.tries++; fb.className = "fb no"; fb.textContent = `ليس ${m}. لاحظ ${r.n} جيدًا. تلميح: ${HINT[r.m]}`;
+        BXR.sfx("no"); T3.tries++; fb.className = "fb no"; fb.textContent = `ليس ${m}. لاحظ ${r.n} جيدًا. تلميح: ${HINT[r.m]}`;
         BXR.sadThen("think"); BXR.say("حاول مرة أخرى. " + HINT[r.m], true, "lab_t3_hint_" + MATS.indexOf(r.m));
       }
     };
@@ -459,9 +502,9 @@ const STAGES = {
       boardAsk("المفك مصنوع من مادتين: اختر المادتين ثُمَّ «تحقّق»", [...MATS, "✔ تحقّق"], (k) => (k < 5 ? toggle(k) : check()));
       const check = () => {
         const ok = picked.size === 2 && picked.has(0) && picked.has(2);
-        fb2.className = "fb " + (ok ? "ok" : "no");
+        BXR.sfx(ok ? "ok" : "no"); fb2.className = "fb " + (ok ? "ok" : "no");
         fb2.textContent = ok ? "✔️ صحيح! ساق المفك من الفلز، ومقبضه من البلاستيك." : "تلميح: انظر إلى الساق اللامعة، ثُمَّ إلى المقبض الملوّن الخفيف.";
-        if (ok) { BXR.pose("celebrate"); BXR.say("صحيح! الساق من الفلز، والمقبض من البلاستيك. في الدرس ستعرف لماذا اختار الصانع هاتين المادتين.", true, "lab_t3_ok"); clearBoard(); next("➡️ أقوّم تعلّمي", () => setStep(4)); }
+        if (ok) { BXR.pose("celebrate"); BXR.say("صحيح! الساق من الفلز، والمقبض من البلاستيك. في الدرس ستعرف لماذا اختار الصانع هاتين المادتين.", true, "lab_t3_ok"); clearBoard(); conclude(["كل شيء حولنا مصنوع من", "، وقد يُصنع الشيء الواحد من", "أو أكثر، ونعرف المادة من صفاتها مثل اللمعان والشفافية."], ["مادة", "مادتين", "لون", "صوت"], [0, 1], ["الملعقة من فلز، والكأس من زجاج: ماذا نسمّي الفلز والزجاج؟", "تذكّر المفك: فلز وبلاستيك معًا."], () => next("➡️ أقوّم تعلّمي", () => setStep(4)), "lab_t3_rule"); }
         else { BXR.sadThen("think"); BXR.say(fb2.textContent, true, "lab_t3_hint2"); }
       };
       const c = document.createElement("button"); c.className = "btn"; c.textContent = "✔ تحقّق"; c.style.marginTop = "8px"; c.onclick = check; box.appendChild(c); box.appendChild(fb2);
@@ -506,7 +549,7 @@ const STAGES = {
     a.scrollIntoView({ behavior: "smooth" });
   },
 };
-setStep(1);
+if (scene.hasLoaded) setStep(1); else scene.addEventListener("loaded", () => setStep(1));
 </script>
 </body>
 </html>

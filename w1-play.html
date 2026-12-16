@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>غرفة ألعاب بطّور</title>
+<link rel="stylesheet" href="shared.css" />
+<script src="lib/aframe-v1.5.0.min.js"></script>
+<style>
+  body{background:radial-gradient(circle at 80% 0,#e3f7ea,#fff6e5 60%)}
+  main{max-width:1100px;margin:0 auto;padding:84px 14px 170px}
+  .steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 10px;padding:0;list-style:none}
+  .steps li{background:#e3e9f5;color:#40507a;border-radius:999px;padding:6px 14px;font-weight:700;font-size:18px}
+  .steps li.on{background:#1784c7;color:#fff}
+  .steps li.done{background:#1f9d5c;color:#fff}
+  .cycle{display:flex;gap:4px;justify-content:center;margin:0 0 8px;flex-wrap:wrap}
+  .cycle span{border:2px solid #c9d6ee;border-radius:10px;padding:2px 10px;font-weight:700;color:#7a869e;font-size:15px}
+  .cycle span.on{border-color:#1784c7;color:#1784c7;background:#e4f4fd}
+  .lab{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+  @media (max-width:860px){.lab{grid-template-columns:1fr}}
+  .scene-box{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 8px 24px #0003;height:440px;background:#183a2c}
+  .scene-box a-scene{width:100%;height:100%}
+  .tip{position:absolute;bottom:10px;right:10px;left:10px;text-align:center;pointer-events:none}
+  .tip span{background:#000a;color:#fff;border-radius:12px;padding:4px 10px;font-size:15px}
+  .panel{background:#fff;border-radius:22px;box-shadow:0 8px 24px #0002;padding:14px 16px;border:3px solid #8fd0f5}
+  h2{color:#1784c7;margin:4px 0 8px;font-size:22px}
+  .q{font-weight:700;margin:8px 0 6px;font-size:18px}
+  .opts{display:flex;flex-wrap:wrap;gap:6px}
+  .opt{font:inherit;font-size:16px;border:2px solid #c9d6ee;background:#f6f9ff;border-radius:14px;padding:8px 12px;cursor:pointer;text-align:right}
+  .opt.sel{border-color:#1784c7;background:#e1f1fc}
+  .opt.right{border-color:#1f9d5c;background:#e4f4fd}
+  .opt.wrong{border-color:#d9534f;background:#fde8e7}
+  .opt[disabled]{cursor:default}
+  .fb{margin:8px 0;font-weight:700;min-height:1.4em}
+  .fb.ok{color:#1f7a49}.fb.no{color:#b23a35}
+  .btn[disabled]{filter:grayscale(1);opacity:.5;cursor:not-allowed}
+  .note{font-size:14px;color:#5a6680;margin:6px 0 0}
+  .res{display:flex;gap:6px;margin:8px 0}
+  .res div{flex:1;border-radius:12px;padding:6px;text-align:center;background:#f3f6fb;font-size:15px}
+  .res b{display:block;font-size:18px}
+  #assess{margin-top:14px;display:none}
+  .credit{font-size:13px;color:#5a6680;text-align:center;margin-top:12px}
+  svg text{font-family:inherit}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="title">🧸 غرفة ألعاب بطّور</span><button class="btn alt" data-listen>🔊 استمع</button>
+</div>
+<main>
+  <ol class="steps" id="steps">
+    <li data-s="1">١ صندوق الأجهزة</li><li data-s="2">٢ لعبة بطّور المطفأة</li><li data-s="3">٣ من أي مادة؟</li><li data-s="4">⭐ إنجازاتي</li>
+  </ol>
+  <div class="cycle" id="cycle"><span data-c="see">👀 أشاهد</span><span data-c="do">✋ أجرّب بنفسي</span><span data-c="say">🗣️ أقول ما تعلّمت</span></div>
+  <div class="lab">
+    <div class="scene-box" id="sceneBox">
+      <a-scene embedded renderer="colorManagement:true; antialias:true" vr-mode-ui="enabled:false"
+        xr-mode-ui="enabled:true; XRMode:vr" webxr="optionalFeatures: local-floor"
+        cursor="rayOrigin: mouse" raycaster="objects: .hit" loading-screen="enabled:false">
+        <a-assets>
+          <a-asset-item id="mBat" src="models/battoor.glb"></a-asset-item>
+          <a-asset-item id="mBulb" src="models/bulb.glb"></a-asset-item>
+        </a-assets>
+        <a-sky color="#d6eefb"></a-sky>
+        <a-entity light="type: ambient; intensity: 0.85"></a-entity>
+        <a-entity light="type: directional; intensity: 0.7" position="1 4 3"></a-entity>
+        <a-entity id="rig"><a-entity id="cam" camera look-controls="reverseMouseDrag:false; touchEnabled:true; magicWindowTrackingEnabled:false" wasd-controls="enabled:false" position="-2.7 1.5 0.05" fov="60"></a-entity>
+          <a-entity laser-controls="hand: right" raycaster="objects: .hit; far: 8"></a-entity>
+          <a-entity laser-controls="hand: left" raycaster="objects: .hit; far: 8"></a-entity>
+        </a-entity>
+        <a-entity id="world"></a-entity>
+      </a-scene>
+      <div class="tip"><span id="tip">↔️ اسحب لتنظر حولك 360° · 🥽 زر VR للنظارة</span></div>
+    </div>
+    <div class="panel"><div id="stage"></div></div>
+  </div>
+  <p class="credit">نشاط علاجي للمسار الأول مبني بـ A-Frame، ويُفتح بالواقع الافتراضي (WebXR) على نظارة Meta Quest، ويعمل أيضًا على الحاسوب والجوال واللوحي دون نظارة.
+    مجسّما بطّور والمصباح مولّدان بأداة Tripo AI. لا تُحفظ أي إجابة ولا تُرسل.</p>
+</main>
+<div class="bubble">
+  <img src="img/battoor/wave.png" alt="بطّور" />
+  <div class="say">أهلًا بك في غرفة ألعابي! سأريك أولًا، ثُمَّ تجرّب أنت.</div>
+</div>
+<script src="shared.js"></script>
+<script>
+// ---------- أدوات بناء المشهد ----------
+const world = document.getElementById("world");
+const TOP = 0.78;                                   // سطح الطاولة
+const SX = [-2.7, 0, 2.7], TZ = -1.0;
+function ent(tag, attrs, parent = world) {
+  const e = document.createElement(tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e); return e;
+}
+function canvasTex(text, bg, fg, w = 512, h = 128, size = 46) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl";
+  let lines, lh;
+  for (;;) {                                    // نلفّ النص على أسطر، ونصغّر الخط حتى يتّسع
+    g.font = `bold ${size}px Tajawal, sans-serif`; lines = [];
+    for (const para of String(text).split("\n")) {
+      let cur = "";
+      for (const wd of para.split(" ")) { const t = cur ? cur + " " + wd : wd; if (g.measureText(t).width > w - 30 && cur) { lines.push(cur); cur = wd; } else cur = t; }
+      lines.push(cur);
+    }
+    lh = size * 1.2;
+    if (lines.length * lh <= h - 8 || size <= 16) break;
+    size -= 2;
+  }
+  const y0 = h / 2 - ((lines.length - 1) * lh) / 2;
+  lines.forEach((l, i) => g.fillText(l, w / 2, y0 + i * lh));
+  const id = "tx" + Math.random().toString(36).slice(2); c.id = id;
+  document.querySelector("a-assets").appendChild(c); return "#" + id;
+}
+function label(text, pos, w = 0.5, parent = world, bg = "#1784c7") {
+  return ent("a-plane", { src: canvasTex(text, bg, "#fff", 512, 128, 50), width: w, height: w / 4, position: pos, material: "shader: flat" }, parent);
+}
+function wire(a, b, color, parent, y = TOP + 0.012) {   // a و b نقطتان [x,z] على سطح الطاولة
+  const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+  if (L < 1e-3) return null;
+  return ent("a-cylinder", { radius: 0.008, height: L, color, "segments-radial": 6,
+    position: `${(a[0] + b[0]) / 2} ${y} ${(a[1] + b[1]) / 2}`, rotation: Math.abs(dx) > Math.abs(dz) ? "0 0 90" : "90 0 0" }, parent);
+}
+function poly(pts, color, parent) { const g = ent("a-entity", {}, parent); for (let i = 0; i < pts.length - 1; i++) wire(pts[i], pts[i + 1], color, g); return g; }
+function table(x, title) {
+  ent("a-box", { width: 2.1, height: 0.06, depth: 1.0, color: "#e8d3a8", position: `${x} ${TOP - 0.03} ${TZ}` });
+  for (const dx of [-0.95, 0.95]) for (const dz of [-0.42, 0.42]) ent("a-cylinder", { radius: 0.03, height: TOP - 0.06, color: "#8a6a3d", position: `${x + dx} ${(TOP - 0.06) / 2} ${TZ + dz}` });
+  label(title, `${x} 2.1 -1.98`, 1.1);
+}
+
+// الغرفة
+ent("a-plane", { width: 9, height: 5, color: "#f3d9b1", rotation: "-90 0 0", position: "0 0 -0.6" });
+ent("a-plane", { width: 9, height: 3, color: "#dff1fb", position: "0 1.5 -2.0" });
+ent("a-plane", { width: 5, height: 3, color: "#e8f3e1", rotation: "0 90 0", position: "-4.5 1.5 0.4" });
+ent("a-plane", { width: 5, height: 3, color: "#e8f3e1", rotation: "0 -90 0", position: "4.5 1.5 0.4" });
+for (let i = 0; i < 9; i++) ent("a-box", { width: 0.9, height: 0.12, depth: 0.02, color: ["#f5b82e", "#2bb673", "#1ea5d6", "#7b4fd6"][i % 4], position: `${-4 + i} 2.7 -1.98` });
+table(SX[0], "١ صندوق الأجهزة"); table(SX[1], "٢ لعبة بطّور المطفأة"); table(SX[2], "٣ من أي مادة؟");
+const ring = (g, r = 0.12) => ent("a-ring", { "radius-inner": r - 0.02, "radius-outer": r, color: "#ffd54a", rotation: "-90 0 0", position: "0 0.004 0", visible: false, material: "shader:flat" }, g);
+
+// ================= الطاولة ١: صندوق الأجهزة =================
+const BOX = [{ k: "plug", t: "🔌 تعمل بالمقبس", c: "#1784c7" }, { k: "bat", t: "🔋 تعمل بالبطارية", c: "#2bb673" }, { k: "none", t: "✖ لا تعمل بالكهرباء", c: "#8a6a3d" }];
+const DEV = [
+  { n: "مصباح يدوي", k: "bat", demo: true }, { n: "تلفاز", k: "plug" }, { n: "ساعة حائط", k: "bat" },
+  { n: "كتاب", k: "none" }, { n: "مروحة", k: "plug" }, { n: "سيارة لعبة", k: "bat" }, { n: "كرة", k: "none" },
+];
+const S1 = { items: [], sel: null, boxes: {} };
+(function () {
+  const x0 = SX[0];
+  BOX.forEach((b, i) => {
+    const bx = x0 - 0.62 + i * 0.62, bz = TZ - 0.22;
+    const g = ent("a-entity", { position: `${bx} ${TOP} ${bz}` });
+    ent("a-box", { width: 0.5, height: 0.14, depth: 0.3, color: b.c, position: "0 0.07 0", material: "opacity:.85; transparent:true" }, g);
+    label(b.t, "0 0.26 -0.05", 0.55, g, b.c);
+    const r = ent("a-box", { width: 0.54, height: 0.02, depth: 0.34, color: "#ffd54a", position: "0 0.15 0", visible: false, material: "shader:flat" }, g);
+    const hit = ent("a-box", { class: "hit", width: 0.5, height: 0.35, depth: 0.32, position: "0 0.12 0", material: "opacity:0; transparent:true" }, g);
+    hit.addEventListener("click", () => S1.drop && S1.drop(b.k, bx, bz));
+    S1.boxes[b.k] = { r, bx, bz };
+  });
+  DEV.forEach((d, i) => {
+    const ix = x0 - 0.84 + i * 0.28, iz = TZ + 0.22;
+    const g = ent("a-entity", { position: `${ix} ${TOP} ${iz}` });
+    const n = d.n;
+    if (n === "مصباح يدوي") { ent("a-cylinder", { radius: 0.025, height: 0.14, color: "#2b5fb3", rotation: "90 0 0", position: "0 0.03 0.01" }, g); ent("a-cylinder", { radius: 0.035, height: 0.04, color: "#ddd", rotation: "90 0 0", position: "0 0.03 -0.07" }, g); }
+    if (n === "تلفاز") { ent("a-box", { width: 0.2, height: 0.13, depth: 0.02, color: "#222", position: "0 0.09 0" }, g); ent("a-box", { width: 0.06, height: 0.025, depth: 0.05, color: "#444", position: "0 0.012 0" }, g); ent("a-cylinder", { radius: 0.004, height: 0.12, color: "#111", rotation: "90 0 0", position: "0.07 0.004 0.06" }, g); }
+    if (n === "ساعة حائط") { ent("a-cylinder", { radius: 0.07, height: 0.02, color: "#fff", rotation: "90 0 0", position: "0 0.075 0" }, g); ent("a-torus", { radius: 0.07, "radius-tubular": 0.006, color: "#d33", position: "0 0.075 0.01" }, g); ent("a-box", { width: 0.006, height: 0.05, depth: 0.004, color: "#222", position: "0 0.09 0.015" }, g); }
+    if (n === "كتاب") { ent("a-box", { width: 0.13, height: 0.03, depth: 0.17, color: "#c0392b", position: "0 0.015 0" }, g); ent("a-box", { width: 0.12, height: 0.026, depth: 0.16, color: "#fff8e7", position: "0.006 0.015 0" }, g); }
+    if (n === "مروحة") { ent("a-cylinder", { radius: 0.01, height: 0.12, color: "#888", position: "0 0.06 0" }, g); ent("a-cylinder", { radius: 0.06, height: 0.01, color: "#7fc8f0", rotation: "90 0 0", position: "0 0.13 0" }, g); ent("a-cylinder", { radius: 0.004, height: 0.12, color: "#111", rotation: "90 0 0", position: "0.04 0.004 0.06" }, g); }
+    if (n === "سيارة لعبة") { ent("a-box", { width: 0.12, height: 0.04, depth: 0.07, color: "#e74c3c", position: "0 0.035 0" }, g); for (const dx of [-0.04, 0.04]) for (const dz of [-0.035, 0.035]) ent("a-cylinder", { radius: 0.016, height: 0.012, color: "#222", rotation: "90 0 0", position: `${dx} 0.016 ${dz}` }, g); }
+    if (n === "كرة") ent("a-sphere", { radius: 0.05, color: "#f5b82e", position: "0 0.05 0" }, g);
+    const rg = ring(g);
+    label(n, "0 0.004 0.13", 0.24, g, "#40507a").setAttribute("rotation", "-70 0 0");
+    const rec = { ...d, g, rg, placed: false };
+    if (!d.demo) { const hit = ent("a-box", { class: "hit", width: 0.24, height: 0.2, depth: 0.26, position: "0 0.07 0", material: "opacity:0; transparent:true" }, g); hit.addEventListener("click", () => S1.pick && S1.pick(rec)); }
+    S1.items.push(rec);
+  });
+})();
+
+// ================= الطاولة ٢: لعبة بطّور المطفأة =================
+const dots = [];
+function addDots(path, n, isOn) {
+  let L = 0; const seg = [];
+  for (let i = 0; i < path.length - 1; i++) { const l = Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]); seg.push(l); L += l; }
+  for (let j = 0; j < n; j++) dots.push({ path, seg, L, isOn, t: (j / n) * L, e: ent("a-sphere", { radius: 0.013, color: "#fff7a8", material: "shader:flat", position: "0 -1 0" }) });
+}
+function at(d) { let t = d.t % d.L; for (let i = 0; i < d.seg.length; i++) { if (t <= d.seg[i]) { const a = d.path[i], b = d.path[i + 1], f = t / d.seg[i]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; } t -= d.seg[i]; } return d.path[d.path.length - 1]; }
+AFRAME.registerComponent("flow", { tick(_, dt) { for (const d of dots) { const on = d.isOn(); d.e.object3D.visible = on; if (!on) continue; d.t += (dt || 16) * 0.00022; const q = at(d); d.e.object3D.position.set(q[0], TOP + 0.03, q[1]); } } });
+world.setAttribute("flow", "");
+const S2 = { wire: false, plug: false };
+(function () {
+  const x = SX[1] - 0.45, z = TZ + 0.05, g = ent("a-entity", {});
+  ent("a-entity", { "gltf-model": "#mBat", scale: "0.3 0.3 0.3", position: `${x - 0.1} ${TOP} ${z + 0.12}`, rotation: "0 20 0" }, g);
+  const P = [x + 0.06, z + 0.06], M = [x + 0.06, z + 0.2];
+  ent("a-box", { width: 0.05, height: 0.03, depth: 0.05, color: "#d33", position: `${P[0]} ${TOP + 0.015} ${P[1]}` }, g);
+  ent("a-box", { width: 0.05, height: 0.03, depth: 0.05, color: "#222", position: `${M[0]} ${TOP + 0.015} ${M[1]}` }, g);
+  const bg = ent("a-entity", { position: `${x + 0.4} ${TOP} ${z - 0.22}` }, g);
+  ent("a-entity", { "gltf-model": "#mBulb", scale: "0.25 0.25 0.25" }, bg);
+  const glow = ent("a-sphere", { radius: 0.07, position: "0 0.17 0", "segments-width": 12, "segments-height": 8 }, bg);
+  const halo = ent("a-sphere", { radius: 0.15, position: "0 0.17 0", material: "color:#fff3a0; opacity:.3; transparent:true; shader:flat" }, bg);
+  S2.bulb = (on) => { glow.setAttribute("material", on ? "color:#ffe27a; emissive:#ffcf3a; emissiveIntensity:1" : "color:#8a8a8a; emissive:#000; emissiveIntensity:0"); halo.object3D.visible = on; };
+  const bl = [x + 0.35, z - 0.22], br = [x + 0.45, z - 0.22];
+  poly([P, [P[0], z - 0.22], bl], "#d33", g);
+  poly([br, [x + 0.6, z - 0.22], [x + 0.6, M[1]], [M[0] + 0.14, M[1]]], "#333", g);
+  S2.end = ent("a-entity", {}, g); wire([M[0] + 0.14, M[1]], M, "#333", S2.end);
+  S2.endRing = ent("a-ring", { "radius-inner": 0.05, "radius-outer": 0.07, color: "#ffd54a", rotation: "-90 0 0", position: `${M[0] + 0.08} ${TOP + 0.01} ${M[1]}`, visible: false, material: "shader:flat" }, g);
+  const h = ent("a-box", { class: "hit", width: 0.24, height: 0.14, depth: 0.16, position: `${M[0] + 0.08} ${TOP + 0.06} ${M[1]}`, material: "opacity:0; transparent:true" }, g);
+  h.addEventListener("click", () => S2.tapWire && S2.tapWire());
+  addDots([P, [P[0], z - 0.22], bl, br, [x + 0.6, z - 0.22], [x + 0.6, M[1]], M], 14, () => S2.wire);
+  label("لعبة بطّور", `${x + 0.25} ${TOP + 0.02} ${z + 0.38}`, 0.4, g).setAttribute("rotation", "-70 0 0");
+  // التلفاز والمقبس
+  const tx = SX[1] + 0.55, tz = TZ - 0.15;
+  ent("a-box", { width: 0.42, height: 0.27, depth: 0.03, color: "#222", position: `${tx} ${TOP + 0.2} ${tz}` });
+  S2.screen = ent("a-plane", { width: 0.38, height: 0.23, color: "#111", position: `${tx} ${TOP + 0.2} ${tz + 0.016}`, material: "shader:flat" });
+  ent("a-box", { width: 0.1, height: 0.06, depth: 0.08, color: "#444", position: `${tx} ${TOP + 0.03} ${tz}` });
+  ent("a-box", { width: 0.1, height: 0.1, depth: 0.03, color: "#f4f4f4", position: `${tx + 0.42} ${TOP + 0.12} ${tz - 0.02}` });
+  ent("a-box", { width: 0.012, height: 0.03, depth: 0.01, color: "#333", position: `${tx + 0.4} ${TOP + 0.12} ${tz}` });
+  ent("a-box", { width: 0.012, height: 0.03, depth: 0.01, color: "#333", position: `${tx + 0.44} ${TOP + 0.12} ${tz}` });
+  label("المقبس", `${tx + 0.42} ${TOP + 0.24} ${tz}`, 0.26, world, "#40507a");
+  wire([tx, tz + 0.03], [tx + 0.25, tz + 0.2], "#111", world);
+  S2.plugE = ent("a-box", { width: 0.05, height: 0.04, depth: 0.06, color: "#eee", position: `${tx + 0.27} ${TOP + 0.02} ${tz + 0.22}` });
+  S2.plugRing = ent("a-ring", { "radius-inner": 0.05, "radius-outer": 0.07, color: "#ffd54a", rotation: "-90 0 0", position: `${tx + 0.27} ${TOP + 0.01} ${tz + 0.22}`, visible: false, material: "shader:flat" });
+  const hp = ent("a-box", { class: "hit", width: 0.16, height: 0.12, depth: 0.16, position: `${tx + 0.27} ${TOP + 0.05} ${tz + 0.22}`, material: "opacity:0; transparent:true" });
+  hp.addEventListener("click", () => S2.tapPlug && S2.tapPlug());
+  S2.tx = tx; S2.tz = tz;
+})();
+function renderS2() {
+  S2.end.object3D.position.set(S2.wire ? 0 : 0.08, S2.wire ? 0 : 0.08, 0);
+  S2.bulb(S2.wire);
+  S2.plugE.object3D.position.set(S2.plug ? S2.tx + 0.42 : S2.tx + 0.27, TOP + (S2.plug ? 0.12 : 0.02), S2.plug ? S2.tz + 0.02 : S2.tz + 0.22);
+  S2.screen.setAttribute("material", S2.plug ? "color:#58c6f5; shader:flat" : "color:#111; shader:flat");
+}
+renderS2();
+
+// ================= الطاولة ٣: من أي مادة؟ =================
+const MATS = ["فلز", "خشب", "بلاستيك", "زجاج", "مطاط"];
+const THINGS = [
+  { n: "ملعقة", m: "فلز", demo: true }, { n: "مكعب", m: "خشب" }, { n: "كأس", m: "زجاج" }, { n: "كرة مطاطية", m: "مطاط" }, { n: "مسطرة", m: "بلاستيك" },
+];
+const S3 = { items: [] };
+(function () {
+  const x0 = SX[2];
+  THINGS.forEach((it, i) => {
+    const ix = x0 - 0.7 + i * 0.32, iz = TZ + 0.05;
+    const g = ent("a-entity", { position: `${ix} ${TOP} ${iz}` });
+    if (it.n === "ملعقة") { ent("a-box", { width: 0.03, height: 0.012, depth: 0.2, color: "#c9d1dc", metalness: 0.9, roughness: 0.2, position: "0 0.01 0.04" }, g); ent("a-sphere", { radius: 0.045, scale: "1 0.3 1.4", color: "#c9d1dc", metalness: 0.9, roughness: 0.2, position: "0 0.015 -0.08" }, g); }
+    if (it.n === "مكعب") ent("a-box", { width: 0.09, height: 0.09, depth: 0.09, color: "#b98545", position: "0 0.045 0" }, g);
+    if (it.n === "كأس") ent("a-cylinder", { radius: 0.045, height: 0.11, color: "#bfeee9", opacity: 0.45, transparent: true, position: "0 0.055 0" }, g);
+    if (it.n === "كرة مطاطية") ent("a-sphere", { radius: 0.05, color: "#e2457a", roughness: 0.9, position: "0 0.05 0" }, g);
+    if (it.n === "مسطرة") ent("a-box", { width: 0.05, height: 0.008, depth: 0.26, color: "#2a8fd6", opacity: 0.85, position: "0 0.006 0" }, g);
+    const rg = ring(g);
+    label(it.n, "0 0.004 0.17", 0.26, g, "#40507a").setAttribute("rotation", "-70 0 0");
+    S3.items.push({ ...it, g, rg });
+  });
+  const g = ent("a-entity", { id: "scissors", position: `${x0 + 0.85} ${TOP} ${TZ + 0.05}`, visible: false });
+  ent("a-box", { width: 0.016, height: 0.008, depth: 0.16, color: "#c9d1dc", metalness: 0.9, roughness: 0.2, rotation: "0 8 0", position: "0 0.012 -0.06" }, g);
+  ent("a-box", { width: 0.016, height: 0.008, depth: 0.16, color: "#c9d1dc", metalness: 0.9, roughness: 0.2, rotation: "0 -8 0", position: "0 0.014 -0.06" }, g);
+  for (const dx of [-0.03, 0.03]) ent("a-torus", { radius: 0.03, "radius-tubular": 0.008, color: "#f07b1e", rotation: "90 0 0", position: `${dx} 0.012 0.05` }, g);
+  label("مقص", "0 0.004 0.17", 0.22, g, "#40507a").setAttribute("rotation", "-70 0 0");
+})();
+
+// ---------- بطّور المرشد: يقف قرب الطاولة الحالية ويتحرك ----------
+const guide = ent("a-entity", { position: `${SX[0] + 1.05} 0 ${TZ - 0.45}`, rotation: "0 -25 0" });
+ent("a-entity", { "gltf-model": "#mBat", scale: "0.75 0.75 0.75", animation: "property: position; from: 0 0 0; to: 0 0.08 0; dir: alternate; loop: true; dur: 900; easing: easeInOutSine",
+  "animation__turn": "property: rotation; from: 0 -12 0; to: 0 12 0; dir: alternate; loop: true; dur: 2200; easing: easeInOutSine" }, guide);
+document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("button,.opt")) BXR.sfx("click"); }, true);
+
+// ---------- لوحة داخل المشهد ----------
+const board = ent("a-entity", { id: "board" });
+function clearBoard() { while (board.firstChild) board.removeChild(board.firstChild); }
+function boardAsk(q, opts, onPick) {
+  clearBoard();
+  const x = SX[step - 1];
+  ent("a-plane", { src: canvasTex(q, "#ffffff", "#0f1f3d", 1024, 160, 44), width: 1.9, height: 0.3, position: `${x} 1.25 ${TZ - 0.62}`, material: "shader: flat" }, board);
+  opts.forEach((t, i) => {
+    const n = opts.length, w = n > 3 ? 0.36 : n > 2 ? 0.6 : 0.8, px = x + (n - 1) * (w + 0.04) / 2 - i * (w + 0.04);
+    const b = ent("a-plane", { class: "hit", src: canvasTex(t, "#1784c7", "#fff", 640, 160, 44), width: w, height: w / 4, position: `${px} 1.03 ${TZ - 0.62}`, material: "shader: flat" }, board);
+    b.addEventListener("click", () => onPick(i));
+  });
+}
+
+// ---------- الكاميرا ----------
+const scene = document.querySelector("a-scene");
+const rig = document.getElementById("rig"), cam = document.getElementById("cam");
+function goTable(i) { if (scene.is("vr-mode")) rig.object3D.position.set(SX[i], 0, 0); else BXR.aim(cam, `${SX[i]} 1.45 -0.05`, -40, 0); }
+scene.addEventListener("enter-vr", () => { cam.setAttribute("position", "0 1.6 0"); cam.object3D.rotation.set(0, 0, 0); rig.object3D.position.set(SX[Math.min(step, 3) - 1], 0, 0); BXR.say("أنت الآن داخل غرفة الألعاب! وجّه شعاع اليد واضغط الزناد.", true, "play_vr"); });
+scene.addEventListener("exit-vr", () => { rig.object3D.position.set(0, 0, 0); goTable(Math.min(step, 3) - 1); });
+
+// ---------- الدعم المتدرّج ----------
+// كل خطأ يفتح تلميحًا أوضح: ١ سؤال يوجّه النظر، ٢ تلميح محدد، ٣ يضيء الجواب الصحيح ويطلب اختياره
+const STARS = { 1: 0, 2: 0, 3: 0 }, TOTAL = { 1: 6, 2: 3, 3: 5 };
+function ladder(hints, show) {
+  let n = 0;
+  return { miss() { const h = hints[Math.min(n, hints.length - 1)]; if (n >= hints.length - 1 && show) show(); n++; return h; }, get used() { return n; }, reset() { n = 0; } };
+}
+
+// ---------- المراحل ----------
+let step = 1;
+const st = document.getElementById("stage"), tip = document.getElementById("tip");
+function el(html, box = st) { const d = document.createElement("div"); d.innerHTML = html; box.appendChild(d); return d; }
+function setStep(n) {
+  step = n; clearBoard(); tip.textContent = "↔️ اسحب لتنظر حولك 360° · 🥽 زر VR للنظارة";
+  document.querySelectorAll("#steps li").forEach((li) => { const s = +li.dataset.s; li.className = s < n ? "done" : s === n ? "on" : ""; });
+  if (n <= 3) { goTable(n - 1); guide.setAttribute("animation__move", `property: position; to: ${SX[n - 1] + 1.05} 0 ${TZ - 0.45}; dur: 1200; easing: easeInOutQuad`); }
+  STAGES[n]();
+}
+function phase(p) { document.querySelectorAll("#cycle span").forEach((s) => s.classList.toggle("on", s.dataset.c === p)); }
+function fbBox(box) { const f = document.createElement("div"); f.className = "fb"; box.appendChild(f); return f; }
+function say(f, txt, ok, key) { BXR.sfx(ok ? "ok" : "no"); f.className = "fb " + (ok ? "ok" : "no"); f.textContent = txt; if (ok) BXR.pose("celebrate"); else BXR.sadThen("think"); BXR.say(txt, true, key); }
+function nextBtn(label, fn) { const b = document.createElement("button"); b.className = "btn"; b.textContent = label; b.style.marginTop = "10px"; b.onclick = fn; st.appendChild(b); return b; }
+function chooser(box, q, opts, onPick, inScene = true) {
+  el(`<div class="q">${q}</div>`, box);
+  const w = document.createElement("div"); w.className = "opts"; box.appendChild(w);
+  const pick = (k) => { if (w.dataset.lock) return; w.querySelectorAll(".opt").forEach((x, j) => x.classList.toggle("sel", j === k)); onPick(k, w); };
+  opts.forEach((o, k) => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => pick(k); w.appendChild(b); });
+  if (inScene) boardAsk(q, opts, pick);
+  return w;
+}
+function mark(w, k, ok) { w.querySelectorAll(".opt").forEach((x, j) => { x.classList.remove("right", "wrong"); if (j === k) x.classList.add(ok ? "right" : "wrong"); }); }
+function glowRight(w, k) { const b = w.querySelectorAll(".opt")[k]; if (b) b.classList.add("right"); }
+
+const STAGES = {
+  // ---------- ١ صندوق الأجهزة (م1، م2) ----------
+  1() {
+    phase("see");
+    st.innerHTML = "<h2>١ صندوق الأجهزة</h2><p>ساعد بطّور في ترتيب غرفته: ضع كل شيء في صندوقه.</p>";
+    const demo = S1.items[0], box = el(""), fb = fbBox(st);
+    BXR.pose("point_left");
+    const msg = "شاهدني أولًا! هذا مصباح يدوي. أبحث فيه عن سلك وقابس، فلا أجد. أفتح غطاءه فأجد مكانًا للبطارية. إذن يعمل بالبطارية، فأضعه في صندوق البطارية.";
+    box.innerHTML = `<p class="q">👀 شاهد بطّور:</p><p>${msg}</p>`;
+    BXR.say(msg, true, "play_s1_demo");
+    demo.rg.object3D.visible = true; S1.boxes.bat.r.object3D.visible = true;
+    setTimeout(() => {
+      demo.g.setAttribute("animation", `property: position; to: ${S1.boxes.bat.bx} ${TOP + 0.08} ${S1.boxes.bat.bz}; dur: 900; easing: easeOutQuad`);
+      demo.rg.object3D.visible = false; demo.placed = true; S1.boxes.bat.r.object3D.visible = false;
+      const b = document.createElement("button"); b.className = "btn"; b.textContent = "👉 دوري الآن"; b.onclick = mine; box.appendChild(b);
+    }, 1800);
+    let done = 0, helpUsed = 0, L = null;
+    const HINT = {
+      plug: ["هل له سلك طويل في آخره قابس؟", "الأجهزة الكبيرة في البيت مثل التلفاز والمروحة لها سلك وقابس، فتعمل بالمقبس."],
+      bat: ["هل نحمله معنا ويعمل دون سلك؟", "الأجهزة الصغيرة التي نحملها مثل الساعة ولعبة السيارة فيها مكان للبطارية."],
+      none: ["هل يحتاج إلى كهرباء ليؤدي عمله؟", "الكتاب والكرة نستخدمهما دون كهرباء أبدًا."],
+    };
+    const mine = () => {
+      phase("do"); box.innerHTML = '<p class="q" id="c1">رتّبت 0 من 6</p><p>اضغط على الشيء، ثُمَّ اضغط على صندوقه.</p>';
+      tip.textContent = "👆 اضغط على الشيء ثُمَّ على صندوقه";
+      BXR.say("دورك! اضغط على شيء، ثُمَّ على صندوقه.", true, "play_s1_turn");
+      boardAsk("اضغط على الشيء، ثُمَّ على صندوقه", [], () => {});
+      S1.pick = (rec) => { if (rec.placed) return; S1.items.forEach((r) => (r.rg.object3D.visible = false)); BOX.forEach((b) => (S1.boxes[b.k].r.object3D.visible = false)); rec.rg.object3D.visible = true; S1.sel = rec; fb.className = "fb"; fb.textContent = "اخترت: " + rec.n + ". أين صندوقه؟"; L = ladder(HINT[rec.k].concat(["انظر: الصندوق الصحيح يلمع الآن. اضغط عليه."]), () => (S1.boxes[rec.k].r.object3D.visible = true)); };
+      S1.drop = (k, bx, bz) => {
+        const r = S1.sel; if (!r) { fb.className = "fb"; fb.textContent = "اضغط على شيء أولًا."; return; }
+        if (r.k === k) {
+          r.placed = true; r.rg.object3D.visible = false; S1.boxes[k].r.object3D.visible = false; S1.sel = null; done++;
+          if (L.used === 0) STARS[1]++; else helpUsed++;
+          r.g.setAttribute("animation", `property: position; to: ${bx + (Math.random() - 0.5) * 0.2} ${TOP + 0.08} ${bz}; dur: 600; easing: easeOutQuad`);
+          say(fb, `✔️ أحسنت! ${r.n} ${k === "none" ? "لا يعمل بالكهرباء" : k === "plug" ? "يعمل بالمقبس" : "يعمل بالبطارية"}.`, true, "play_s1_ok_" + k);
+          document.getElementById("c1").textContent = `رتّبت ${done} من 6`;
+          if (done === 6) { phase("say"); S1.pick = S1.drop = null; clearBoard(); check(); }
+        } else say(fb, "ليس هذا صندوقه. " + L.miss(), false, null);
+      };
+    };
+    const check = () => {
+      box.innerHTML = ""; fb.textContent = "";
+      const Lc = ladder(["فكّر: من أين يأخذ التلفاز الكهرباء؟", "تذكّر صندوق التلفاز: صندوق المقبس."], () => glowRight(w, 0));
+      const w = chooser(box, "🗣️ قل بكلماتك: من أين يأخذ التلفاز الكهرباء؟", ["من المقبس في الجدار", "من البطارية", "لا يحتاج إلى كهرباء"], (k) => {
+        mark(w, k, k === 0);
+        if (k === 0) { say(fb, "✔️ صحيح! بعض الأجهزة تأخذ الكهرباء من المقبس، وبعضها من البطارية، وبعض الأشياء لا تحتاج إلى كهرباء.", true, "play_s1_end"); w.dataset.lock = 1; clearBoard(); nextBtn("➡️ إلى لعبة بطّور المطفأة", () => setStep(2)); }
+        else say(fb, Lc.miss(), false, null);
+      });
+    };
+  },
+  // ---------- ٢ لعبة بطّور المطفأة (م7، م8) ----------
+  2() {
+    phase("see");
+    st.innerHTML = "<h2>٢ لعبة بطّور المطفأة</h2><p>لعبة بطّور لا تضيء! ساعده في إصلاحها.</p>";
+    BXR.pose("sad"); const box = el(""), fb = fbBox(st);
+    BXR.say("لعبتي لا تضيء! تتبّع السلكين بإصبعك: من بطّور إلى المصباح، ثُمَّ من المصباح إلى بطّور.", true, "play_s2_start");
+    const La = ladder(["تتبّع السلك الأحمر، ثُمَّ السلك الأسود حتى آخره.", "انظر إلى طرف السلك الأسود عند بطّور: هل يلمسه؟", "المشكلة عند الدائرة الصفراء: طرف السلك لا يصل إلى بطّور."], () => { S2.endRing.object3D.visible = true; glowRight(w, 0); });
+    let used = 0;
+    const w = chooser(box, "لماذا لا يضيء المصباح؟", ["طرف السلك الأسود لا يصل إلى بطّور", "المصباح صغير", "بطّور نائم"], (k) => {
+      mark(w, k, k === 0);
+      if (k === 0) { if (La.used === 0) STARS[2]++; w.dataset.lock = 1; say(fb, "✔️ وجدتها! الطريق مقطوع، فطرف السلك بعيد عن بطّور.", true, "play_s2_found"); clearBoard(); fix(); }
+      else say(fb, La.miss(), false, null);
+    });
+    const fix = () => {
+      phase("do"); box.innerHTML = '<p class="q">👆 اضغط على طرف السلك الأسود لتصله ببطّور.</p>';
+      S2.endRing.object3D.visible = true; tip.textContent = "👆 اضغط على الدائرة الصفراء عند بطّور";
+      const go = () => { if (S2.wire) return; BXR.sfx("zap"); S2.wire = true; S2.endRing.object3D.visible = false; renderS2(); S2.tapWire = null; BXR.pose("celebrate");
+        box.innerHTML = "<p class='q'>💡 أضاء المصباح! لاحظ النقاط المضيئة: تخرج من بطّور، وتمرّ بالمصباح، وتعود إليه.</p>";
+        BXR.say("أضاءت لعبتي! لاحظ النقاط المضيئة: تخرج من بطّور، وتمرّ بالمصباح، ثُمَّ تعود إليه.", true, "play_s2_lit"); tv(); };
+      S2.tapWire = go; const b = document.createElement("button"); b.className = "btn alt"; b.textContent = "👆 صِل السلك من هنا"; b.onclick = go; box.appendChild(b);
+    };
+    const tv = () => {
+      const box2 = el(""); const L2 = ladder(["هل القابس داخل المقبس؟", "اضغط على القابس الأبيض ليدخل المقبس."], () => (S2.plugRing.object3D.visible = true));
+      st.appendChild(fb);
+      const w2 = chooser(box2, "📺 والآن: التلفاز لا يعمل. ماذا تفعل لتشغيله؟", ["أضع القابس في المقبس", "أضربه بيدي", "أضع فيه بطارية الساعة"], (k) => {
+        mark(w2, k, k === 0);
+        if (k === 0) { if (L2.used === 0) STARS[2]++; w2.dataset.lock = 1; clearBoard(); S2.plugRing.object3D.visible = true; fb.className = "fb"; fb.textContent = "👆 اضغط على القابس الأبيض ليدخل المقبس.";
+          const go = () => { if (S2.plug) return; BXR.sfx("zap"); S2.plug = true; S2.plugRing.object3D.visible = false; renderS2(); S2.tapPlug = null; say(fb, "✔️ عمل التلفاز! وصلت إليه الكهرباء من المقبس.", true, "play_s2_tv"); predict(); };
+          S2.tapPlug = go; const b = document.createElement("button"); b.className = "btn alt"; b.textContent = "👆 أدخل القابس من هنا"; b.onclick = go; box2.appendChild(b);
+        } else say(fb, L2.miss(), false, null);
+      });
+    };
+    const predict = () => {
+      phase("say"); const box3 = el(""); st.appendChild(fb);
+      const L3 = ladder(["تذكّر لعبة بطّور: ماذا حدث عندما كان السلك بعيدًا؟", "عندما ينقطع الطريق إلى مصدر الكهرباء يتوقف الجهاز."], () => glowRight(w3, 1));
+      const w3 = chooser(box3, "🗣️ لو سحبنا قابس التلفاز الآن، ماذا يحدث؟ ولماذا؟", ["يبقى يعمل قليلًا", "يتوقف، لأن الكهرباء لم تعد تصل إليه", "يعمل أسرع"], (k) => {
+        mark(w3, k, k === 1);
+        if (k === 1) { if (L3.used === 0) STARS[2]++; w3.dataset.lock = 1; say(fb, "✔️ صحيح! الجهاز يعمل فقط عندما يصل بينه وبين مصدر الكهرباء طريق متصل.", true, "play_s2_end"); S2.plug = false; renderS2(); clearBoard(); nextBtn("➡️ إلى: من أي مادة؟", () => setStep(3)); }
+        else say(fb, L3.miss(), false, null);
+      });
+    };
+  },
+  // ---------- ٣ من أي مادة؟ (م9، م10) ----------
+  3() {
+    phase("see");
+    st.innerHTML = "<h2>٣ من أي مادة؟</h2><p>كل شيء حولنا مصنوع من مادة. لاحظ اللون واللمعان والشفافية والليونة.</p>";
+    const box = el(""), fb = fbBox(st);
+    const demo = S3.items[0]; demo.rg.object3D.visible = true; BXR.pose("point_left");
+    const msg = "شاهدني أولًا! هذه ملعقة. ألاحظ أنها لامعة وقاسية وباردة. إذن هي من الفلز.";
+    box.innerHTML = `<p class="q">👀 شاهد بطّور:</p><p>${msg}</p>`; BXR.say(msg, true, "play_s3_demo");
+    const HINT = { "خشب": ["ما لونه؟ وهل يأتي من الأشجار؟", "المكعب بنّي وفيه خطوط مثل الشجر: إنه خشب."], "زجاج": ["هل ترى من خلاله؟", "الكأس شفاف نرى من خلاله: إنه زجاج."], "مطاط": ["هل يمكن ضغطه فيرجع كما كان؟", "الكرة ليّنة تنضغط وترجع: إنها مطاط."], "بلاستيك": ["هل هو خفيف وألوانه زاهية؟", "المسطرة خفيفة ملوّنة: إنها بلاستيك."] };
+    let i = 1;
+    const one = () => {
+      phase("do"); box.innerHTML = ""; fb.textContent = "";
+      S3.items.forEach((r) => (r.rg.object3D.visible = false));
+      const it = S3.items[i]; it.rg.object3D.visible = true;
+      const L = ladder(HINT[it.m].concat(["الجواب الصحيح يلمع الآن. اختره."]), () => glowRight(w, MATS.indexOf(it.m)));
+      const w = chooser(box, `من أي مادة صُنع ${it.n === "مكعب" ? "المكعب" : it.n === "كأس" ? "الكأس" : it.n === "مسطرة" ? "المسطرة" : "الكرة المطاطية"}؟`, MATS, (k) => {
+        mark(w, k, MATS[k] === it.m);
+        if (MATS[k] === it.m) { if (L.used === 0) STARS[3]++; w.dataset.lock = 1; say(fb, `✔️ صحيح! ${it.n} من ${it.m}.`, true, null); i++; clearBoard();
+          const b = document.createElement("button"); b.className = "btn"; b.textContent = i < 5 ? "➡️ الشيء التالي" : "➡️ تحدٍّ أخير"; b.style.marginTop = "8px"; b.onclick = i < 5 ? one : two; box.appendChild(b); }
+        else say(fb, "حاول مرة أخرى. " + L.miss(), false, null);
+      });
+    };
+    const two = () => {
+      phase("say"); box.innerHTML = ""; fb.textContent = ""; S3.items.forEach((r) => (r.rg.object3D.visible = false));
+      document.getElementById("scissors").setAttribute("visible", true);
+      BXR.say("انظر إلى المقص. شيء واحد مصنوع من مادتين! اختر المادتين، ثُمَّ اضغط تحقّق.", true, "play_s3_two");
+      const picked = new Set();
+      const L = ladder(["انظر إلى الجزء اللامع الذي يقص.", "ثُمَّ انظر إلى المقبض البرتقالي الخفيف.", "الجزء الذي يقص من الفلز، والمقبض من البلاستيك."], null);
+      el("<p class='q'>المقص مصنوع من مادتين. اختر المادتين ثُمَّ «تحقّق».</p>", box);
+      const w = document.createElement("div"); w.className = "opts"; box.appendChild(w);
+      const toggle = (k) => { picked.has(k) ? picked.delete(k) : picked.add(k); w.children[k].classList.toggle("sel", picked.has(k)); };
+      MATS.forEach((m, k) => { const b = document.createElement("button"); b.className = "opt"; b.textContent = m; b.onclick = () => toggle(k); w.appendChild(b); });
+      const check = () => {
+        const ok = picked.size === 2 && picked.has(0) && picked.has(2);
+        if (ok) { if (L.used === 0) STARS[3]++; say(fb, "✔️ رائع! الجزء الذي يقص من الفلز، والمقبض من البلاستيك.", true, "play_s3_ok"); clearBoard(); c.disabled = true; nextBtn("➡️ إنجازاتي", () => setStep(4)); }
+        else say(fb, L.miss(), false, null);
+      };
+      boardAsk("المقص من مادتين: اختر المادتين ثُمَّ «تحقّق»", [...MATS, "✔ تحقّق"], (k) => (k < 5 ? toggle(k) : check()));
+      const c = document.createElement("button"); c.className = "btn"; c.textContent = "✔ تحقّق"; c.style.marginTop = "8px"; c.onclick = check; box.appendChild(c);
+    };
+    setTimeout(() => { demo.rg.object3D.visible = false; const b = document.createElement("button"); b.className = "btn"; b.textContent = "👉 دوري الآن"; b.onclick = one; box.appendChild(b); }, 1800);
+  },
+  // ---------- ٤ إنجازاتي ----------
+  4() {
+    phase("");
+    const names = { 1: "صندوق الأجهزة", 2: "لعبة بطّور المطفأة", 3: "من أي مادة؟" };
+    const MAX = { 1: 7, 2: 3, 3: 5 };
+    const rows = [1, 2, 3].map((s) => `<div>${names[s]}<b>${STARS[s]} من ${MAX[s]}</b>دون مساعدة</div>`).join("");
+    st.innerHTML = `<h2>⭐ إنجازاتي</h2><div class="res">${rows}</div>
+      <p>كل إجابة صحيحة من أول مرة نجمة. وما احتجت فيه إلى تلميح، ستراجعه معك معلمتك.</p>
+      <p style="text-align:center"><a class="btn" href="w1-check.html">📝 تقويم المسار الأول</a> <a class="btn alt" href="index.html">🏠 عوالم بطّور</a></p>`;
+    BXR.sfx("star"); BXR.pose("celebrate"); BXR.say("أنهيت غرفة الألعاب! الآن أجب عن سؤال تقويم المسار وحدك.", true, "play_done");
+  },
+};
+if (scene.hasLoaded) setStep(1); else scene.addEventListener("loaded", () => setStep(1));
+
+</script>
+</body>
+</html>
