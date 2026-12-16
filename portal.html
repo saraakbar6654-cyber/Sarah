@@ -1088,7 +1088,7 @@
         },
       });
 
-      // المجسمات الثلاثة مبنية من أشكال لامعة بأسلوب ألعاب الأطفال (تُستبدل بمجسمات Tripo عند توفرها)
+      // المجسمات الثلاثة مبنية من أشكال لامعة بأسلوب ألعاب الأطفال (بديل احتياطي إذا تعذّر تحميل مجسمات TRELLIS)
       function buildHouse(g) {
         el(
           "a-cylinder",
@@ -1662,7 +1662,39 @@
             R,
           );
           const inner = el("a-entity", {}, g);
-          (k === 1 ? buildHouse : k === 2 ? buildLab : buildCorniche)(inner);
+          // مجسمات TRELLIS للعوالم الثلاثة، وتُبنى الأشكال البديلة إذا تعذّر التحميل
+          const builder = k === 1 ? buildHouse : k === 2 ? buildLab : buildCorniche;
+          const mdl = el("a-entity", { "gltf-model": `#mW${k}` }, inner);
+          mdl.addEventListener("model-loaded", () => {
+            const o = mdl.getObject3D("mesh");
+            o.updateMatrixWorld(true);
+            const inv = o.matrixWorld.clone().invert();
+            const box = new THREE.Box3();
+            o.traverse((m) => {
+              if (m.isMesh) {
+                m.geometry.computeBoundingBox();
+                box.union(m.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)));
+              }
+            });
+            const size = box.getSize(new THREE.Vector3());
+            const c = box.getCenter(new THREE.Vector3());
+            const sc = 0.27 / Math.max(size.x, size.z, size.y * 0.9);
+            o.scale.setScalar(sc);
+            o.position.set(-c.x * sc, -box.min.y * sc, -c.z * sc);
+            // يدور كل عالم بواجهته نحو التلميذ
+            const camEl = document.querySelector("[camera]");
+            if (camEl) {
+              const cp = new THREE.Vector3(), wp = new THREE.Vector3();
+              camEl.object3D.getWorldPosition(cp);
+              mdl.object3D.getWorldPosition(wp);
+              mdl.object3D.parent.worldToLocal(cp);
+              mdl.object3D.rotation.y = Math.atan2(cp.x, cp.z);
+            }
+          });
+          mdl.addEventListener("model-error", () => {
+            mdl.remove();
+            builder(inner);
+          });
           el(
             "a-cylinder",
             {
@@ -2436,7 +2468,7 @@
         syncMute();
         renderHudOnly();
         const host = $("#sceneHost");
-        const common = `<a-assets timeout="15000"><a-asset-item id="mBt" src="models/battoor.glb"></a-asset-item></a-assets>
+        const common = `<a-assets timeout="15000"><a-asset-item id="mBt" src="models/battoor.glb"></a-asset-item><a-asset-item id="mW1" src="models/portal/house.glb"></a-asset-item><a-asset-item id="mW2" src="models/portal/lab.glb"></a-asset-item><a-asset-item id="mW3" src="models/portal/corniche.glb"></a-asset-item></a-assets>
     <a-entity light="type: ambient; intensity: 0.8"></a-entity><a-entity light="type: hemisphere; intensity: 0.8; groundColor: #6a4fb0"></a-entity>
     <a-entity light="type: directional; intensity: 1.2" position="0.6 2 1.4"></a-entity>`;
         if (cam) {
