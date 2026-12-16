@@ -34,7 +34,7 @@
   <div class="card">
     <h2>المصباح</h2><p id="bulbText">مصباح سليم يضيء.</p>
     <model-viewer id="bulb" dir="ltr" src="models/bulb.glb" alt="مصباح كهربائي في حامل" camera-controls auto-rotate auto-rotate-delay="2500" ar ar-modes="webxr scene-viewer quick-look" shadow-intensity="1" tone-mapping="neutral" touch-action="pan-y"><button slot="ar-button">👀 في غرفتي</button></model-viewer>
-    <button class="tap" id="toggle">💥 احرق المصباح</button>
+    <button class="tap" id="toggle">⚡ عطّل المصباح</button>
   </div>
 </div>
 <script type="module">
@@ -47,8 +47,8 @@ function apply() {
     m.pbrMetallicRoughness.setBaseColorFactor(burnt ? [0.3, 0.3, 0.32, 1] : orig[i]);
     m.setEmissiveFactor(burnt ? [0, 0, 0] : [0.55, 0.42, 0.08]);
   });
-  txt.textContent = burnt ? 'انقطع السلك داخل المصباح، فلم يعد يضيء.' : 'مصباح سليم يضيء.';
-  btn.textContent = burnt ? '🔧 أصلح المصباح' : '💥 احرق المصباح';
+  txt.textContent = burnt ? 'تعطّل المصباح، فانقطع مساره ولم يعد يضيء.' : 'مصباح سليم يضيء.';
+  btn.textContent = burnt ? '🔧 أصلح المصباح' : '⚡ عطّل المصباح';
 }
 mv.addEventListener('load', apply);
 btn.addEventListener('click', () => { burnt = !burnt; apply(); });

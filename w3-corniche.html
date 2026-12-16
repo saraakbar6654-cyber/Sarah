@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>أنقذ إنارة الكورنيش – المهندس الصغير</title>
+<link rel="stylesheet" href="shared.css" />
+<script src="lib/aframe-v1.5.0.min.js"></script>
+<style>
+  body{background:radial-gradient(circle at 80% 0,#d7f3ff,#fff6e5 60%)}
+  main{max-width:1100px;margin:0 auto;padding:84px 14px 170px}
+  .steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 10px;padding:0;list-style:none}
+  .steps li{background:#e3e9f5;color:#40507a;border-radius:999px;padding:6px 14px;font-weight:700;font-size:18px}
+  .steps li.on{background:#1b3f8f;color:#fff}
+  .steps li.done{background:#1f9d5c;color:#fff}
+  .lab{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+  @media (max-width:860px){.lab{grid-template-columns:1fr}}
+  .scene-box{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 8px 24px #0003;height:430px;background:#0b1d3a}
+  .scene-box a-scene{width:100%;height:100%}
+  .legend{position:absolute;top:10px;right:10px;left:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+  .legend span{background:#ffffffde;border-radius:12px;padding:4px 10px;font-weight:700;font-size:15px;color:#1b3f8f}
+  .tip{position:absolute;bottom:10px;right:10px;left:10px;text-align:center;pointer-events:none}
+  .tip span{background:#000a;color:#fff;border-radius:12px;padding:4px 10px;font-size:15px}
+  .panel{background:#fff;border-radius:22px;box-shadow:0 8px 24px #0002;padding:14px 16px;border:3px solid #ffd54a}
+  .counter{display:flex;gap:8px;justify-content:space-around;margin:0 0 10px}
+  .counter div{flex:1;text-align:center;background:#0f1f3d;color:#ffd54a;border-radius:16px;padding:8px 4px}
+  .counter b{display:block;font-size:30px;direction:ltr}
+  .counter small{color:#cfe0ff;font-size:14px}
+  .ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 10px}
+  .ctrl .btn{font-size:17px;min-height:44px;padding:6px 14px}
+  .btn[disabled]{filter:grayscale(1);opacity:.5;cursor:not-allowed}
+  h2{color:#1b3f8f;margin:4px 0 8px;font-size:22px}
+  .q{font-weight:700;margin:8px 0 6px;font-size:18px}
+  .opts{display:flex;flex-wrap:wrap;gap:6px}
+  .opt{font:inherit;font-size:16px;border:2px solid #c9d6ee;background:#f6f9ff;border-radius:14px;padding:8px 12px;cursor:pointer;text-align:right}
+  .opt.sel{border-color:#1b3f8f;background:#dfe9ff}
+  .opt.right{border-color:#1f9d5c;background:#e2f8ec}
+  .opt.wrong{border-color:#d9534f;background:#fde8e7}
+  textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border-radius:12px;border:2px solid #c9d6ee;padding:8px;min-height:60px}
+  .fb{margin:8px 0;font-weight:700;min-height:1.4em}
+  .fb.ok{color:#1f7a49}.fb.no{color:#b23a35}
+  .note{font-size:14px;color:#5a6680;margin:6px 0 0}
+  .row-tag{display:inline-block;border-radius:8px;padding:0 8px;color:#fff;font-weight:700}
+  .tA{background:#c46a1d}.tB{background:#2a7f8f}
+  .badge{display:none;text-align:center;margin:12px 0}
+  .badge .medal{width:190px;height:190px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c2,#ffd54a 45%,#d39a00);
+    box-shadow:0 0 0 8px #1b3f8f,0 10px 30px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
+  .badge .medal img{width:90px}
+  .badge .medal b{color:#0d2a6b;font-size:17px;line-height:1.3;padding:0 18px}
+  @keyframes pop{0%{transform:scale(.3) rotate(-20deg)}100%{transform:none}}
+  #assess{margin-top:14px;display:none}
+  .credit{font-size:13px;color:#5a6680;text-align:center;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="title">💡 أنقذ إنارة الكورنيش · المهندس الصغير</span><button class="btn alt" data-listen>🔊 استمع</button>
+</div>
+<main>
+  <ol class="steps" id="steps">
+    <li data-s="1">١ أتوقع</li><li data-s="2">٢ أجرّب</li><li data-s="3">٣ ألاحظ</li><li data-s="4">٤ أفسّر</li><li data-s="5">٥ أقرّر</li>
+  </ol>
+  <div class="lab">
+    <div class="scene-box" id="sceneBox">
+      <a-scene embedded renderer="colorManagement:true; antialias:true" vr-mode-ui="enabled:false"
+        xr-mode-ui="enabled:true; XRMode:ar" webxr="optionalFeatures: local-floor"
+        cursor="rayOrigin: mouse" raycaster="objects: .hit" loading-screen="enabled:false">
+        <a-assets>
+          <a-asset-item id="mBat" src="models/battoor.glb"></a-asset-item>
+          <a-asset-item id="mLamp" src="models/lamp_post.glb"></a-asset-item>
+        </a-assets>
+        <a-sky id="sky" color="#0b1d3a"></a-sky>
+        <a-entity light="type: ambient; intensity: 0.75"></a-entity>
+        <a-entity light="type: directional; intensity: 0.7" position="2 4 3"></a-entity>
+        <a-entity id="cam" camera look-controls="enabled:false" wasd-controls="enabled:false" position="-0.4 2.05 2.45" rotation="-42 0 0" fov="62"></a-entity>
+        <a-entity id="world"></a-entity>
+      </a-scene>
+      <div class="legend"><span>الصف أ (الخلفي)</span><span>الصف ب (الأمامي)</span></div>
+      <div class="tip"><span id="tip">👆 بعد أن تسجّل توقعك، المس أي مصباح لتعطّله</span></div>
+    </div>
+    <div class="panel">
+      <div class="counter">
+        <div><small>المضيئة في الصف أ</small><b id="cA">4 / 4</b></div>
+        <div><small>المضيئة في الصف ب</small><b id="cB">4 / 4</b></div>
+        <div><small>كل الكورنيش</small><b id="cAll">8 / 8</b></div>
+      </div>
+      <div class="ctrl">
+        <button class="btn" id="bFail" disabled>⚡ عطّل مصباحًا في كل صف</button>
+        <button class="btn ok" id="bFix" disabled>🔧 أصلح المصابيح</button>
+        <button class="btn alt" id="bReset">🔄 أعِد التجربة</button>
+      </div>
+      <div id="stage"></div>
+    </div>
+  </div>
+  <div class="badge" id="badge">
+    <div class="medal"><img src="img/battoor/celebrate.png" alt="بطّور يحتفل" /><b>وسام<br />مهندس إنارة المنامة</b></div>
+  </div>
+  <section class="panel" id="assess"></section>
+  <p class="credit">الكورنيش هنا نموذج تعليمي متخيَّل لتوضيح المسارات الكهربائية، ولا يمثّل طريقة التوصيل الفعلية لأعمدته.
+    المجسمات ثلاثية الأبعاد مولّدة بأداة Tripo AI، والمشهد مبني بـ A-Frame (WebXR) ويمكن عرضه بالواقع المعزز على الأجهزة الداعمة. لا تُحفظ أي إجابة ولا تُرسل.</p>
+</main>
+<div class="bubble">
+  <img src="img/battoor/point_left.png" alt="بطّور" />
+  <div class="say">أنا بطّور، مسؤول عن إنارة الكورنيش الليلة. ساعدني يا مهندسنا الصغير!</div>
+</div>
+<script src="shared.js"></script>
+<script>
+// ---------- المشهد ----------
+const LX = [-1.0, -0.2, 0.6, 1.4];         // مواقع الأعمدة على كل صف
+const ROWS = { A: { z: -0.9, type: "series" }, B: { z: 0.9, type: "parallel" } };
+const S = { A: [false, false, false, false], B: [false, false, false, false] }; // true = معطّل
+const world = document.getElementById("world");
+const Y = 0.03, BX = -2.05, TP = -1.72;     // ارتفاع السلك، موقع بطّور، موقع طرفي البطارية
+
+function ent(tag, attrs, parent = world) {
+  const e = document.createElement(tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e); return e;
+}
+function wire(a, b, color, parent) {           // سلك مستقيم بين نقطتين على محور واحد
+  const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+  if (L < 1e-3) return;
+  ent("a-cylinder", {
+    radius: 0.018, height: L, color, "segments-radial": 8,
+    position: `${(a[0] + b[0]) / 2} ${Y} ${(a[1] + b[1]) / 2}`,
+    rotation: Math.abs(dx) > Math.abs(dz) ? "0 0 90" : "90 0 0",
+  }, parent);
+}
+function poly(pts, color, parent) { for (let i = 0; i < pts.length - 1; i++) wire(pts[i], pts[i + 1], color, parent); }
+function sign(text, color, x, z) {             // لافتة عربية مرسومة على لوحة (canvas)
+  const c = document.createElement("canvas"); c.width = 256; c.height = 128;
+  const g = c.getContext("2d"); g.fillStyle = color; g.fillRect(0, 0, 256, 128);
+  g.fillStyle = "#fff"; g.font = "bold 62px Tajawal, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.direction = "rtl"; g.fillText(text, 128, 66);
+  const id = "sg" + Math.random().toString(36).slice(2); c.id = id;
+  document.querySelector("a-assets").appendChild(c);
+  ent("a-plane", { src: "#" + id, width: 0.55, height: 0.28, position: `${x} 0.55 ${z}`, rotation: "-15 0 0", material: "shader: flat" });
+  ent("a-cylinder", { radius: 0.02, height: 0.42, color: "#555", position: `${x} 0.21 ${z}` });
+}
+
+// الأرضية: ممشى الكورنيش والبحر
+ent("a-plane", { width: 6.4, height: 1.3, color: "#1e5d8c", rotation: "-90 0 0", position: "0 0 -2.3" });
+ent("a-plane", { width: 6.4, height: 4.0, color: "#d9c7a3", rotation: "-90 0 0", position: "0 0 0" });
+ent("a-plane", { width: 6.4, height: 0.12, color: "#b9a37a", rotation: "-90 0 0", position: "0 0.002 0" });
+
+const paths = {};   // مسارات التيار لكل صف: series => مسار واحد، parallel => مسار لكل عمود
+const lamps = {};
+for (const r of ["A", "B"]) {
+  const z = ROWS[r].z, gp = ent("a-entity", { id: "row" + r });
+  sign(r === "A" ? "صف أ" : "صف ب", r === "A" ? "#c46a1d" : "#2a7f8f", -2.5, z - 0.45);
+  // بطّور هو البطارية في أول الصف، وله طرفان: موجب (أحمر) وسالب (أسود)
+  ent("a-entity", { "gltf-model": "#mBat", scale: "0.62 0.62 0.62", position: `${BX} 0 ${z}`, rotation: "0 25 0" }, gp);
+  ent("a-box", { width: 0.1, height: 0.06, depth: 0.1, color: "#d33", position: `${TP} 0.03 ${z - 0.15}` }, gp);
+  ent("a-box", { width: 0.1, height: 0.06, depth: 0.1, color: "#222", position: `${TP} 0.03 ${z + 0.15}` }, gp);
+  const pPlus = [TP, z - 0.15], pMinus = [TP, z + 0.15];
+  if (ROWS[r].type === "series") {
+    // مسار واحد مكتمل: من الموجب، عبر الأعمدة الأربعة واحدًا بعد الآخر، ثم يعود إلى السالب
+    const p = [pPlus, [TP, z], ...LX.map((x) => [x, z]), [1.8, z], [1.8, z + 0.38], [TP, z + 0.38], pMinus];
+    poly(p, "#d98b3a", gp); paths.A = [p];
+  } else {
+    // سلكان رئيسيان، ولكل عمود مسار مكتمل خاص به بين الموجب والسالب
+    const top = z - 0.36, bot = z + 0.36;
+    poly([pPlus, [TP, top], [LX[3], top]], "#d33", gp);
+    poly([pMinus, [TP, bot], [LX[3], bot]], "#333", gp);
+    paths.B = LX.map((x) => { poly([[x, top], [x, z], [x, bot]], "#888", gp); return [pPlus, [TP, top], [x, top], [x, z], [x, bot], [TP, bot], pMinus]; });
+  }
+  lamps[r] = LX.map((x, i) => {
+    const g = ent("a-entity", { position: `${x} 0 ${z}` }, gp);
+    ent("a-entity", { "gltf-model": "#mLamp", scale: "1.1 1.1 1.1" }, g);
+    const glow = ent("a-sphere", { radius: 0.11, position: "0 0.8 0", material: "color:#ffe27a; emissive:#ffcf3a; emissiveIntensity:1; opacity:.85; transparent:true", "segments-width": 16, "segments-height": 12 }, g);
+    const halo = ent("a-circle", { radius: 0.32, position: "0 0.005 0", rotation: "-90 0 0", material: "color:#ffe27a; opacity:.35; transparent:true; shader:flat" }, g);
+    const broken = ent("a-torus", { radius: 0.16, "radius-tubular": 0.02, color: "#e23b3b", rotation: "-90 0 0", position: "0 0.03 0", visible: false }, g);
+    const hit = ent("a-box", { class: "hit", width: 0.35, height: 1.1, depth: 0.35, position: "0 0.55 0", material: "opacity:0; transparent:true", "data-r": r, "data-i": i }, g);
+    hit.addEventListener("click", () => tapLamp(r, i));
+    return { glow, halo, broken };
+  });
+}
+// نقاط مضيئة تتحرك على المسار المكتمل فقط (تمثيل لسريان الكهرباء)
+const dots = [];
+function addDots(r, k, n) {
+  const p = paths[r][k]; let L = 0; const seg = [];
+  for (let i = 0; i < p.length - 1; i++) { const l = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); seg.push(l); L += l; }
+  for (let j = 0; j < n; j++) dots.push({ r, k, p, seg, L, t: (j / n) * L, e: ent("a-sphere", { radius: 0.035, color: "#fff7a8", material: "shader:flat", position: "0 -1 0" }) });
+}
+addDots("A", 0, 16);
+for (let k = 0; k < 4; k++) addDots("B", k, 6);
+function at(d) {
+  let t = d.t % d.L;
+  for (let i = 0; i < d.seg.length; i++) { if (t <= d.seg[i]) { const a = d.p[i], b = d.p[i + 1], f = t / d.seg[i]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; } t -= d.seg[i]; }
+  return d.p[d.p.length - 1];
+}
+AFRAME.registerComponent("flow", { tick(_, dt) {
+  for (const d of dots) {
+    const on = lit(d.r, d.k);
+    d.e.object3D.visible = on;
+    if (!on) continue;
+    d.t += (dt || 16) * 0.0006; const q = at(d);
+    d.e.object3D.position.set(q[0], Y + 0.03, q[1]);
+  }
+}});
+world.setAttribute("flow", "");
+
+function lit(r, i) {   // هل المصباح مضيء؟ في التوالي يكفي تعطّل مصباح واحد لينقطع المسار كله
+  if (ROWS[r].type === "series") return S.A.every((b) => !b);
+  return !S.B[i];
+}
+function render() {
+  for (const r of ["A", "B"]) lamps[r].forEach((l, i) => {
+    const on = lit(r, i);
+    l.glow.setAttribute("material", on ? "color:#ffe27a; emissive:#ffcf3a; emissiveIntensity:1; opacity:.9; transparent:true" : "color:#555; emissive:#000; emissiveIntensity:0; opacity:.9; transparent:true");
+    l.halo.object3D.visible = on; l.broken.object3D.visible = S[r][i];
+  });
+  const a = [0, 1, 2, 3].filter((i) => lit("A", i)).length, b = [0, 1, 2, 3].filter((i) => lit("B", i)).length;
+  cA.textContent = a + " / 4"; cB.textContent = b + " / 4"; cAll.textContent = a + b + " / 8";
+  bFix.disabled = !(S.A.some(Boolean) || S.B.some(Boolean));
+}
+// في الواقع المعزز: نصغّر الكورنيش ونضعه أمام التلميذ
+const scene = document.querySelector("a-scene");
+scene.addEventListener("enter-vr", () => { if (scene.is("ar-mode")) { world.object3D.scale.set(0.22, 0.22, 0.22); world.object3D.position.set(0, -0.45, -0.9); } });
+scene.addEventListener("exit-vr", () => { world.object3D.scale.set(1, 1, 1); world.object3D.position.set(0, 0, 0); render(); });
+
+// ---------- مراحل النشاط ----------
+let step = 1;
+const st = document.getElementById("stage"), tip = document.getElementById("tip");
+const pred = {}, obs = {};
+function setStep(n) {
+  step = n;
+  document.querySelectorAll("#steps li").forEach((li) => {
+    const s = +li.dataset.s; li.className = s < n ? "done" : s === n ? "on" : "";
+  });
+  bFail.disabled = n !== 2;
+  STAGES[n]();
+}
+function choice(box, list, cb) {               // يبني أزرار اختيار ويرجع الاختيار
+  const w = document.createElement("div"); w.className = "opts";
+  list.forEach((t, k) => {
+    const b = document.createElement("button"); b.className = "opt"; b.textContent = t;
+    b.onclick = () => { w.querySelectorAll(".opt").forEach((x) => x.classList.remove("sel")); b.classList.add("sel"); cb(k, b, w); };
+    w.appendChild(b);
+  });
+  box.appendChild(w); return w;
+}
+function el(html) { const d = document.createElement("div"); d.innerHTML = html; st.appendChild(d); return d; }
+const PRED = ["تنطفئ كل المصابيح في الصف", "ينطفئ المصباح المعطّل فقط", "لا يتغيّر شيء"];
+
+const STAGES = {
+  1() {
+    st.innerHTML = "<h2>١ أتوقّع</h2><p>في الكورنيش صفّان من الأعمدة، وبطّور هو البطارية في أول كل صف. تتبّع الأسلاك في كل صف بعينك.</p>";
+    BXR.pose("think");
+    BXR.say("قبل أن نجرّب: لو تعطّل مصباح واحد، ماذا سيحدث لبقية المصابيح في كل صف؟ سجّل توقّعك.", true, "corn_predict");
+    for (const r of ["A", "B"]) {
+      el(`<div class="q"><span class="row-tag t${r}">${r === "A" ? "الصف أ" : "الصف ب"}</span> لو تعطّل مصباح واحد…</div>`);
+      choice(st, PRED, (k) => { pred[r] = k; done.disabled = !(pred.A !== undefined && pred.B !== undefined); });
+    }
+    const done = document.createElement("button"); done.className = "btn"; done.textContent = "✔️ سجّل توقّعي"; done.disabled = true; done.style.marginTop = "10px";
+    done.onclick = () => setStep(2); st.appendChild(done);
+  },
+  2() {
+    st.innerHTML = "<h2>٢ أجرّب</h2><p>المس أي مصباح في المشهد لتعطّله، أو اضغط «عطّل مصباحًا في كل صف». عطّل مصباحًا واحدًا على الأقل في كل صف، وراقب العدّاد والنقاط المضيئة على الأسلاك.</p>";
+    tip.textContent = "👆 المس مصباحًا لتعطّله · النقاط المضيئة تتحرك فقط في المسار المكتمل";
+    BXR.pose("point_left");
+    BXR.say("هيا جرّب! عطّل مصباحًا في كل صف، وراقب ماذا يحدث.", true, "corn_try");
+  },
+  3() {
+    st.innerHTML = "<h2>٣ ألاحظ</h2><p>انظر إلى المشهد والعدّاد، ثم أجب:</p>";
+    BXR.pose("think");
+    BXR.say("ماذا لاحظت؟ كم مصباحًا بقي مضيئًا في كل صف؟", true, "corn_observe");
+    const right = { A: [0, 1, 2, 3].filter((i) => lit("A", i)).length, B: [0, 1, 2, 3].filter((i) => lit("B", i)).length };
+    const fb = {};
+    for (const r of ["A", "B"]) {
+      el(`<div class="q"><span class="row-tag t${r}">${r === "A" ? "الصف أ" : "الصف ب"}</span> كم مصباحًا بقي مضيئًا؟</div>`);
+      choice(st, ["0", "1", "2", "3", "4"], (k, b, w) => {
+        w.querySelectorAll(".opt").forEach((x) => x.classList.remove("right", "wrong"));
+        if (k === right[r]) { b.classList.add("right"); obs[r] = k; fb[r].className = "fb ok"; fb[r].textContent = "✔️ ملاحظة دقيقة."; }
+        else { b.classList.add("wrong"); delete obs[r]; fb[r].className = "fb no"; fb[r].textContent = "انظر مرة أخرى إلى العدّاد وإلى المصابيح في هذا الصف."; BXR.sadThen("think"); }
+        if (obs.A !== undefined && obs.B !== undefined) compare();
+      });
+      fb[r] = el(""); fb[r].className = "fb";
+    }
+    function compare() {
+      const said = (r) => PRED[pred[r]];
+      const real = { A: "انطفأت كل المصابيح في الصف أ", B: "انطفأ المصباح المعطّل فقط وبقيت البقية مضيئة في الصف ب" };
+      const ok = pred.A === 0 && pred.B === 1;
+      el(`<p><b>قارن:</b> توقّعت في الصف أ: «${said("A")}»، وفي الصف ب: «${said("B")}». والذي حدث: ${real.A}، و${real.B}.</p>`);
+      BXR.pose(ok ? "celebrate" : "think");
+      BXR.say(ok ? "توقّعك صحيح! والآن: لماذا حدث ذلك؟" : "ليس مهمًّا أن يكون التوقّع صحيحًا، المهم أن نلاحظ بدقة. والآن: لماذا حدث ذلك؟", true, ok ? "corn_cmp_ok" : "corn_cmp_no");
+      const nx = document.createElement("button"); nx.className = "btn"; nx.textContent = "➡️ إلى التفسير"; nx.onclick = () => setStep(4); st.appendChild(nx);
+    }
+  },
+  4() {
+    st.innerHTML = "<h2>٤ أفسّر</h2><p>فسّر أنت أولًا، ثم يشرح بطّور.</p>";
+    BXR.pose("think");
+    BXR.say("أنت المهندس! فسّر بنفسك: لماذا انطفأت كل مصابيح الصف أ، وبقيت مصابيح الصف ب؟", true, "corn_explain_ask");
+    const EXP = {
+      A: ["لأن في الصف أ مسارًا واحدًا يمرّ بكل المصابيح، فلما انقطع عند المصباح المعطّل لم تعد الكهرباء إلى بطّور", "لأن البطارية في الصف أ أضعف", "لأن المصابيح في الصف أ قديمة"],
+      B: ["لأن لكل مصباح في الصف ب مسارًا مكتملًا خاصًّا به، فبقيت المسارات الأخرى مكتملة", "لأن مصابيح الصف ب أقوى", "لأن الكهرباء في الصف ب لا تحتاج إلى مسار مكتمل"],
+    };
+    const ans = {};
+    for (const r of ["A", "B"]) {
+      el(`<div class="q"><span class="row-tag t${r}">${r === "A" ? "الصف أ" : "الصف ب"}</span> أختار التفسير الأقرب لرأيي:</div>`);
+      choice(st, EXP[r], (k) => { ans[r] = k; go.disabled = !(ans.A !== undefined && ans.B !== undefined); });
+    }
+    el(`<div class="q">✏️ أكتب تفسيري بكلماتي (اختياري، يبقى على جهازي ولا يُرسل):</div><textarea id="own" maxlength="300" aria-label="تفسيري بكلماتي"></textarea>`);
+    const go = document.createElement("button"); go.className = "btn"; go.textContent = "✔️ قدّم تفسيري"; go.disabled = true; st.appendChild(go);
+    const fb = el(""); fb.className = "fb";
+    go.onclick = () => {
+      go.disabled = true;
+      st.querySelectorAll(".opts").forEach((w, j) => {
+        const r = j === 0 ? "A" : "B";
+        w.querySelectorAll(".opt").forEach((b, k) => { b.disabled = true; if (k === 0) b.classList.add("right"); else if (k === ans[r]) b.classList.add("wrong"); });
+      });
+      const ok = ans.A === 0 && ans.B === 0;
+      fb.className = "fb " + (ok ? "ok" : "no");
+      fb.textContent = ok ? "✔️ تفسير علمي صحيح!" : "قارن تفسيرك بالتفسير المظلّل بالأخضر، واستمع إلى بطّور.";
+      el(`<p>📘 <b>الصف أ</b> موصول <b>على التوالي</b>: مسار واحد تمرّ فيه الكهرباء بكل المصابيح ثم تعود إلى البطارية.<br />
+          📘 <b>الصف ب</b> موصول <b>على التوازي</b>: لكل مصباح مسار مكتمل خاص به يبدأ من البطارية ويعود إليها.</p>`);
+      BXR.pose(ok ? "celebrate" : "point_left");
+      BXR.say("في الصف أ مسار واحد، فلما تعطّل مصباح انقطع المسار كله، وهذا توصيل على التوالي. وفي الصف ب لكل مصباح مسار مكتمل خاص به، فبقيت البقية مضيئة، وهذا توصيل على التوازي.", true, "corn_explain");
+      const nx = document.createElement("button"); nx.className = "btn"; nx.textContent = "➡️ إلى القرار الهندسي"; nx.onclick = () => setStep(5); st.appendChild(nx);
+    };
+  },
+  5() {
+    st.innerHTML = `<h2>٥ أقرّر</h2><p>📣 بلدية المنامة تطلب منك: «نريد أن نصل أعمدة الكورنيش الجديدة بحيث إذا تعطّل مصباح، لا يُظلم الشارع كله.»</p>`;
+    BXR.pose("point_left");
+    BXR.say("القرار لك يا مهندس! أي طريقة توصيل تختار للكورنيش؟ ولماذا؟", true, "corn_decide");
+    let pick, why;
+    el(`<div class="q">أختار طريقة التوصيل:</div>`);
+    choice(st, ["طريقة الصف أ (التوالي)", "طريقة الصف ب (التوازي)"], (k) => { pick = k; chk(); });
+    el(`<div class="q">لأن…</div>`);
+    choice(st, ["لكل مصباح مسار مكتمل خاص به", "كل المصابيح على مسار واحد", "تحتاج أسلاكًا أقل"], (k) => { why = k; chk(); });
+    const go = document.createElement("button"); go.className = "btn ok"; go.textContent = "🏅 اعتمد قراري"; go.disabled = true; st.appendChild(go);
+    const fb = el(""); fb.className = "fb";
+    function chk() { go.disabled = pick === undefined || why === undefined; }
+    go.onclick = () => {
+      if (pick === 1 && why === 0) {
+        fb.className = "fb ok"; fb.textContent = "✔️ قرار هندسي سليم ومبرّر!";
+        badge.style.display = "block"; badge.scrollIntoView({ behavior: "smooth", block: "center" });
+        BXR.pose("celebrate");
+        BXR.say("أحسنت! بقرارك يبقى الكورنيش مضيئًا حتى لو تعطّل مصباح. تستحق وسام مهندس إنارة المنامة!", true, "corn_badge");
+        go.disabled = true; showAssess();
+      } else {
+        fb.className = "fb no";
+        fb.textContent = pick === 0 ? "جرّب في المشهد: عطّل مصباحًا في الصف أ. هل يبقى الشارع مضيئًا؟" : "اختيارك صحيح، لكن راجع السبب: ما الذي يجعل بقية المصابيح تبقى مضيئة؟";
+        BXR.sadThen("think");
+        BXR.say(fb.textContent, true, pick === 0 ? "corn_decide_no1" : "corn_decide_no2");
+      }
+    };
+  },
+};
+function tapLamp(r, i) {
+  if (step !== 2) { BXR.say(step === 1 ? "سجّل توقّعك أولًا، ثم جرّب." : "يمكنك إصلاح المصابيح وإعادة التجربة متى شئت.", false); if (step === 1) return; }
+  S[r][i] = !S[r][i]; render(); check();
+}
+function check() { if (step === 2 && S.A.some(Boolean) && S.B.some(Boolean)) { bFail.disabled = true; setTimeout(() => setStep(3), 1400); } }
+bFail.onclick = () => { const i = Math.floor(Math.random() * 4); S.A[i] = true; S.B[i] = true; render(); check(); };
+bFix.onclick = () => { S.A.fill(false); S.B.fill(false); render(); BXR.say("أصلحتُ المصابيح. الأسلاك عادت مكتملة.", false); };
+bReset.onclick = () => {
+  S.A.fill(false); S.B.fill(false); for (const k in pred) delete pred[k]; for (const k in obs) delete obs[k];
+  badge.style.display = "none"; assess.style.display = "none"; render(); setStep(1);
+};
+
+// ---------- التقويم: سؤال واحد في موقف جديد، بلا مساعدة من بطّور ----------
+function showAssess() {
+  assess.style.display = "block";
+  assess.innerHTML = `<h2>📝 سؤال التقويم</h2>
+    <p>يريد مهندس إنارة <b>حديقة عامة</b> باستخدام <b>أربعة مصابيح</b>، بحيث تبقى المصابيح الأخرى مضيئة إذا تعطّل أحدها.
+    أي طريقتي التوصيل تقترح عليه؟ برّر اختيارك.</p><div id="aq"></div>`;
+  const box = document.getElementById("aq");
+  let a1, a2;
+  const t1 = document.createElement("div"); t1.className = "q"; t1.textContent = "أقترح التوصيل:"; box.appendChild(t1);
+  const w1 = choice(box, ["على التوالي", "على التوازي"], (k) => { a1 = k; });
+  const t2 = document.createElement("div"); t2.className = "q"; t2.textContent = "والسبب:"; box.appendChild(t2);
+  const w2 = choice(box, ["لأن كل المصابيح تكون على مسار واحد", "لأن لكل مصباح مسارًا مستقلًّا، فإذا تعطّل أحدها وانقطع مساره تبقى المسارات الأخرى مكتملة", "لأن الحديقة كبيرة"], (k) => { a2 = k; });
+  const go = document.createElement("button"); go.className = "btn"; go.textContent = "✔️ أرسل إجابتي"; box.appendChild(go);
+  const fb = document.createElement("div"); fb.className = "fb"; box.appendChild(fb);
+  go.onclick = () => {
+    if (a1 === undefined || a2 === undefined) { fb.className = "fb no"; fb.textContent = "اختر الطريقة والسبب."; return; }
+    [...w1.children].forEach((b, k) => { b.disabled = true; b.classList.add(k === 1 ? "right" : k === a1 ? "wrong" : "x"); });
+    [...w2.children].forEach((b, k) => { b.disabled = true; b.classList.add(k === 1 ? "right" : k === a2 ? "wrong" : "x"); });
+    go.disabled = true;
+    const ok = a1 === 1 && a2 === 1;
+    fb.className = "fb " + (ok ? "ok" : "no");
+    fb.textContent = ok ? "✔️ إجابة صحيحة ومبرّرة: التوصيل على التوازي، لأن لكل مصباح مسارًا مستقلًّا مكتملًا."
+      : "الإجابة الصحيحة: التوصيل على التوازي، لأن لكل مصباح مسارًا مستقلًّا، فإذا تعطّل أحدها تبقى المسارات الأخرى مكتملة.";
+  };
+}
+setStep(1); render();
+</script>
+</body>
+</html>
