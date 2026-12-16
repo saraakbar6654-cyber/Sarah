@@ -2008,13 +2008,14 @@
         parts.ready.setAttribute("visible", true);
         parts.bt.setAttribute("animation__turn", {
           property: "rotation",
-          to: `0 ${(Math.atan2(x, z - 0.12) * 180) / Math.PI} 0`,
+          to: w === 2 ? "0 -150 0" : `0 ${(Math.atan2(x, z - 0.12) * 180) / Math.PI} 0`,
           dur: T(700),
           easing: "easeOutQuad",
         });
         parts.bt.setAttribute("animation__step", {
           property: "position",
-          to: `${x * 0.35} 0.07 ${0.12 + (z - 0.12) * 0.35}`,
+          // في العالم الخلفي يتنحّى بطّور جانبًا، حتى لا يحجب العالم عن التلميذ
+          to: w === 2 ? "-0.17 0.07 0.02" : `${x * 0.35} 0.07 ${0.12 + (z - 0.12) * 0.35}`,
           dur: T(900),
           easing: "easeOutQuad",
         });
@@ -2477,7 +2478,7 @@
           host.innerHTML = `<a-scene mindar-image="imageTargetSrc: targets/key_card.mind; maxTrack: 1; uiScanning: no; uiLoading: yes; uiError: no; filterMinCF: 0.0001; filterBeta: 0.001; autoStart: false"
       color-space="sRGB" renderer="colorManagement: true; antialias: true" vr-mode-ui="enabled: false" xr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
       ${common}<a-camera position="0 0 0" look-controls="enabled: false" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .clickable"></a-camera>
-      <a-entity id="tgt" mindar-image-target="targetIndex: 0"><a-entity id="root" rotation="90 0 0" scale="0.85 0.85 0.85"></a-entity></a-entity></a-scene>`;
+      <a-entity id="tgt" mindar-image-target="targetIndex: 0"><a-entity id="root" rotation="90 0 0" scale="0.72 0.72 0.72"></a-entity></a-entity></a-scene>`;
         } else {
           host.innerHTML = `<a-scene renderer="colorManagement: true; antialias: true" vr-mode-ui="enabled: false" xr-mode-ui="enabled: false" background="color: #24115c">
       ${common}<a-sky color="#2a1366"></a-sky>
