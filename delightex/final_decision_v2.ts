@@ -21,7 +21,8 @@ const get = (n: string) => {
   return it;
 };
 const BOARD = new Vector3(0, 0, 0); // لوحات تقف أمام الطالب
-const MODEL = new Vector3(0, 0, 0); // مجسمات 3D تواجه الطالب
+const MODEL = new Vector3(0, 0, 0);
+const FLIP = new Vector3(0, 180 * D, 0); // الأزرار مقلوبة في الملف الأصلي // مجسمات 3D تواجه الطالب
 const put = (
   it: BaseItem,
   x: number,
@@ -88,8 +89,8 @@ for (let i = 0; i < 5; i++)
     get("case" + (i + 1) + ".glb"),
     sx(i + 1) + 1.6,
     -5.2,
-    1.7,
-    2.6,
+    2.3,
+    4.6,
     new Vector3(0, 0, 15 * D),
   );
 const cert = get("dx_cert.glb"),
@@ -134,10 +135,10 @@ const judgeOK: boolean[] = [],
   evOK: boolean[] = [];
 
 function setJudgeRow(cx: number, v: boolean) {
-  put(green, cx + 0.2, -3.0, 0.64, 0.75, MODEL);
-  put(red, cx + 2.6, -3.0, 0.64, 0.75, MODEL);
-  put(lValid, cx + 0.2, -3.0, 1.5, 1.6, BOARD);
-  put(lInvalid, cx + 2.6, -3.0, 1.5, 1.6, BOARD);
+  put(green, cx + 0.2, -3.0, 0.64, 0.75, FLIP);
+  put(red, cx + 2.6, -3.0, 0.64, 0.75, FLIP);
+  put(lValid, cx + 0.2, -3.0, 1.55, 2.0, BOARD);
+  put(lInvalid, cx + 2.6, -3.0, 1.55, 2.0, BOARD);
   [green, red, lValid, lInvalid].forEach((it) => {
     show(it, v);
     if (it) it.opacity = 1;
@@ -152,13 +153,13 @@ function setEvidenceRow(cx: number, v: boolean) {
   }
 }
 function setSubmit(cx: number, v: boolean) {
-  put(slot, cx + 4.6, -2.6, 0.45, 0.8, MODEL);
-  put(lSubmit, cx + 4.6, -2.6, 1.2, 1.5, BOARD);
+  put(slot, cx + 3.3, -1.4, 0.45, 0.8, MODEL);
+  put(lSubmit, cx + 3.3, -1.4, 1.2, 1.6, BOARD);
   show(slot, v);
   show(lSubmit, v);
 }
 function setArrow(cx: number, v: boolean) {
-  put(arrow, cx + 3.4, -1.0, 0.9, 1.3, BOARD);
+  put(arrow, cx + 2.6, -0.6, 0.9, 1.3, BOARD);
   show(arrow, v);
 }
 
