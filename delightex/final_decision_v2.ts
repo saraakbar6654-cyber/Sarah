@@ -58,8 +58,8 @@ for (let k = 0; k < 7; k++) {
   const w = k === 0 ? wall : wall.copy();
   put(w, cx, -9, 4.3, 5, BOARD);
   // منصة الوقوف الآمنة (أرضية زرقاء) وحدودها الذهبية
-  box(cx, -2.5, 0.02, 11, 9, 0.04, new Color(70, 120, 190));
-  box(cx, 1.9, 0.04, 11, 0.15, 0.06, new Color(255, 206, 74));
+  box(cx, -1.5, 0.02, 12, 13, 0.04, new Color(70, 120, 190));
+  box(cx, 5, 0.04, 12, 0.15, 0.06, new Color(255, 206, 74));
   // لوحة الإرشاد: أين أنا؟ ماذا أفعل؟ إلى أين بعدها؟
   put(
     get("dx_guide" + (k + 1) + ".glb"),
@@ -71,7 +71,7 @@ for (let k = 0; k < 7; k++) {
   );
   // ممر مضيء وسهم نحو المحطة التالية
   if (k < 6) {
-    box(cx + GAP / 2, 0.8, 0.02, GAP - 11, 1.4, 0.04, new Color(74, 184, 255));
+    box(cx + GAP / 2, 1.5, 0.02, GAP - 12, 1.6, 0.04, new Color(74, 184, 255));
   }
 }
 // المحتوى الرئيس لكل محطة
@@ -158,7 +158,7 @@ function setSubmit(cx: number, v: boolean) {
   show(lSubmit, v);
 }
 function setArrow(cx: number, v: boolean) {
-  put(arrow, cx + 4.2, -0.3, 0.15, 1.4, new Vector3(90 * D, 0, 180 * D));
+  put(arrow, cx + 3.6, -1.2, 0.12, 1.4, new Vector3(90 * D, 0, 180 * D));
   show(arrow, v);
 }
 
@@ -249,7 +249,7 @@ function go() {
   boss.speech = "";
   const next = station + 1;
   if (cam)
-    cam.transition.moveTo(new Vector3(sx(next), 1.5, 1.7), 2.5, () =>
+    cam.transition.moveTo(new Vector3(sx(next), 4, 1.7), 2.5, () =>
       enter(next),
     );
   else enter(next);
@@ -313,6 +313,6 @@ if (amb) {
 }
 
 if (cam) {
-  cam.transform.position = new Vector3(0, 1.5, 1.7);
+  cam.transform.position = new Vector3(0, 4, 1.7);
 }
 enter(0);
