@@ -142,7 +142,7 @@
       <div class="card">
         <div class="stage" id="stW">
           <span class="tag">المسني لأتكلم 👆</span>
-          <model-viewer dir="ltr" id="mvB" src="models/icons3d/battoor_point.glb" poster="img/journey/ui/battoor_point.png" alt="بطّور، البطارية الكرتونية، يشير بيده"
+          <model-viewer dir="ltr" id="mvB" src="models/icons3d/battoor_point.glb" alt="بطّور، البطارية الكرتونية، يشير بيده"
             camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" rotation-per-second="18deg"
             ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="auto"
             shadow-intensity="1" shadow-softness=".8" environment-image="neutral" exposure="1.15"
@@ -246,7 +246,7 @@
 </main>
 
 <div class="bubble" aria-live="polite">
-  <img src="img/battoor/wave.png" alt="بطّور" id="bImg" />
+  <img src="img/journey/ui/battoor_point.png" alt="بطّور" id="bImg" />
   <div class="say">أهلًا! أنا بطّور.</div>
   <button class="lis" data-listen aria-label="استمع إلى بطّور مرة أخرى">🔈</button>
 </div>
@@ -304,7 +304,13 @@ const BADGES = [
 ];
 let cur = 0, miss = 0, wrongs = 0, pick = { on: null, ev: null };
 let res = C.map(() => null); // 'first' | 'later'
-const say = (t, key) => BXR.say(t, true, key);
+// التسجيلات الموجودة فعلًا في audio/. أي جملة غيرها يقرؤها صوت الجهاز فورًا داخل لمسة الطفل،
+// لأن iPhone يمنع صوت الجهاز إذا بدأ بعد فشل تحميل ملف صوتي.
+const HAVE = new Set(["city_choose", ...[1, 2, 3, 4, 5].flatMap((n) => ["insp_s" + n + "_why", "city_s" + n + "_hint"])]);
+const say = (t, key) => BXR.say(t, true, HAVE.has(key) ? key : undefined);
+// شخصية واحدة ثابتة لبطّور في الفقاعة (نفس مجسم الترحيب)، مع قفزة صغيرة بدل تبديل الصورة
+BXR.pose = () => { const im = $("#bImg"); im.classList.remove("bxr-pop"); void im.offsetWidth; im.classList.add("bxr-pop"); };
+BXR.sadThen = () => BXR.pose();
 const pose = (n) => BXR.pose(n);
 
 /* ---------- الكورنيش (رسم SVG أصلي) ---------- */
@@ -517,6 +523,8 @@ function hop() {
 }
 mvB.addEventListener("click", () => { hop(); BXR.sfx("star"); const t = T.tap[tapN++ % T.tap.length]; pose("wave"); say(t, "world_tap" + (((tapN - 1) % 3) + 1)); });
 $("#bImg").onclick = () => BXR.play(BXR.lastKey, BXR.lastText || "");
+// iPhone: تحميل الأصوات بعد أول لمسة كي تظهر الأصوات العربية
+try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) {}
 
 /* ---------- النهاية ---------- */
 function end() {
@@ -551,11 +559,11 @@ new ResizeObserver(() => document.body.style.setProperty("--bub", bub.offsetHeig
 // على جهاز بلا واقع معزز تبدأ الطاولة الافتراضية مفعّلة في مشهد الترحيب
 mvB.addEventListener("load", () => { if (!mvB.canActivateAR) $("#stW").classList.add("table"); }, { once: true });
 // التحية: نص ظاهر دائمًا، وصوت عند أول لمسة (المتصفحات تمنع التشغيل التلقائي)
-BXR.say(T.hello, false, "world_hello");
+BXR.say(T.hello, false);
 document.addEventListener("pointerdown", function first(e) {
   document.removeEventListener("pointerdown", first, true);
   if (e.target.closest("#go,#mvB,[data-listen],#bImg,.tools")) return;
-  BXR.play("world_hello", T.hello);
+  BXR.play(null, T.hello);
 }, true);
 </script>
 </body>
