@@ -22,7 +22,7 @@ const get = (n: string) => {
 };
 const BOARD = new Vector3(0, 0, 0); // لوحات تقف أمام الطالب
 const MODEL = new Vector3(0, 0, 0);
-const FLIP = new Vector3(0, 180 * D, 0); // الأزرار مقلوبة في الملف الأصلي // مجسمات 3D تواجه الطالب
+const FLIP = new Vector3(0, 0, 180 * D); // مجسمات بلا دوران داخلي: نديرها لتواجه الطالب // مجسمات 3D تواجه الطالب
 const put = (
   it: BaseItem,
   x: number,
@@ -146,14 +146,14 @@ function setJudgeRow(cx: number, v: boolean) {
 }
 function setEvidenceRow(cx: number, v: boolean) {
   for (let i = 0; i < 4; i++) {
-    put(cards[i], cx - 1.2 + i * 1.6, -2.2, 0.4, 0.6, MODEL);
+    put(cards[i], cx - 1.2 + i * 1.6, -2.2, 0.4, 0.6, FLIP);
     put(evLabels[i], cx - 1.2 + i * 1.6, -2.2, 0.95, 1.4, BOARD);
     show(cards[i], v);
     show(evLabels[i], v);
   }
 }
 function setSubmit(cx: number, v: boolean) {
-  put(slot, cx + 3.3, -1.4, 0.45, 0.8, MODEL);
+  put(slot, cx + 3.3, -1.4, 0.45, 0.8, FLIP);
   put(lSubmit, cx + 3.3, -1.4, 1.2, 1.6, BOARD);
   show(slot, v);
   show(lSubmit, v);
@@ -170,7 +170,7 @@ function enter(k: number) {
   locked = false;
   const cx = sx(k);
   put(boss, cx - 1.0, -3.6, 1.3, 1.3, MODEL);
-  put(guideIcon, cx - 5.4, -4.6, 0.9, 0.9, MODEL);
+  put(guideIcon, cx - 5.4, -4.6, 0.9, 0.9, new Vector3(0, 0, -90 * D));
   setJudgeRow(cx, false);
   setEvidenceRow(cx, false);
   setSubmit(cx, false);
@@ -263,9 +263,9 @@ function showResults() {
     ec = evOK.filter((x) => x).length;
   sound("dx_results.mp3");
   show(pass ? cert : review, true);
-  put(trophy, cx + 4.2, -3.5, 1.0, 1.0, MODEL);
+  put(trophy, cx + 4.2, -3.5, 1.0, 1.0, FLIP);
   put(party, cx - 1.0, -3.6, 1.3, 1.3, MODEL);
-  put(star, cx + 1.6, -4.0, 2.6, 0.6, MODEL);
+  put(star, cx + 1.6, -4.0, 2.6, 0.6, FLIP);
   show(trophy, pass);
   show(star, pass);
   show(party, pass);
