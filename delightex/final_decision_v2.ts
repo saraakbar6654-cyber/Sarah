@@ -108,7 +108,7 @@ show(star, false);
 // ===== العناصر التفاعلية (تنتقل مع الطالب من محطة إلى أخرى) =====
 const boss = get("battoor_commander.glb");
 const guideIcon = get("icon_guidance.glb");
-const arrow = get("dx_arrow.glb");
+const arrow = get("dx_arrow_left.glb");
 const green = get("btn_green.glb"),
   red = get("btn_red.glb");
 const lValid = get("label_valid.glb"),
@@ -158,7 +158,7 @@ function setSubmit(cx: number, v: boolean) {
   show(lSubmit, v);
 }
 function setArrow(cx: number, v: boolean) {
-  put(arrow, cx + 3.6, -1.2, 0.12, 1.4, new Vector3(90 * D, 0, 180 * D));
+  put(arrow, cx + 3.4, -1.0, 0.9, 1.3, BOARD);
   show(arrow, v);
 }
 
