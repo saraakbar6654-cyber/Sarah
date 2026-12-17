@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>أعد النور إلى المنامة – احكم على الدائرة (WebAR)</title>
+    <title>أعد النور إلى المنامة – مهمة مفتش الكهرباء (WebAR)</title>
     <link rel="stylesheet" href="shared.css" />
     <script type="module" src="lib/model-viewer.min.js"></script>
     <style>
@@ -227,11 +227,25 @@
         color: #667;
         margin-top: 14px;
       }
+      .site{width:92px;height:auto;min-height:96px;padding:4px 2px;background:#1b2a6e;position:relative;filter:grayscale(.85) brightness(.7);transition:filter .8s}
+      .site img{width:72px;height:56px;object-fit:contain;display:block;margin:0 auto}
+      .site b{display:block;font-size:12.5px}
+      .site.on{filter:none;box-shadow:0 0 18px #ffd54a}
+      .site.half{filter:grayscale(.2) brightness(.95)}
+      .site.cur{outline:3px solid #ffd54a}
+      .steps{display:flex;gap:6px;justify-content:center;margin:6px 0 10px;flex-wrap:wrap}
+      .steps span{padding:4px 12px;border-radius:999px;background:#e5e3f3;color:#556;font-weight:800}
+      .steps span.now{background:#ffd54a;color:#2a1366}
+      .steps span.ok{background:#2bb673;color:#fff}
+      .stamp{width:120px;display:block;margin:6px auto;animation:stampIn .5s ease-out}
+      @keyframes stampIn{from{transform:scale(2.2) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0)}}
+      .reduce .stamp{animation:none}
+      .hidden{display:none!important}
     </style>
   </head>
   <body data-journey="4">
     <div class="bar">
-      <span class="title">🏙️ أعد النور إلى المنامة · احكم على الدائرة</span
+      <span class="title">🔍 أعد النور إلى المنامة · مهمة مفتش الكهرباء</span
       ><button class="btn alt" data-listen>🔊 استمع</button>
     </div>
     <main>
@@ -271,12 +285,13 @@
       </p>
     </main>
     <div id="start">
-      <img src="img/battoor/wave.png" alt="بطّور يلوّح" />
+      <img src="img/journey/ui/battoor_inspector.png" alt="بطّور المفتش يحمل عدسة ولوح فحص" />
       <h1>أعد النور إلى المنامة</h1>
       <p>
-        انطفأت أنوار مدينتي! في كل بيت من البيوت الخمسة دائرة كهربائية. افحص كل
-        دائرة بالواقع المعزز على طاولتك، واحكم: هل يضيء المصباح؟ ثُمَّ قدّم دليلك
-        العلمي. إذا أخطأت ساعدك بطّور بتلميح. وبعد البيوت الخمسة ينتظرك التقويم النهائي.
+        أنت اليوم مفتش الكهرباء! في كل موقع من مواقع المنامة الخمسة دائرة كهربائية:
+        الكورنيش، والمدرسة، والسوق، والحديقة، وبرج النور. افحص الدائرة بالواقع المعزز،
+        واحكم على صلاحيتها لإضاءة المصباح، وبرّر حكمك بدليل علمي، ثُمَّ تحقّق.
+        هذا تدريب: إذا أخطأت ساعدك بطّور بتلميح، ويمكنك المحاولة مرة أخرى.
       </p>
       <button class="btn" id="go">🔊 ابدأ المهمة مع بطّور</button>
     </div>
@@ -286,61 +301,32 @@
     </div>
     <script src="shared.js"></script>
     <script>
-      const EV = [
-        "المسار مكتمل: الكهرباء تخرج من البطارية وتعود إليها",
-        "في المسار فجوة: السلك مقطوع",
-        "السلكان موصولان بطرف واحد من البطارية",
-        "في المسار جسم فلزي موصل للكهرباء",
-        "في المسار جسم بلاستيكي عازل للكهرباء",
-      ];
+      // أدلة لا تتداخل، بصياغة التقويم النهائي نفسها
+      const EV = ["اكتمال المسار", "وجود فجوة", "مادة موصلة", "مادة عازلة"];
       const ST = [
-        {
-          m: "c1",
-          lit: "c1_lit",
-          name: "بيت نورة",
-          on: true,
-          ev: 0,
-          look: "بيت نورة: تتبّع السلك الأحمر والسلك الأسود. من أين يخرجان؟ وأين يذهبان؟",
-          hint: "تلميح: ابدأ من طرف البطارية الموجب (+) وتتبّع السلك حتى المصباح، ثم ارجع إلى الطرف السالب (−). هل الطريق متصل؟",
-          why: "أحسنت! المسار مكتمل: الكهرباء تخرج من طرف البطارية الموجب، وتمر في المصباح، وتعود إلى الطرف السالب. لذلك يضيء المصباح.",
-        },
-        {
-          m: "c2",
-          name: "بيت يوسف",
-          on: false,
-          ev: 1,
-          look: "بيت يوسف: انظر جيدًا إلى السلك الأسود. هل هو متصل من أوله إلى آخره؟",
-          hint: "تلميح: كبّر الصورة عند السلك الأسود. هل ترى مكانًا ينقطع فيه السلك؟",
-          why: "أحسنت! في السلك فجوة، فالمسار مفتوح ولا تستطيع الكهرباء أن تكمل طريقها. لذلك لا يضيء المصباح.",
-        },
-        {
-          m: "c3",
-          name: "بيت مريم",
-          on: false,
-          ev: 2,
-          look: "بيت مريم: انظر إلى طرفي البطارية. أين يتصل كل سلك؟",
+        { m: "c1", lit: "c1_lit", name: "الكورنيش", img: "site_corniche_city", on: true, ev: 0,
+          look: "الكورنيش: تتبّع السلك الأحمر والسلك الأسود. من أين يخرجان؟ وأين يذهبان؟",
+          hint: "تلميح: ابدأ من طرف البطارية الموجب (+) وتتبّع السلك حتى المصباح، ثُمَّ ارجع إلى الطرف السالب (−). هل الطريق متصل؟",
+          why: "المسار مكتمل: الكهرباء تخرج من طرف البطارية الموجب، وتمر في المصباح، وتعود إلى الطرف السالب. لذلك الدائرة صالحة لإضاءة المصباح." },
+        { m: "c2", name: "المدرسة", img: "site_school", on: false, ev: 1,
+          look: "المدرسة: انظر جيدًا إلى السلك الأسود. هل هو متصل من أوله إلى آخره؟",
+          hint: "تلميح: كبّر الدائرة عند السلك الأسود. هل ترى مكانًا ينقطع فيه السلك؟",
+          why: "في السلك فجوة، فالمسار مقطوع ولا تستطيع الكهرباء أن تكمل طريقها. لذلك الدائرة غير صالحة لإضاءة المصباح.",
+          fix: "الإصلاح: صِل طرفي السلك المقطوع، أو ضع فيهما سلكًا جديدًا، ليكتمل المسار." },
+        { m: "c3", name: "السوق", img: "site_souq", on: false, ev: 1,
+          look: "السوق: انظر إلى طرفي البطارية. أين يتصل كل سلك؟",
           hint: "تلميح: انظر إلى طرفَي البطارية. هل يوجد سلك عند الطرف السالب (−)؟",
-          why: "أحسنت! السلكان موصولان بالطرف الموجب نفسه، والطرف السالب لا يصله شيء. الكهرباء لا تعود إلى البطارية، فلا يضيء المصباح.",
-        },
-        {
-          m: "c4",
-          lit: "c4_lit",
-          name: "بيت فهد",
-          on: true,
-          ev: 3,
-          look: "بيت فهد: في السلك فجوة، ووضع فهد ملعقة بين طرفيها. فكّر في المادة المصنوعة منها الملعقة.",
+          why: "السلكان موصولان بالطرف الموجب نفسه، ولا يصل شيء إلى الطرف السالب. الطريق مقطوع قبل أن يعود إلى البطارية، فالدائرة غير صالحة لإضاءة المصباح.",
+          fix: "الإصلاح: انقل أحد السلكين إلى الطرف السالب (−) للبطارية، ليعود المسار إليها." },
+        { m: "c4", lit: "c4_lit", name: "الحديقة", img: "site_park", on: true, ev: 2,
+          look: "الحديقة: في السلك فجوة، ووُضعت فيها ملعقة تلمس طرفيها. فكّر في المادة المصنوعة منها الملعقة.",
           hint: "تلميح: الملعقة مصنوعة من الفلز. هل الفلزات تسمح للكهرباء بالمرور؟",
-          why: "أحسنت! الملعقة من الفلز، والفلز موصل للكهرباء، فأغلقت الفجوة وأكملت المسار. لذلك يضيء المصباح.",
-        },
-        {
-          m: "c5",
-          name: "بيت سارة",
-          on: false,
-          ev: 4,
-          look: "بيت سارة: وضعت سارة مسطرة بين طرفي الفجوة. من أي مادة صُنعت المسطرة؟",
+          why: "الملعقة من الفلز، والفلز مادة موصلة للكهرباء، فأغلقت الفجوة وأكملت المسار. لذلك الدائرة صالحة لإضاءة المصباح." },
+        { m: "c5", name: "برج النور", img: "site_tower", on: false, ev: 3,
+          look: "برج النور: وُضعت مسطرة بين طرفي الفجوة. من أي مادة صُنعت المسطرة؟",
           hint: "تلميح: المسطرة مصنوعة من البلاستيك. هل البلاستيك يسمح للكهرباء بالمرور؟",
-          why: "أحسنت! المسطرة من البلاستيك، والبلاستيك عازل لا يسمح للكهرباء بالمرور، فبقيت الفجوة مفتوحة. لذلك لا يضيء المصباح.",
-        },
+          why: "المسطرة من البلاستيك، والبلاستيك مادة عازلة لا تسمح للكهرباء بالمرور، فبقيت الفجوة مفتوحة. لذلك الدائرة غير صالحة لإضاءة المصباح.",
+          fix: "الإصلاح: استبدل بالمسطرة جسمًا من مادة موصلة، مثل مشبك فلزي، أو صِل طرفي السلك." },
       ];
       const mv = document.getElementById("mv");
       const pose = (n) => BXR.pose(n);
@@ -356,20 +342,20 @@
       }
       function drawCity() {
         $("#city").innerHTML = ST.map((s, i) => {
-          const cls = ["house"];
+          const cls = ["house", "site"];
           if (i === cur && !done()) cls.push("cur");
-          if (res[i] && s.on) cls.push("on");
-          if (res[i] && !s.on) cls.push("half");
-          const ic = res[i] ? (s.on ? "💡" : "🔧") : "🏠";
-          return `<div class="${cls.join(" ")}"><span class="ic">${ic}</span>${i + 1}</div>`;
+          if (res[i]) cls.push("on"); // يضيء الموقع بعد فحصه والحكم عليه بالدليل
+          return `<div class="${cls.join(" ")}"><img src="img/journey/ui/${s.img}.png" alt=""><b>${i + 1}. ${s.name}${res[i] ? (s.on ? " ✅" : " 🔧") : ""}</b></div>`;
         }).join("");
         const first = res.filter((r) => r === "first").length;
         const n = res.filter((r) => r).length;
-        $("#score").textContent =
-          `تدرّبت على ${n} من 5 بيوت · من أول محاولة: ${first}`;
+        $("#score").textContent = `فحصت ${n} من 5 مواقع · من أول محاولة: ${first}`;
       }
       const done = () => res.every((r) => r);
 
+      function steps(k) {
+        $("#steps").innerHTML = ["افحص", "احكم", "برّر", "تحقّق"].map((t, n) => `<span class="${n < k ? "ok" : n === k ? "now" : ""}">${n + 1}. ${t}</span>`).join("");
+      }
       function station(i) {
         cur = i;
         tries = 0;
@@ -377,36 +363,47 @@
         const s = ST[i];
         setModel(s.m);
         $("#panel").innerHTML = `
-          <h2>🏠 ${i + 1}. ${s.name}</h2>
-          <h3>1) هل يضيء المصباح في هذه الدائرة؟</h3>
-          <div class="opts row" id="o1">
-            <button class="opt" data-on="1">💡 يضيء</button>
-            <button class="opt" data-on="0">⚫ لا يضيء</button>
+          <h2>🔍 ${i + 1}. ${s.name}</h2>
+          <div class="steps" id="steps"></div>
+          <p>${s.look}</p>
+          <div class="actions"><button class="btn" id="looked">🔍 فحصت الدائرة</button></div>
+          <div id="judge" class="hidden">
+            <h3>احكم: هل هذه الدائرة صالحة لإضاءة المصباح؟</h3>
+            <div class="opts row" id="o1">
+              <button class="opt" data-on="1">صالحة لإضاءة المصباح</button>
+              <button class="opt" data-on="0">غير صالحة لإضاءة المصباح</button>
+            </div>
           </div>
-          <h3>2) ما دليلك العلمي؟</h3>
-          <div class="opts" id="o2">${EV.map((e, k) => `<button class="opt" data-ev="${k}">${e}</button>`).join("")}</div>
+          <div id="prove" class="hidden">
+            <h3>برّر: ما دليلك العلمي؟</h3>
+            <div class="opts row" id="o2">${EV.map((e, k) => `<button class="opt" data-ev="${k}">${e}</button>`).join("")}</div>
+          </div>
           <div class="fb" id="fb"></div>
           <div class="actions">
-            <button class="btn" id="check">✔ تحقّق من حكمي</button>
-            <button class="btn alt" id="next" style="display:none">⬅ البيت التالي</button>
+            <button class="btn hidden" id="check">✔ تحقّق</button>
+            <button class="btn alt" id="next" style="display:none">⬅ الموقع التالي</button>
           </div>`;
+        steps(0);
+        $("#looked").onclick = () => { BXR.sfx("click"); $("#looked").disabled = true; $("#judge").classList.remove("hidden"); steps(1); };
         $("#o1").onclick = (e) => {
           const b = e.target.closest(".opt");
           if (!b || locked()) return;
           pick.on = b.dataset.on === "1";
           mark("#o1", b);
+          $("#prove").classList.remove("hidden"); steps(2);
         };
         $("#o2").onclick = (e) => {
           const b = e.target.closest(".opt");
           if (!b || locked()) return;
           pick.ev = +b.dataset.ev;
           mark("#o2", b);
+          $("#check").classList.remove("hidden"); steps(3);
         };
         $("#check").onclick = check;
         $("#next").onclick = next;
         drawCity();
         pose("point_left");
-        BXR.say(s.look, true, "city_s" + (i + 1) + "_look");
+        BXR.say(s.look, true, "insp_s" + (i + 1) + "_look");
       }
       const locked = () => $("#check").disabled;
       function mark(sel, b) {
@@ -421,7 +418,7 @@
           fb = $("#fb");
         if (pick.on === null || pick.ev === null) {
           fb.className = "fb bad";
-          fb.textContent = "اختر حكمك (يضيء أو لا يضيء)، ثم اختر دليلك.";
+          fb.textContent = "احكم على الدائرة أولًا، ثُمَّ اختر دليلك العلمي.";
           pose("think");
           BXR.say(fb.textContent, true, "city_choose");
           return;
@@ -433,10 +430,11 @@
           BXR.sfx("ok"); res[cur] = tries === 1 ? "first" : "later";
           if (s.lit) setModel(s.lit);
           fb.className = "fb good";
-          fb.textContent = (s.on ? "💡 " : "🔧 ") + s.why;
+          fb.innerHTML = `<img class="stamp" src="img/journey/ui/${s.on ? "stamp_approve" : "stamp_repair"}.png" alt="${s.on ? "ختم: معتمدة" : "ختم: تحتاج إصلاحًا"}">
+            <b>${s.on ? "معتمدة ✅" : "حكمك صحيح ودليلك صحيح: تحتاج إصلاحًا 🔧"}</b><br>${s.why}${s.fix ? "<br><b>" + s.fix + "</b>" : ""}`;
           finish();
           pose("celebrate");
-          BXR.say(s.why, true, "city_s" + (cur + 1) + "_why");
+          BXR.say(s.why, true, "insp_s" + (cur + 1) + "_why");
           return;
         }
         BXR.sfx("no");
@@ -462,7 +460,7 @@
           .classList.add("ok");
         document.querySelector(`#o2 [data-ev="${s.ev}"]`).classList.add("ok");
         fb.className = "fb bad";
-        fb.textContent = "لا بأس، نتعلّم معًا. " + s.why.replace("أحسنت! ", "");
+        fb.innerHTML = `<img class="stamp" src="img/journey/ui/${s.on ? "stamp_approve" : "stamp_repair"}.png" alt=""> لا بأس، نتعلّم معًا. ${s.why}${s.fix ? "<br><b>" + s.fix + "</b>" : ""}`;
         finish();
         BXR.sadThen();
         BXR.play("city_learn", fb.textContent);
@@ -488,14 +486,15 @@
         $("#stage").style.display = "none";
         const f = $("#final");
         f.style.display = "block";
-        f.innerHTML = `<img src="img/battoor/celebrate.png" alt="بطّور يحتفل" style="width:150px"><h2>عاد النور إلى بيوت المنامة!</h2>
-          <p>تدرّبت على الحكم على خمس دوائر بالدليل العلمي. أصبت من أول محاولة في ${first} من 5، وما احتجت فيه إلى تلميح تعلّمته الآن.</p>
+        f.innerHTML = `<img src="img/journey/ui/badge_inspector.png" alt="شارة مفتش الكهرباء" class="stamp" style="width:160px"><h2>عاد النور إلى المنامة! حصلت على شارة مفتش الكهرباء</h2>
+          <p>فحصت المواقع الخمسة، وحكمت على كل دائرة بالدليل العلمي. أصبت من أول محاولة في ${first} من 5، وما احتجت فيه إلى تلميح تعلّمته الآن. وأُضيفت الشارة إلى جواز الطاقة.</p>
           <p>بقي أن تثبت أنك مهندس المنامة: <b>تقويم فردي بخمس دوائر جديدة</b>، دون تلميحات.</p>
-          <div class="actions" style="justify-content:center"><a class="btn" href="w-goal-check.html">🏅 التقويم النهائي: شهادة مهندس المنامة</a><button class="btn alt" id="again">🔁 أتدرّب مرة أخرى</button></div>`;
+          <div class="actions" style="justify-content:center"><a class="btn" href="w-goal-check.html">🏅 القرار الأخير: التقويم النهائي</a><button class="btn alt" id="again">🔁 أتدرّب مرة أخرى</button></div>`;
         $("#again").onclick = () => { res.fill(null); f.style.display = "none"; $("#stage").style.display = ""; station(0); };
+        if (BXR.store.get().calm) document.body.classList.add("reduce");
         BXR.done("goal_city", { first }); // إنجاز حقيقي: أنهى الحكم على الدوائر الخمس
         pose("bulb"); BXR.sfx("star");
-        BXR.say("رائع! أعدت النور إلى بيوت المنامة. والآن، التقويم النهائي: خمس دوائر جديدة تحكم عليها وحدك.", true, "city_win2");
+        BXR.say("رائع يا مفتش الكهرباء! أعدت النور إلى المنامة. والآن القرار الأخير: خمس دوائر جديدة تحكم عليها وحدك.", true, "insp_win");
       }
 
       $("#go").onclick = () => {
