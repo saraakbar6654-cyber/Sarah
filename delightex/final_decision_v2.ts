@@ -21,7 +21,7 @@ const get = (n: string) => {
   return it;
 };
 const BOARD = new Vector3(0, 0, 0); // لوحات تقف أمام الطالب
-const MODEL = new Vector3(-90 * D, 0, 0); // مجسمات 3D تواجه الطالب
+const MODEL = new Vector3(0, 0, 0); // مجسمات 3D تواجه الطالب
 const put = (
   it: BaseItem,
   x: number,
@@ -58,7 +58,7 @@ for (let k = 0; k < 7; k++) {
   const w = k === 0 ? wall : wall.copy();
   put(w, cx, -9, 0, 6.5, BOARD);
   // منصة الوقوف الآمنة (أرضية زرقاء) وحدودها الذهبية
-  box(cx, -2.5, 0.01, 11, 9, 0.02, new Color(31, 63, 122));
+  box(cx, -2.5, 0.01, 11, 9, 0.02, new Color(70, 120, 190));
   box(cx, 1.9, 0.02, 11, 0.15, 0.03, new Color(255, 206, 74));
   // لوحة الإرشاد: أين أنا؟ ماذا أفعل؟ إلى أين بعدها؟
   put(
