@@ -255,6 +255,7 @@
       .tools button{all:unset;cursor:pointer;display:flex;align-items:center;gap:4px;padding:3px 10px 3px 4px;border-radius:999px;background:linear-gradient(#1d3aa6,#0d1f6b);border:2px solid #f5c542;color:#fff;font:800 14px Tajawal,sans-serif}
       .tools button:focus-visible{outline:3px solid #ffd54a}
       .tools img{width:34px;height:34px;object-fit:contain}
+      .tools model-viewer.ico3d{width:34px;height:34px;pointer-events:none;background:transparent;--poster-color:transparent}
       #slideM{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(10,4,30,.75);padding:12px}
       #slideM .sbox{width:min(96vw,1100px);background:#0d1f6b;border:4px solid #f5c542;border-radius:22px;padding:10px}
       #slideM .sview{aspect-ratio:16/9;overflow:auto;border-radius:14px;background:#000}
@@ -271,8 +272,8 @@
     </div>
     <main>
       <div class="tools" role="toolbar" aria-label="أدوات المهمة">
-        <button id="tGoal"><img src="img/journey/ui/icon_goal.png" alt="" />هدفي التعليمي</button>
-        <button id="tGuide"><img src="img/journey/ui/icon_guidance.png" alt="" />الإرشادات</button>
+        <button id="tGoal"><model-viewer class="ico3d" src="models/icons3d/icon_goal.glb" poster="img/journey/ui/icon_goal.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto" field-of-view="26deg"></model-viewer>هدفي التعليمي</button>
+        <button id="tGuide"><model-viewer class="ico3d" src="models/icons3d/icon_guidance.glb" poster="img/journey/ui/icon_guidance.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto" field-of-view="26deg"></model-viewer>الإرشادات</button>
         <button data-listen><img src="img/journey/ui/icon_speaker.png" alt="" />استمع إلى بطّور</button>
         <button id="tMute">🔊 إيقاف الصوت</button>
         <button id="tCalm">🐢 تقليل الحركة</button>
@@ -402,6 +403,13 @@
       // حركة تأرجح هادئة للمجسم (تتوقف مع «تقليل الحركة»)
       let swayT = 0;
       setInterval(() => { if (calmOn() || document.hidden) return; swayT += 0.05; sv.cameraOrbit = `${(Math.sin(swayT) * 28).toFixed(1)}deg 74deg auto`; }, 60);
+      // أيقونتا الهدف والإرشادات ثلاثيتا الأبعاد (TRELLIS): تتأرجحان، وتثبتان مع «تقليل الحركة»
+      setInterval(() => {
+        const ms = document.querySelectorAll("model-viewer.ico3d");
+        if (calmOn()) { ms.forEach((m) => (m.cameraOrbit = "0deg 80deg auto")); return; }
+        if (document.hidden) return;
+        ms.forEach((m, i) => (m.cameraOrbit = `${(Math.sin(swayT + i) * 40).toFixed(1)}deg 80deg auto`));
+      }, 60);
 
       $("#tCalm").onclick = () => { const st = BXR.store.get(); st.calm = !st.calm; BXR.store.set(st); applyCalm(); };
       tMute(); applyCalm();

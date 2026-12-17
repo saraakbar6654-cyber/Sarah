@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="shared.css" />
     <script src="lib/aframe-v1.5.0.min.js"></script>
     <script src="lib/mindar-image-aframe.prod.js"></script>
+    <script type="module" src="lib/model-viewer.min.js"></script>
     <style>
       html,
       body {
@@ -450,6 +451,8 @@
 #dock button:hover,#dock button:focus-visible{transform:scale(1.08)}
 #dock button:focus-visible{outline:3px solid #ffd54a;border-radius:12px}
 #dock img{width:50px;height:50px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+#dock model-viewer.ico3d{width:50px;height:50px;pointer-events:none;background:transparent;--poster-color:transparent;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+@media (max-width:620px){#dock model-viewer.ico3d{width:38px;height:38px}}
 #dock .ico{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:radial-gradient(circle at 35% 30%,#3d5fd0,#12207a);border:3px solid #f5c542;box-shadow:0 3px 6px rgba(0,0,0,.4)}
 .plate{display:block;margin-top:-6px;padding:3px 7px;min-width:64px;font:800 11.5px/1.25 Tajawal,sans-serif;color:#fff;background:linear-gradient(#1d3aa6,#0d1f6b);border:2px solid #f5c542;border-radius:999px;box-shadow:0 2px 0 #8a6a00;text-shadow:0 1px 0 #000}
 @media (max-width:620px){#dock{top:auto;bottom:8px;transform:none;left:50%;translate:-50% 0;flex-direction:row;background:rgba(10,4,40,.55);padding:4px 6px;border-radius:18px}#dock button{width:58px}#dock img,#dock .ico{width:38px;height:38px;font-size:22px}.plate{font-size:9.5px;min-width:0;padding:2px 4px}}
@@ -663,8 +666,8 @@
 
     <!-- منظومة الأيقونات الموحدة: كل زر صورة حقيقية مع لوحة اسم مكتوبة بالكود -->
     <nav id="dock" aria-label="أدوات الرحلة">
-      <button data-d="goal"><img src="img/journey/ui/icon_goal.png" alt="" /><span class="plate">هدفي التعليمي</span></button>
-      <button data-d="guide"><img src="img/journey/ui/icon_guidance.png" alt="" /><span class="plate">الإرشادات</span></button>
+      <button data-d="goal"><model-viewer class="ico3d" src="models/icons3d/icon_goal.glb" poster="img/journey/ui/icon_goal.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto" field-of-view="26deg"></model-viewer><span class="plate">هدفي التعليمي</span></button>
+      <button data-d="guide"><model-viewer class="ico3d" src="models/icons3d/icon_guidance.glb" poster="img/journey/ui/icon_guidance.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto" field-of-view="26deg"></model-viewer><span class="plate">الإرشادات</span></button>
       <button data-d="listen"><img src="img/journey/ui/icon_speaker.png" alt="" /><span class="plate">استمع إلى بطّور</span></button>
       <button data-d="passport"><img src="img/journey/ui/battery_big.png" alt="" /><span class="plate">جواز الطاقة</span></button>
       <button data-d="safety"><span class="ico" aria-hidden="true">🛡️</span><span class="plate">سلامتي أولًا</span></button>
@@ -1677,6 +1680,15 @@
       window.addEventListener("pageshow", (e) => { if (e.persisted && cur) { rebuild(cur); hud(); ENTER[cur](); } });
 
       if (st().calm) document.body.classList.add("reduce");
+      // أيقونات ثلاثية الأبعاد (TRELLIS): تتأرجح يمينًا ويسارًا، وتثبت مع «حركة أقل»
+      let icoT = 0;
+      setInterval(() => {
+        const ms = document.querySelectorAll("model-viewer.ico3d");
+        if (calm()) { ms.forEach((m) => (m.cameraOrbit = "0deg 80deg auto")); return; }
+        if (document.hidden) return;
+        icoT += 0.04;
+        ms.forEach((m, i) => (m.cameraOrbit = `${(Math.sin(icoT + i) * 40).toFixed(1)}deg 80deg auto`));
+      }, 60);
       document.fonts && document.fonts.load('800 40px "Baloo Bhaijaan 2"');
       introScreen();
     </script>
