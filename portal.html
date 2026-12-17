@@ -1342,7 +1342,9 @@
           <p>خمس دوائر جديدة تحكم عليها وحدك وتختار دليلك. الهدف: 4 من 5 على الأقل.</p>
           ${d && !d.ok ? `<p class="state">حكمت على ${d.score} من 5. راجع ما تحتاجه مع معلمتك، ثُمَّ أعد المحاولة.</p>` : ""}
           <p class="note">لا يعمل مساعد بطّور أثناء التقويم.</p>
-          <div class="row"><a class="pill big" href="w-goal-check.html">▶ ابدأ التقويم النهائي</a><button class="pill" onclick="info()">إغلاق</button></div>`);
+          <div class="row"><a class="pill big" href="${DELIGHTEX_URL}" target="_blank" rel="noopener">▶ ادخل غرفة القيادة (Delightex)</a><button class="pill" onclick="openSlide(15, DELIGHTEX_URL)">📋 الإرشادات</button><button class="pill" onclick="info()">إغلاق</button></div>
+          <p class="note">بعد أن تنهي غرفة القيادة، تسجّل معلمتك نتيجتك هنا من لوحتها، لأن Delightex لا يرسلها إلى البوابة.</p>
+          <p class="note">إن تعذّر فتح Delightex على جهازك: <a href="w-goal-check.html">النسخة البديلة من القرار الأخير</a>.</p>`);
       }
       function showCert() {
         const d = (st().done || {}).goal_check;
@@ -1509,7 +1511,7 @@
           ["ملتقى طاقة بطّور", d.meeting ? "✅ (تأكيد المعلمة)" : "—"],
           ["المحتوى المشترك «هيا نتعلم»", `${CONCEPTS.filter((c) => s.learn && s.learn[c.id]).length} من ${CONCEPTS.length}`],
           ["شارة مفتش الكهرباء", yes(d.goal_city)],
-          ["القرار الأخير", d.goal_check ? (d.goal_check.ok ? "✅ اجتاز" : "🔁 محاولة مسجّلة") : "—"],
+          ["القرار الأخير (Delightex)", d.goal_check ? `${d.goal_check.ok ? "✅ حقق الهدف" : "🔁 محاولة مسجّلة"} · ${d.goal_check.score} من 5${d.goal_check.by === "teacher" ? " (تسجيل المعلمة)" : ""}` : "—"],
           ["شهادة مهندس المنامة", d.goal_check && d.goal_check.ok ? "📜 مستحقة" : "—"],
         ];
         $("#passBody").innerHTML = `<h2>🔋 جواز الطاقة</h2>
@@ -1522,6 +1524,8 @@
       /* ============ ملتقى طاقة بطّور (Assemblr Studio) ============ */
       // يُوضع هنا رابط الملتقى بعد نشره في Assemblr Studio. لا يُعدّ فتحه إنجازًا؛ تؤكده المعلمة من لوحتها.
       const ASSEMBLR_URL = "";
+      // التقويم النهائي المستقل المعتمد: «القرار الأخير» في Delightex (w-goal-check.html بديل فقط)
+      const DELIGHTEX_URL = "https://edu.delightex.com/YVT-UNW";
       function meeting() {
         pose("celebrate");
         say("أحسنت يا بطل! لقد أتممت رحلتك في عالمك. تختلف عوالمنا، لكن معرفتنا تجتمع لتحقيق هدف واحد. والآن حان الوقت لنتعلم معًا ونستعد لإعادة النور إلى المنامة.", "j_meeting");
@@ -1638,12 +1642,14 @@
           <p>مسار داعم إضافي عند الحاجة التربوية:</p>
           <div class="row">${[0, 1, 2, 3].map((k) => `<button class="pill ${s.support === k || (!s.support && !k) ? "big" : ""}" data-sup="${k}">${k ? WORLDS[k].icon + " " + WORLDS[k].name : "بلا مسار داعم"}</button>`).join("")}</div>
           <div class="row"><button class="pill" id="tMeet">${s.done && s.done.meeting ? "✔ حضر ملتقى طاقة بطّور" : "تأكيد حضور ملتقى طاقة بطّور"}</button></div>
+          <div class="row">القرار الأخير (Delightex): <select id="tDx">${["—", 0, 1, 2, 3, 4, 5].map((v) => `<option ${s.done && s.done.goal_check && s.done.goal_check.score === v ? "selected" : ""}>${v}</option>`).join("")}</select> من 5 <button class="pill" id="tDxOk">تسجيل النتيجة</button></div>
           <div class="row"><button class="pill" id="tU7">${s.unlock7 ? "✔ محطة المعرفة مفتوحة" : "افتحي محطة المعرفة"}</button>
           <button class="pill" id="tReset">مسح تقدم هذا الجهاز</button></div>
           <p class="note">التوجيه لا يغيّر درجة التلميذ ولا عالمه الأصلي، ويُحفظ على هذا الجهاز فقط.</p>
           <div class="row"><button class="pill" onclick="teacher.style.display='none'">إغلاق</button></div>`;
         $("#tBody").querySelectorAll("[data-sup]").forEach((b) => (b.onclick = () => { save((x) => (x.support = +b.dataset.sup || undefined)); teacherPanel(); }));
         $("#tMeet").onclick = () => { save((x) => { x.done = x.done || {}; x.done.meeting = x.done.meeting ? undefined : { t: Date.now(), by: "teacher" }; }); teacherPanel(); };
+        $("#tDxOk").onclick = () => { const v = $("#tDx").value; save((x) => { x.done = x.done || {}; x.done.goal_check = v === "—" ? undefined : { ok: +v >= 4, score: +v, by: "teacher", src: "delightex", at: Date.now() }; }); teacherPanel(); };
         $("#tU7").onclick = () => { save((x) => (x.unlock7 = !x.unlock7)); teacherPanel(); };
         $("#tReset").onclick = () => { if (confirm("مسح تقدم هذا الجهاز؟")) { BXR.store.set({}); location.href = "portal.html"; } };
       }
