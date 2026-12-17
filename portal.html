@@ -712,32 +712,32 @@
       /* ============ البيانات ============ */
       const WORLDS = {
         1: { name: "بيتي المضيء", icon: "🏡", col: "#2bb673", glow: "#7dff8a", badge: "مستكشف الكهرباء", model: "models/portal/house.glb",
-          hello: "مرحبًا بك في بيتي المضيء! اتبع مسار الطاقة، وابدأ بالمهمة المضيئة." },
+          hello: "أهلًا بك في عالمي المضيء! سنكتشف الأجهزة الكهربائية في المنزل، ونتعرف إلى أسرار الكهرباء، ونلعب ونتعلم معًا. هيا نبدأ جولتنا!" },
         2: { name: "مختبر الدوائر", icon: "🔬", col: "#1ea5d6", glow: "#7fe8ff", badge: "محقق الدوائر", model: "models/portal/lab.glb",
-          hello: "أهلًا بك في مختبر الدوائر! سنتوقع ونجرب ونفسر، محطة بعد محطة." },
+          hello: "مرحبًا يا باحث الكهرباء! في هذا المختبر سنتوقع ونجرب ونلاحظ، ونكتشف لماذا يضيء المصباح أحيانًا ولا يضيء أحيانًا أخرى." },
         3: { name: "المهندس الصغير", icon: "🛠️", col: "#7b4fd6", glow: "#d6b8ff", badge: "المهندس المبدع", model: "models/portal/corniche.glb",
-          hello: "مرحبًا يا مهندس! كورنيش المنامة ينتظر قرارك الهندسي." },
+          hello: "أهلًا بك يا مهندس المنامة! لدينا تحدٍّ هندسي جديد. سنستكشف مصابيح الكورنيش، ونقارن بين طرق التوصيل، ونختار الحل المناسب ونبرره." },
       };
       // كل مهمة تفتح النشاط الحالي نفسه، ويسجّل النشاط إنجازها عند نهايته الفعلية
       const TASKS = {
         1: [
-          { id: "w1_tour", ic: "🏠", ph: "tour", t: "الجولة الافتراضية", tech: ["360°", "A-Frame"], how: "تجوّل في غرف البيت الأربع، وابحث عن الخطر، واختر التصرف الآمن.", go: "ابدأ الجولة", url: "w1-tour.html" },
-          { id: "w1_cube", ic: "🎲", ph: "cube", t: "مكعب بطّور السحري", tech: ["WebAR", "MindAR"], how: "أمسك مكعب بطّور، ووجّه الكاميرا إليه، وأرِ بطّور الجزء الذي يطلبه.", go: "اكتشف أسرار المكعب", url: "w1-cube.html" },
-          { id: "w1_play", ic: "🧸", ph: "toys", t: "غرفة ألعاب بطّور", tech: ["3D", "A-Frame"], how: "شاهد بطّور أولًا، ثُمَّ جرّب بنفسك: صنّف الأجهزة، وأصلح اللعبة، وحدّد المواد.", go: "هيا نتدرب", url: "w1-play.html" },
-          { id: "w1_check", ic: "📝", ph: "check", t: "أتحقق من تعلمي", tech: ["تقويم المسار"], how: "موقف سلمان ومصباح المكتب والسلك المكشوف. يقيس تمييز مصدر الكهرباء والتصرف الآمن.", go: "أتحقق من تعلمي", url: "w1-check.html", check: true },
+          { id: "w1_tour", lb: "استكشف المنزل", ic: "🏠", ph: "tour", t: "الجولة الافتراضية", tech: ["360°", "A-Frame"], how: "تجوّل في غرف البيت الأربع، وابحث عن الخطر، واختر التصرف الآمن.", go: "ابدأ الجولة", url: "w1-tour.html" },
+          { id: "w1_cube", lb: "اكتشف أسرار المكعب", ic: "🎲", ph: "cube", t: "مكعب بطّور السحري", tech: ["WebAR", "MindAR"], how: "أمسك مكعب بطّور، ووجّه الكاميرا إليه، وأرِ بطّور الجزء الذي يطلبه.", go: "اكتشف أسرار المكعب", url: "w1-cube.html" },
+          { id: "w1_play", lb: "تعلّم والعب", ic: "🧸", ph: "toys", t: "غرفة ألعاب بطّور", tech: ["3D", "A-Frame"], how: "شاهد بطّور أولًا، ثُمَّ جرّب بنفسك: صنّف الأجهزة، وأصلح اللعبة، وحدّد المواد.", go: "هيا نتدرب", url: "w1-play.html" },
+          { id: "w1_check", lb: "تقويم عالمي", ic: "📝", ph: "check", t: "أتحقق من تعلمي", tech: ["تقويم المسار"], how: "موقف سلمان ومصباح المكتب والسلك المكشوف. يقيس تمييز مصدر الكهرباء والتصرف الآمن.", go: "أتحقق من تعلمي", url: "w1-check.html", check: true },
         ],
         2: [
-          { id: "w2_t1", ic: "🔮", ph: "predict", t: "طاولة التوقع", tech: ["مختبر افتراضي"], how: "توقّع أي الدوائر تضيء، ثُمَّ جرّب كل دائرة، ولاحظ، وفسّر.", go: "ابدأ المحطة", url: "w2-lab.html#t1" },
-          { id: "w2_t2", ic: "✂️", ph: "gap", t: "طاولة الفجوة", tech: ["مختبر افتراضي"], how: "افصل الوصلة بنفسك وصلها، وتوقّع قبل كل تجربة: ماذا يحدث للمصباح؟", go: "ابدأ المحطة", url: "w2-lab.html#t2" },
-          { id: "w2_t3", ic: "🧺", ph: "baskets", t: "سلال المواد", tech: ["مختبر افتراضي"], how: "ضع كل شيء في سلة مادته، ثُمَّ اكتشف مادتي المفك.", go: "ابدأ المحطة", url: "w2-lab.html#t3" },
-          { id: "w2_check", ic: "📝", ph: "check", t: "أتحقق من تعلمي", tech: ["تقويم المسار"], how: "دائرة حمد التي فيها فجوة. يقيس الحكم على إضاءة المصباح وتفسير السبب.", go: "أتحقق من تعلمي", url: "w2-lab.html#t4", check: true },
+          { id: "w2_t1", lb: "توقّع وجرّب", ic: "🔮", ph: "predict", t: "طاولة التوقع", tech: ["مختبر افتراضي"], how: "توقّع أي الدوائر تضيء، ثُمَّ جرّب كل دائرة، ولاحظ، وفسّر.", go: "ابدأ المحطة", url: "w2-lab.html#t1" },
+          { id: "w2_t2", lb: "اكتشف سر الفجوة", ic: "✂️", ph: "gap", t: "طاولة الفجوة", tech: ["مختبر افتراضي"], how: "افصل الوصلة بنفسك وصلها، وتوقّع قبل كل تجربة: ماذا يحدث للمصباح؟", go: "ابدأ المحطة", url: "w2-lab.html#t2" },
+          { id: "w2_t3", lb: "صنّف المواد", ic: "🧺", ph: "baskets", t: "سلال المواد", tech: ["مختبر افتراضي"], how: "ضع كل شيء في سلة مادته، ثُمَّ اكتشف مادتي المفك.", go: "ابدأ المحطة", url: "w2-lab.html#t3" },
+          { id: "w2_check", lb: "تقويم عالمي", ic: "📝", ph: "check", t: "أتحقق من تعلمي", tech: ["تقويم المسار"], how: "دائرة حمد التي فيها فجوة. يقيس الحكم على إضاءة المصباح وتفسير السبب.", go: "أتحقق من تعلمي", url: "w2-lab.html#t4", check: true },
         ],
         3: [
-          { id: "w3_explore", ic: "🌊", ph: "vr", t: "استكشف الكورنيش", tech: ["VR", "WebXR", "A-Frame"], how: "ادخل الكورنيش بالواقع الافتراضي، وتتبّع أسلاك الصفين، وسجّل توقّعك.", go: "ابدأ الاستكشاف", url: "w3-corniche.html#s1" },
-          { id: "w3_try", ic: "⚡", ph: "sp", t: "جرّب واكتشف", tech: ["VR", "WebXR"], how: "عطّل عمودًا في صف التوالي وآخر في صف التوازي، وقارن ما يحدث.", go: "ابدأ التجربة", url: "w3-corniche.html#s2" },
-          { id: "w3_design", ic: "🛠️", ph: "bag", t: "صمّم دائرتك", tech: ["محاكاة PhET"], how: "ابنِ دائرتين بنفسك في محاكاة PhET بالعربية، وعطّل مصباحًا في كل واحدة.", go: "افتح المحاكاة", url: "w3-corniche.html#s3" },
-          { id: "w3_decide", ic: "🏗️", ph: "blueprint", t: "اتخذ قرارك الهندسي", tech: ["قرار هندسي"], how: "فسّر ما حدث، ثُمَّ اختر طريقة التوصيل وبرّرها بدليل علمي.", go: "أتخذ قراري", url: "w3-corniche.html#s4" },
-          { id: "w3_check", ic: "📝", ph: "check", t: "أتحقق من تعلمي", tech: ["تقويم المسار"], how: "إنارة حديقة عامة بأربعة مصابيح. يقيس اختيار طريقة التوصيل المناسبة وتبريرها.", go: "أتحقق من تعلمي", url: "w3-corniche.html#s6", check: true },
+          { id: "w3_explore", lb: "استكشف الكورنيش", ic: "🌊", ph: "vr", t: "استكشف الكورنيش", tech: ["VR", "WebXR", "A-Frame"], how: "ادخل الكورنيش بالواقع الافتراضي، وتتبّع أسلاك الصفين، وسجّل توقّعك.", go: "ابدأ الاستكشاف", url: "w3-corniche.html#s1" },
+          { id: "w3_try", lb: "جرّب وقارن", ic: "⚡", ph: "sp", t: "جرّب واكتشف", tech: ["VR", "WebXR"], how: "عطّل عمودًا في صف التوالي وآخر في صف التوازي، وقارن ما يحدث.", go: "ابدأ التجربة", url: "w3-corniche.html#s2" },
+          { id: "w3_design", lb: "صمّم دائرتك", ic: "🛠️", ph: "bag", t: "صمّم دائرتك", tech: ["محاكاة PhET"], how: "ابنِ دائرتين بنفسك في محاكاة PhET بالعربية، وعطّل مصباحًا في كل واحدة.", go: "افتح المحاكاة", url: "w3-corniche.html#s3" },
+          { id: "w3_decide", lb: "اتخذ قرارك الهندسي", ic: "🏗️", ph: "blueprint", t: "اتخذ قرارك الهندسي", tech: ["قرار هندسي"], how: "فسّر ما حدث، ثُمَّ اختر طريقة التوصيل وبرّرها بدليل علمي.", go: "أتخذ قراري", url: "w3-corniche.html#s4" },
+          { id: "w3_check", lb: "تقويم عالمي", ic: "📝", ph: "check", t: "أتحقق من تعلمي", tech: ["تقويم المسار"], how: "إنارة حديقة عامة بأربعة مصابيح. يقيس اختيار طريقة التوصيل المناسبة وتبريرها.", go: "أتحقق من تعلمي", url: "w3-corniche.html#s6", check: true },
         ],
       };
       const CONCEPTS = [
@@ -790,6 +790,8 @@
         if (!S.world) S = Object.assign(S, { world: w, done: S.done || {}, via: "link" });
         if (S.world === w || S.support === w) S.scene = 3 + w;
       }
+      // رابط العودة من ملتقى طاقة بطّور (Assemblr): يكمل من محطة «هيا نتعلم» إن كان للتلميذ عالم
+      if (Q.has("learn") && S.world) S.scene = 7;
       S.done = S.done || {};
       S.learn = S.learn || {};
       BXR.store.set(S);
@@ -943,9 +945,10 @@
         }
         return g;
       }
-      function battoor(attrs, parent, h = 0.24) {
+      function battoor(attrs, parent, h = 0.24, src) {
         const g = el("a-entity", attrs, parent);
-        model("models/battoor.glb", h, { animation: "property: position; from: 0 0 0; to: 0 0.015 0; dir: alternate; loop: true; dur: 900; easing: easeInOutSine" }, g);
+        // شخصيات SF3D تواجه الخلف افتراضيًا: ندوّرها 180 درجة
+        model(src || "models/battoor.glb", h, { rotation: src ? "0 180 0" : "0 0 0", animation: "property: position; from: 0 0 0; to: 0 0.015 0; dir: alternate; loop: true; dur: 900; easing: easeInOutSine" }, g);
         // «بطّور يرشدني»: لمسة على بطّور تفتح إرشادات المشهد الحالي
         const hit = el("a-cylinder", { radius: h * 0.32, height: h, position: `0 ${h / 2} 0`, material: "opacity: 0; transparent: true", class: "clickable" }, g);
         hit.onTap = () => { g.setAttribute("animation__hi", { property: "rotation", from: "0 0 0", to: "0 360 0", dur: T(700), easing: "easeOutCubic" }); guideHere(); };
@@ -1177,7 +1180,22 @@
         const w = n - 3, W = WORLDS[w], list = TASKS[w];
         disc(W.col, 0.44, { position: "0 0.005 0", material: GLOSS(W.col, "opacity: 0.55; transparent: true") }, g);
         model(W.model, 0.34, { position: "0 0.01 -0.17" }, g, true);
-        G["bt" + n] = battoor({ position: "-0.3 0.01 -0.12", rotation: "0 35 0" }, g, 0.18);
+        // بطّور بزيّ كل عالم: الأصلي في بيتي المضيء، ومعطف المختبر، وخوذة المهندس
+        G["bt" + n] = battoor({ position: "-0.3 0.01 -0.12", rotation: "0 35 0" }, g, 0.18, { 1: null, 2: "models/icons3d/battoor_lab.glb", 3: "models/icons3d/battoor_engineer.glb" }[w]);
+        // شارة العالم: تنتظر التلميذ، وتدور وتتوهج بعد استحقاقها
+        const earned = worldDone(w);
+        const bdg = el("a-entity", { position: "0.2 0.01 0.3" }, g);
+        model(`models/icons3d/${{ 1: "badge_explorer", 2: "badge_detective", 3: "badge_engineer" }[w]}.glb`, earned ? 0.11 : 0.08,
+          earned && !calm() ? { animation: "property: rotation; to: 0 360 0; loop: true; dur: 5000; easing: linear" } : {}, bdg);
+        label(earned ? `شارة ${W.badge} ✔` : "شارتك تنتظرك", earned ? "#2bb673" : W.col, 0.18, { position: "0 0.16 0" }, bdg);
+        if (earned) sparks(bdg, "#ffd54a", 8, 0.07, 0.06);
+        if (w === 1) model("models/icons3d/battery_big.glb", 0.09, { position: "-0.36 0.01 0.1", rotation: "0 20 0" }, g);
+        if (w === 3)
+          // مصابيح شوارع الكورنيش (مجسمات هندسية بسيطة)
+          [-0.12, 0, 0.12].forEach((x) => {
+            el("a-cylinder", { radius: 0.004, height: 0.13, position: `${x} 0.075 -0.36`, material: GLOSS("#4b4f66") }, g);
+            el("a-sphere", { radius: 0.014, position: `${x} 0.145 -0.36`, material: earned ? GLOW("#fff3a6", "#ffd54a") : "color: #d6b8ff" }, g);
+          });
         const n0 = list.length;
         const pts = list.map((t, i) => {
           const a = Math.PI * (0.92 - (0.84 * i) / Math.max(1, n0 - 1));
@@ -1194,7 +1212,7 @@
           const body = asset(key, 0.1, tmp, { position: "0 0.02 0" }, ic);
           if (state === "cur" || state === "review" || state === "retry")
             body.setAttribute("animation__b", "property: position; from: 0 0.02 0; to: 0 0.05 0; dir: alternate; loop: true; dur: 700; easing: easeInOutSine");
-          label(t.check ? `أتحقق من تعلمي${state === "done" ? " ✔" : ""}` : `${i + 1}. ${t.t}${state === "done" ? " ✔" : ""}`, state === "done" ? "#2bb673" : t.check ? "#c48a00" : W.col, 0.2, { position: "0 0.17 0" }, ic);
+          label(`${t.check ? "" : i + 1 + ". "}${t.lb || t.t}${state === "done" ? " ✔" : ""}`, state === "done" ? "#2bb673" : t.check ? "#c48a00" : W.col, 0.2, { position: "0 0.17 0" }, ic);
           const hit = el("a-cylinder", { radius: 0.07, height: 0.16, position: "0 0.08 0", material: "opacity: 0; transparent: true", class: "clickable" }, ic);
           hit.onTap = () => tapTask(w, i, ic);
           G["icons" + n].push(ic);
@@ -1233,6 +1251,11 @@
           pose("think");
           say("هذه المهمة تنتظرك. أكمل المهمة المضيئة قبلها أولًا، فمسار الطاقة يضيء مهمة بعد مهمة.", "j_wait");
         }
+        if (state !== "wait" && !t._info) {
+          const sl = TASK_SLIDE[t.id] || (SUB[t.id] ? t.id : 0);
+          if (sl) { G.lastTask = [w, i]; openSlide(sl, t.url); say(`${t.lb || t.t}: اقرأ الإرشادات، ثُمَّ اضغط «ابدأ النشاط».`, null); return; }
+        }
+        t._info = false;
         const stTxt = { done: "✅ اكتملت، ويمكنك مراجعتها متى شئت", cur: "⭐ مهمتك الآن", wait: "⏳ تنتظرك بعد المهمة السابقة", review: "🔁 راجعها، ثُمَّ أعد التحقق", retry: "🔁 أعد التحقق بعد المراجعة" }[state];
         info(`<div class="num">المهمة ${i + 1} من ${TASKS[w].length} · ${WORLDS[w].name}</div>
           <h2>${t.ic} ${t.t}</h2>
@@ -1241,7 +1264,7 @@
           <div class="state">${stTxt}</div>
           ${t.check ? `<div class="state"><b>📋 إرشادات التقويم</b><br>• أجب وحدك، ولا توجد تلميحات.<br>• تُسجَّل إجابتك الأولى.<br>• بعد الإجابة تظهر تغذية راجعة تشرح السبب.<br>• هذا تقويم مسارك، وهو منفصل عن «القرار الأخير».</div>` : ""}
           <p class="note">يُسجَّل الإنجاز تلقائيًا عند نهاية النشاط نفسه، لا عند فتح الرابط.</p>
-          <div class="row">${state === "wait" ? "" : `<a class="pill big" href="${t.url}">▶ ${t.go}</a>`}${TASK_SLIDE[t.id] ? `<button class="pill" onclick="openSlide(${TASK_SLIDE[t.id]}, '${state === "wait" ? "" : t.url}')">📋 الإرشادات</button>` : ""}<button class="pill" onclick="info()">إغلاق</button></div>`);
+          <div class="row">${state === "wait" ? "" : `<a class="pill big" href="${t.url}">▶ ${t.go}</a>`}${TASK_SLIDE[t.id] || SUB[t.id] ? `<button class="pill" onclick="openSlide(${TASK_SLIDE[t.id] || `'${t.id}'`}, '${state === "wait" ? "" : t.url}')">📋 الإرشادات</button>` : ""}<button class="pill" onclick="info()">إغلاق</button></div>`);
       }
 
       /* ============ المشهد 7: محطة المعرفة ============ */
@@ -1397,10 +1420,40 @@
       // الشريحة الإرشادية لكل مشهد
       const SCENE_SLIDE = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 9, 6: 10, 7: 13, 8: 14, 9: 15 };
       const TASK_SLIDE = { w1_tour: 6, w1_cube: 7, w1_play: 8, w3_design: 11 };
+      // تعليمات فرعية فوق القالب الفارغ (slide_template): النص يُرسم برمجيًا فيسهل تعديله
+      const CHECK_ROWS = ["استمع إلى الموقف، أو اقرأه جيدًا", "لاحظ تفاصيل الصورة والدائرة", "اختر إجابتك وحدك دون تلميحات", "تُسجَّل إجابتك الأولى، ثُمَّ تقرأ السبب"];
+      const SUB = {
+        w1_check: { t: "تقويم عالمي: بيتي المضيء", rows: CHECK_ROWS },
+        w2_t1: { t: "طاولة التوقع", rows: ["استمع إلى سؤال بطّور عن كل دائرة", "لاحظ البطارية والأسلاك والمصباح", "توقّع: هل يضيء؟ ثُمَّ جرّب الدائرة", "فسّر: لماذا أضاء أو لم يُضِئ؟"] },
+        w2_t2: { t: "طاولة الفجوة", rows: ["استمع إلى إرشادات بطّور", "تتبّع مسار التيار وابحث عن الفجوة", "افصل الوصلة وصِلها بنفسك", "فسّر: المسار المكتمل يضيء المصباح"] },
+        w2_t3: { t: "سلال المواد", rows: ["استمع إلى اسم كل شيء", "لاحظ مادته: معدن، بلاستيك، خشب...", "المس الشيء وضعه في سلة مادته", "اكتشف: أي المواد توصل الكهرباء؟"] },
+        w2_check: { t: "تقويم عالمي: مختبر الدوائر", rows: CHECK_ROWS },
+        w3_explore: { t: "استكشف الكورنيش", rows: ["استمع إلى مهمة مهندس المنامة", "تتبّع أسلاك صفَّي المصابيح", "المس كل صف وسجّل توقّعك", "فكّر: ماذا يحدث إن تعطّل مصباح؟"] },
+        w3_try: { t: "جرّب وقارن", rows: ["استمع إلى إرشادات التجربة", "لاحظ صف التوالي وصف التوازي", "عطّل مصباحًا في كل صف", "قارن: أي الصفين بقي مضيئًا؟ ولماذا؟"] },
+        w3_decide: { t: "اتخذ قرارك الهندسي", rows: ["استمع إلى التحدي الهندسي", "راجع ما لاحظته في التجربة والمحاكاة", "اختر طريقة التوصيل واختبر تصميمك", "برّر قرارك بدليل علمي، ثُمَّ اعتمده"] },
+        w3_check: { t: "تقويم عالمي: المهندس الصغير", rows: CHECK_ROWS },
+      };
+      const tplImg = new Image();
+      tplImg.src = "img/journey/slides/slide_template.jpg";
+      function subSlideSrc(d) {
+        const c = document.createElement("canvas");
+        c.width = 1600; c.height = 900;
+        const g = c.getContext("2d");
+        g.drawImage(tplImg, 0, 0, 1600, 900);
+        g.fillStyle = "#1b2b8a"; g.textAlign = "right"; g.textBaseline = "middle"; g.direction = "rtl";
+        [283, 446, 612, 772].forEach((y, i) => {
+          let sz = 50;
+          g.font = `800 ${sz}px "Baloo Bhaijaan 2", Tajawal, sans-serif`;
+          while (g.measureText(d.rows[i]).width > 610 && sz > 28) { sz -= 2; g.font = `800 ${sz}px "Baloo Bhaijaan 2", Tajawal, sans-serif`; }
+          g.fillText(d.rows[i], 1395, y + 4);
+        });
+        return c.toDataURL("image/jpeg", 0.9);
+      }
+      const slideData = (n) => (typeof n === "string" ? SUB[n] && { t: SUB[n].t, a: `إرشادات «${SUB[n].t}»: ${SUB[n].rows.map((r, i) => i + 1 + ". " + r).join(" ")}` } : SLIDES[n]);
       const slStack = [];
       let slNow = 0;
       function openSlide(n, startUrl, fromBack) {
-        const d = SLIDES[n];
+        const d = slideData(n);
         if (!d) return;
         if (slNow && !fromBack && slNow !== n) slStack.push([slNow, $("#slStart").dataset.u || ""]);
         slNow = n;
@@ -1408,7 +1461,10 @@
         $("#slT").textContent = d.t;
         const img = $("#slImg");
         img.alt = d.a;
-        img.src = n === 12 ? "img/journey/slides/slide_template.jpg" : `img/journey/slides/slide_${id}.jpg`;
+        if (typeof n === "string") {
+          const put = () => (img.src = subSlideSrc(SUB[n]));
+          tplImg.complete ? put() : (tplImg.onload = put);
+        } else img.src = n === 12 ? "img/journey/slides/slide_template.jpg" : `img/journey/slides/slide_${id}.jpg`;
         $("#slAlt").textContent = d.a;
         $("#slView").classList.remove("zoom");
         $("#slZoom").textContent = "🔍 تكبير";
@@ -1428,7 +1484,7 @@
       function closeSlide() { stopAudio(); $("#slideM").style.display = "none"; slNow = 0; slStack.length = 0; }
       $("#slClose").onclick = closeSlide;
       $("#slStop").onclick = stopAudio;
-      $("#slListen").onclick = () => { stopAudio(); say(SLIDES[slNow].a, "slide_" + String(slNow).padStart(2, "0")); };
+      $("#slListen").onclick = () => { stopAudio(); say(slideData(slNow).a, typeof slNow === "string" ? null : "slide_" + String(slNow).padStart(2, "0")); };
       $("#slZoom").onclick = () => { const v = $("#slView"); v.classList.toggle("zoom"); $("#slZoom").textContent = v.classList.contains("zoom") ? "🔎 تصغير" : "🔍 تكبير"; };
       $("#slImg").onclick = () => $("#slZoom").click();
       $("#slBack").onclick = () => { stopAudio(); const p = slStack.pop(); if (p) openSlide(p[0], p[1], true); };
