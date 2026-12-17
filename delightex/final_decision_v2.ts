@@ -39,11 +39,28 @@ const put = (
 const show = (it: BaseItem, v: boolean) => {
   if (it) it.active = v;
 };
+// أصوات مرفوعة إلى المشروع (معرّفات الملفات في Delightex)
+const SND: { [k: string]: string } = {
+  "dx_welcome.mp3": "r3/4XjV754ZDMXTZL8t3QBL914RYk0tOO2r6XbleqhhLPs",
+  "dx_case1.mp3": "r3/8pAAAz4MiHJbhQPI9t4iHBqv678ssGWXjW9B6Y5EgKl",
+  "dx_case2.mp3": "r3/93vEylrOJWcM9f8BbGzHBbjJAw3ZNXVVfJ2i98T1LBI",
+  "dx_case3.mp3": "r3/2BOPJQom8A6CLWe2qhTjVU0nbSd3O4YSI3b1yAD0XDS",
+  "dx_case4.mp3": "r3/c0j5lm9WkDSG1fpcqDhY0XCEXAdwSjf7Y4Wdy3HUgUH",
+  "dx_case5.mp3": "r3/MrnqzP3qd4rMUtsfTmpMCBf2oGLp31SxLgamzneihA",
+  "dx_evidence.mp3": "r3/DUlP1Cb0gGOJowbqf54UH8dhLolhXuMxBlaqeGELvhz",
+  "dx_next.mp3": "r3/HeSdp0L5o1WbWqRKRImmvH9Cue4I2NMpKFZgg9Hy6I7",
+  "dx_results.mp3": "r3/6Za2pK8llZMRGFf43YrWNLaqItZFJb0dxcoendKl2ag",
+};
+const loaded: { [k: string]: Sound } = {};
+for (const k in SND) loaded[k] = Sound.load(SND[k]);
+let voice: Sound | null = null;
 const sound = (n: string) => {
-  const s = Scene.getItem(n) as SoundItem;
-  if (s) {
-    s.play();
-  }
+  const s = loaded[n];
+  if (!s) return;
+  if (voice && voice !== s && voice.isPlaying()) voice.stop();
+  voice = s;
+  s.volume = 1;
+  s.play();
 };
 const box = (x: number, y: number, z: number, w: number, l: number, h: number, c: Color) => {
   const b = Scene.createCuboid(new Vector3(x, y, z - h / 2)); b.width = w; b.length = l; b.height = h; b.color = c; return b; // z = سطح المنصة
@@ -287,13 +304,7 @@ slot.input.onClick(() => submit());
 lSubmit.input.onClick(() => submit());
 arrow.input.onClick(() => go());
 
-// موسيقى خلفية هادئة
-const amb = Scene.getItem("dx_ambient.mp3") as SoundItem;
-if (amb) {
-  amb.looping = true;
-  amb.volume = 0.25;
-  amb.play();
-}
+// الموسيقى الخلفية الهادئة مضبوطة كصوت خلفية للمشهد في Delightex (dx_ambient.mp3)
 
 // البداية: نضع التلميذ على نقطة الوقوف الآمنة في المشهد الأول
 if (cam) cam.transform.position = new Vector3(0, 4, 1.7);
