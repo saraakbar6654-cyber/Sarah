@@ -4,7 +4,6 @@
 // المشاهد: 1 الاستقبال، 2–6 الدوائر الخمس، 7 منصة النتائج. كل مشهد محطة مستقلة بينها مسافة آمنة 16 م.
 
 const D = Math.PI / 180;
-const GAP = 16; // المسافة الآمنة بين المحطات
 const EV = ["اكتمال المسار", "وجود فجوة", "مادة موصلة", "مادة عازلة"];
 const CASES = [
   { name: "مصباح غرفة حمد", on: true, ev: 0 },
@@ -51,54 +50,42 @@ const box = (x: number, y: number, z: number, w: number, l: number, h: number, c
   const b = Scene.createCuboid(new Vector3(x, y, z - h / 2)); b.width = w; b.length = l; b.height = h; b.color = c; return b; // z = سطح المنصة
 };
 
-// ===== بناء المحطات الثابتة =====
-const wall = get("dx_wall.glb");
+// ===== بناء المحطات =====
+// كل المشاهد تُعرض في المكان نفسه أمام التلميذ: يقف على منصة آمنة، ويتبدّل المشهد كاملًا عند ضغط السهم.
+const sx = (k: number) => 0;
+put(get("dx_wall.glb"), 0, -9, 4.3, 5, BOARD);
+// منصة الوقوف الآمنة (أرضية زرقاء) وحدودها الذهبية: كل العناصر داخلها وبينها مسافات واسعة
+box(0, -1.5, 0.02, 12, 13, 0.04, new Color(70, 120, 190));
+box(0, 5, 0.04, 12, 0.15, 0.06, new Color(255, 206, 74));
+box(-6, -1.5, 0.04, 0.15, 13, 0.06, new Color(255, 206, 74));
+box(6, -1.5, 0.04, 0.15, 13, 0.06, new Color(255, 206, 74));
+const guides: BaseItem[] = [];
+const mains: BaseItem[] = [];
 for (let k = 0; k < 7; k++) {
-  const cx = sx(k);
-  // جدار غرفة القيادة لكل محطة
-  const w = k === 0 ? wall : wall.copy();
-  put(w, cx, -9, 4.3, 5, BOARD);
-  // منصة الوقوف الآمنة (أرضية زرقاء) وحدودها الذهبية
-  box(cx, -1.5, 0.02, 12, 13, 0.04, new Color(70, 120, 190));
-  box(cx, 5, 0.04, 12, 0.15, 0.06, new Color(255, 206, 74));
-  // لوحة الإرشاد: أين أنا؟ ماذا أفعل؟ إلى أين بعدها؟
-  put(
-    get("dx_guide" + (k + 1) + ".glb"),
-    cx - 3.4,
-    -4.6,
-    2.1,
-    2.2,
-    new Vector3(0, 0, -20 * D),
-  );
-  // ممر مضيء وسهم نحو المحطة التالية
-  if (k < 6) {
-    box(cx + GAP / 2, 1.5, 0.02, GAP - 12, 1.6, 0.04, new Color(74, 184, 255));
-  }
+  // لوحة الإرشاد لكل مشهد: أين أنا؟ ماذا أفعل؟ إلى أين بعدها؟
+  const g = get("dx_guide" + (k + 1) + ".glb");
+  put(g, -3.4, -4.6, 2.1, 2.2, new Vector3(0, 0, -20 * D));
+  guides.push(g);
 }
-// المحتوى الرئيس لكل محطة
-put(
-  get("dx_intro.glb"),
-  sx(0) + 1.6,
-  -5.2,
-  2.2,
-  2.4,
-  new Vector3(0, 0, 15 * D),
-);
-for (let i = 0; i < 5; i++)
-  put(
-    get("case" + (i + 1) + ".glb"),
-    sx(i + 1) + 1.6,
-    -5.2,
-    2.3,
-    4.6,
-    new Vector3(0, 0, 15 * D),
-  );
+// المحتوى الرئيس لكل مشهد
+const intro = get("dx_intro.glb");
+put(intro, 1.6, -5.2, 2.2, 2.4, new Vector3(0, 0, 15 * D));
+mains.push(intro);
+for (let i = 0; i < 5; i++) {
+  const c = get("case" + (i + 1) + ".glb");
+  put(c, 1.6, -5.2, 2.3, 4.6, new Vector3(0, 0, 15 * D));
+  mains.push(c);
+}
 const cert = get("dx_cert.glb"),
   review = get("dx_review.glb");
-put(cert, sx(6) + 1.6, -5.2, 2.2, 2.4, new Vector3(0, 0, 15 * D));
-put(review, sx(6) + 1.6, -5.2, 2.2, 2.4, new Vector3(0, 0, 15 * D));
+put(cert, 1.6, -5.2, 2.2, 2.4, new Vector3(0, 0, 15 * D));
+put(review, 1.6, -5.2, 2.2, 2.4, new Vector3(0, 0, 15 * D));
 show(cert, false);
 show(review, false);
+const showScene = (k: number) => {
+  for (let j = 0; j < 7; j++) show(guides[j], j === k);
+  for (let j = 0; j < mains.length; j++) show(mains[j], j === k);
+};
 const trophy = get("trophy_gold.glb"),
   party = get("battoor_celebrate.glb"),
   star = get("fx_star.glb");
@@ -164,6 +151,7 @@ function setArrow(cx: number, v: boolean) {
 }
 
 function enter(k: number) {
+  showScene(k);
   station = k;
   judged = null;
   chosen = -1;
@@ -248,11 +236,7 @@ function go() {
   setArrow(sx(station), false);
   boss.speech = "";
   const next = station + 1;
-  if (cam)
-    cam.transition.moveTo(new Vector3(sx(next), 4, 1.7), 2.5, () =>
-      enter(next),
-    );
-  else enter(next);
+  Time.schedule(() => enter(next), 0.6); // انتقال قصير إلى المشهد التالي
 }
 
 function showResults() {
@@ -313,5 +297,4 @@ if (amb) {
 }
 
 // البداية: نضع التلميذ على نقطة الوقوف الآمنة في المشهد الأول
-if (cam) cam.transition.moveTo(new Vector3(sx(0), 4, 1.7), 0.05, () => enter(0));
-else enter(0);
+enter(0);
