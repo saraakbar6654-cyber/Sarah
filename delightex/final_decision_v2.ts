@@ -47,7 +47,7 @@ const sound = (n: string) => {
 };
 const sx = (k: number) => k * GAP;
 const box = (x: number, y: number, z: number, w: number, l: number, h: number, c: Color) => {
-  const b = Scene.createCuboid(new Vector3(x, y, z)); b.width = w; b.length = l; b.height = h; b.color = c; return b;
+  const b = Scene.createCuboid(new Vector3(x, y, z - h / 2)); b.width = w; b.length = l; b.height = h; b.color = c; return b; // z = سطح المنصة
 };
 
 // ===== بناء المحطات الثابتة =====
@@ -58,8 +58,8 @@ for (let k = 0; k < 7; k++) {
   const w = k === 0 ? wall : wall.copy();
   put(w, cx, -9, 0, 6.5, BOARD);
   // منصة الوقوف الآمنة (أرضية زرقاء) وحدودها الذهبية
-  box(cx, -2.5, 0.01, 11, 9, 0.02, new Color(70, 120, 190));
-  box(cx, 1.9, 0.02, 11, 0.15, 0.03, new Color(255, 206, 74));
+  box(cx, -2.5, 0.02, 11, 9, 0.4, new Color(70, 120, 190));
+  box(cx, 1.9, 0.04, 11, 0.15, 0.4, new Color(255, 206, 74));
   // لوحة الإرشاد: أين أنا؟ ماذا أفعل؟ إلى أين بعدها؟
   put(
     get("dx_guide" + (k + 1) + ".glb"),
@@ -71,7 +71,7 @@ for (let k = 0; k < 7; k++) {
   );
   // ممر مضيء وسهم نحو المحطة التالية
   if (k < 6) {
-    box(cx + GAP / 2, 0.8, 0.015, GAP - 11, 1.4, 0.02, new Color(74, 184, 255));
+    box(cx + GAP / 2, 0.8, 0.02, GAP - 11, 1.4, 0.4, new Color(74, 184, 255));
   }
 }
 // المحتوى الرئيس لكل محطة
