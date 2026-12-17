@@ -125,6 +125,7 @@ const evLabels: BaseItem[] = [
 const slot = get("approval_slot.glb"),
   lSubmit = get("label_submit.glb");
 const cam = Scene.getItem("Camera");
+const camRot = cam ? cam.transform.rotation : null; // اتجاه النظر الأصلي نحو المحطة
 
 let station = 0,
   judged: boolean = null,
@@ -146,24 +147,25 @@ function setJudgeRow(cx: number, v: boolean) {
 }
 function setEvidenceRow(cx: number, v: boolean) {
   for (let i = 0; i < 4; i++) {
-    put(cards[i], cx - 1.2 + i * 1.6, -2.2, 0.4, 0.6, FLIP);
-    put(evLabels[i], cx - 1.2 + i * 1.6, -2.2, 0.95, 1.4, BOARD);
+    put(cards[i], cx + 2.6 - i * 1.5, -2.4, 0.4, 0.6, FLIP);
+    put(evLabels[i], cx + 2.6 - i * 1.5, -2.4, 0.95, 1.4, BOARD);
     show(cards[i], v);
     show(evLabels[i], v);
   }
 }
 function setSubmit(cx: number, v: boolean) {
-  put(slot, cx + 3.3, -1.4, 0.45, 0.8, FLIP);
-  put(lSubmit, cx + 3.3, -1.4, 1.2, 1.6, BOARD);
+  put(slot, cx + 0.4, -0.8, 0.45, 0.8, FLIP);
+  put(lSubmit, cx + 0.4, -0.8, 1.2, 1.6, BOARD);
   show(slot, v);
   show(lSubmit, v);
 }
 function setArrow(cx: number, v: boolean) {
-  put(arrow, cx + 2.6, -0.6, 0.9, 1.3, BOARD);
+  put(arrow, cx + 1.2, -0.6, 0.9, 1.3, BOARD);
   show(arrow, v);
 }
 
 function enter(k: number) {
+  if (cam && camRot) { cam.transform.position = new Vector3(sx(k), 4, 1.7); cam.transform.rotation = camRot; } // يعيد التلميذ إلى نقطة الوقوف الآمنة
   station = k;
   judged = null;
   chosen = -1;
@@ -205,8 +207,7 @@ function judge(v: boolean) {
   if (station < 1 || station > 5 || judged !== null) return;
   judged = v;
   const cx = sx(station);
-  (v ? red : green).opacity = 0.25;
-  (v ? lInvalid : lValid).opacity = 0.25;
+  setJudgeRow(cx, false); // يُخفى صف الحكم بعد أول اختيار (لا تغيير ولا تلميح)
   boss.speech = "اختر الآن بطاقة الدليل التي تفسّر حكمك";
   sound("dx_evidence.mp3");
   setEvidenceRow(cx, true);
