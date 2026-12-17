@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-no-welcome>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1b1060" />
+<title>عالم بطّور – أعد النور إلى كورنيش المنامة</title>
+<link rel="stylesheet" href="shared.css" />
+<script type="module" src="lib/model-viewer.min.js"></script>
+<style>
+  :root{--ink:#1b1060;--sun:#ffc928;--sun2:#ff9f0a;--mint:#21c87a;--mint2:#0e9a58;--sky:#2fb8ff;--sky2:#1572d6;--pink:#ff5c93;--pink2:#d81b60;--grape:#7c4dff;--grape2:#4a1fc9}
+  html{background:#120a45}
+  body{background:radial-gradient(120% 60% at 50% 0%,#5b3fd6 0%,#2a1680 45%,#120a45 100%) no-repeat #120a45;color:var(--ink)}
+  body{font-size:19px;height:auto;min-height:100%;padding-bottom:var(--bub,150px);overflow-x:hidden}
+  h1,h2,h3,.ttl{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif}
+  /* ===== أزرار منفوخة لامعة ===== */
+  .pb{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:60px;padding:10px 22px;border-radius:26px;
+    font:800 21px "Baloo Bhaijaan 2",Tajawal,sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);text-align:center;
+    background:linear-gradient(180deg,var(--c1,#ffd54a),var(--c2,#ff9f0a));
+    box-shadow:inset 0 4px 0 rgba(255,255,255,.55),inset 0 -6px 0 rgba(0,0,0,.18),0 7px 0 var(--c3,#c46a00),0 12px 20px rgba(0,0,0,.35);transition:transform .08s}
+  .pb::before{content:"";position:absolute;inset:5px 14px auto 14px;height:38%;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0));pointer-events:none}
+  .pb:active{transform:translateY(5px);box-shadow:inset 0 4px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.18),0 2px 0 var(--c3,#c46a00),0 5px 10px rgba(0,0,0,.3)}
+  .pb:focus-visible{outline:4px solid #fff;outline-offset:3px}
+  .pb[disabled]{filter:grayscale(.7);opacity:.55;pointer-events:none}
+  .pb.sun{--c1:#ffe066;--c2:#ffae00;--c3:#c27400;color:#5a2a00;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+  .pb.mint{--c1:#5cf0a8;--c2:#14b866;--c3:#0a7a43}
+  .pb.sky{--c1:#7fd6ff;--c2:#1f8fe6;--c3:#0f5aa6}
+  .pb.pink{--c1:#ff8db5;--c2:#f0346f;--c3:#a3123f}
+  .pb.grape{--c1:#a98bff;--c2:#6a3df0;--c3:#3c1ca6}
+  .pb.sm{min-height:48px;padding:6px 14px;font-size:17px;border-radius:20px}
+  .pb.sel{outline:5px solid #fff;outline-offset:2px;transform:translateY(3px)}
+  .pb.sel::after{content:"✔";position:absolute;top:-12px;left:-10px;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--mint2);font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+  /* ===== الشريط العلوي ===== */
+  .hud{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;padding:8px 10px;
+    background:linear-gradient(180deg,rgba(27,16,96,.96),rgba(27,16,96,.82));backdrop-filter:blur(6px);border-bottom:3px solid var(--sun)}
+  .hud .logo{font:800 24px "Baloo Bhaijaan 2",Tajawal;color:var(--sun);text-shadow:0 3px 0 #a3530b;white-space:nowrap}
+  .charge{display:flex;align-items:center;gap:6px;color:#fff;font-weight:800;font-size:15px}
+  .bat{position:relative;width:96px;height:30px;border:3px solid #fff;border-radius:9px;background:#2b2370;overflow:hidden}
+  .bat::after{content:"";position:absolute;left:-8px;top:7px;width:6px;height:10px;border-radius:3px 0 0 3px;background:#fff}
+  .bat i{position:absolute;inset:0 0 0 auto;width:0%;background:linear-gradient(180deg,#9dffb0,#21c87a 55%,#0e9a58);transition:width 1s cubic-bezier(.3,1.4,.5,1)}
+  .bat b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;text-shadow:0 1px 2px #000}
+  .tools{display:flex;gap:6px}
+  .tools button{all:unset;cursor:pointer;min-width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(180deg,#4a38c9,#2a1c8f);border:2px solid #8f7dff;color:#fff}
+  .tools button:focus-visible{outline:3px solid var(--sun)}
+  .badgeRow{display:flex;gap:4px}
+  .bdg{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:#3a2f86;border:2px dashed #7a6fd0;filter:grayscale(1);opacity:.6}
+  .bdg.on{filter:none;opacity:1;border:2px solid #fff;background:radial-gradient(circle at 35% 30%,#fff6b0,#ffc928 55%,#ff8a00);box-shadow:0 0 12px #ffd54a;animation:pop .6s cubic-bezier(.3,1.7,.5,1)}
+  /* ===== المشاهد ===== */
+  main{max-width:980px;margin:0 auto;padding:12px}
+  .scene{display:none;animation:sceneIn .45s cubic-bezier(.3,1.3,.5,1)}
+  .scene.on{display:block}
+  @keyframes sceneIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes pop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+  .card{background:linear-gradient(180deg,#fffdf4,#fff1c9);border-radius:30px;padding:14px;border:4px solid #fff;box-shadow:0 10px 0 rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.35)}
+  .stage{position:relative;border-radius:26px;overflow:hidden;border:4px solid #fff;box-shadow:inset 0 0 0 3px rgba(0,0,0,.06);
+    background:radial-gradient(90% 70% at 50% 30%,#ffffff,#cfe9ff 60%,#9ccfff)}
+  .stage model-viewer{width:100%;height:min(52vh,430px);--poster-color:transparent;background:transparent}
+  .stage.table{background:linear-gradient(180deg,#bfe3ff 0 52%,#c98a4b 52%,#a86a33 100%)}
+  .stage.table::after{content:"";position:absolute;left:0;right:0;top:52%;height:10px;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0));pointer-events:none}
+  .stage .tag{position:absolute;top:10px;right:10px;z-index:2;padding:4px 14px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:16px;border:2px solid var(--sun)}
+  .stage .tag.lit{background:linear-gradient(180deg,#ffe066,#ffae00);color:#5a2a00}
+  .ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 4px}
+  .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0}
+  .q{font:800 22px "Baloo Bhaijaan 2",Tajawal;margin:14px 0 6px;text-align:center;color:var(--ink)}
+  .q small{display:block;font:700 16px Tajawal;color:#5b4b9a}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fb{margin-top:12px;padding:12px 14px;border-radius:20px;font-weight:700;font-size:19px;display:none}
+  .fb.good{display:block;background:#dbffe9;border:3px solid var(--mint)}
+  .fb.bad{display:block;background:#fff0f4;border:3px solid var(--pink)}
+  .fb.near{display:block;background:#eef3ff;border:3px solid var(--sky)}
+  .note{font-size:15px;color:#5b4b9a;text-align:center;margin:6px 0 0}
+  .toast{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:90;padding:10px 20px;border-radius:999px;background:#fff;border:3px solid var(--sun);font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.35);display:none;max-width:92vw;text-align:center}
+  .toast.on{display:block;animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
+  /* ===== الترحيب ===== */
+  .hero h1{font-size:clamp(34px,8vw,56px);margin:0;text-align:center;color:#fff;text-shadow:0 4px 0 #a3530b,0 0 24px rgba(255,201,40,.6)}
+  .hero h1 span{color:var(--sun)}
+  .hero p.sub{color:#e9e4ff;text-align:center;margin:2px 0 10px;font-weight:700}
+  .welcomeGrid{display:grid;grid-template-columns:1fr;gap:12px}
+  .qr{display:none;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:10px;border:3px dashed var(--grape)}
+  .qr img{width:110px;height:110px}
+  @media (min-width:860px){.welcomeGrid{grid-template-columns:1.3fr 1fr}.qr{display:flex}}
+  .practice{display:inline-block;margin:6px auto 0;padding:3px 12px;border-radius:999px;background:#e8e0ff;color:var(--grape2);font-weight:800;font-size:15px}
+  /* ===== الكورنيش ===== */
+  .corn{width:100%;height:auto;display:block;border-radius:24px;border:4px solid #fff;box-shadow:0 10px 0 rgba(0,0,0,.2)}
+  .corn .lamp{cursor:pointer}
+  .corn .glow{opacity:0;transition:opacity 1.2s}
+  .corn .on .glow{opacity:1}
+  .corn .bulbC{fill:#6f6a8f;transition:fill .8s}
+  .corn .on .bulbC{fill:#ffe066}
+  .corn .refl{opacity:0;transition:opacity 1.2s}
+  .corn .on .refl{opacity:.55}
+  .corn .num{font:800 22px "Baloo Bhaijaan 2",Tajawal;fill:#fff}
+  .corn .next .ring{animation:ring 1.3s ease-in-out infinite}
+  @keyframes ring{0%,100%{opacity:.2}50%{opacity:1}}
+  .corn .win{fill:#2c2560;transition:fill 1.2s}
+  .corn.lit1 .w1,.corn.lit2 .w2,.corn.lit3 .w3,.corn.lit4 .w4,.corn.lit5 .w5{fill:#ffd65a}
+  .mini{max-width:520px;margin:0 auto 8px}
+  /* ===== بطّور ===== */
+  .bubble{right:10px;left:10px;bottom:10px;max-width:960px;margin:0 auto}
+  .bubble img{width:72px;height:72px;cursor:pointer}
+  .bubble .say{font-size:18px;line-height:1.5;padding:8px 12px;border-radius:22px;border:4px solid var(--sun);max-height:100px;overflow:auto}
+  .bubble .lis{all:unset;cursor:pointer;flex:0 0 auto;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(180deg,#7fd6ff,#1f8fe6);box-shadow:0 4px 0 #0f5aa6;color:#fff;align-self:center}
+  /* ===== النهاية ===== */
+  .score{font:800 clamp(48px,14vw,90px) "Baloo Bhaijaan 2";text-align:center;margin:0;color:var(--grape2)}
+  .score small{font-size:.4em;color:#5b4b9a}
+  .endBadges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .endBadges div{width:120px;text-align:center;font-weight:800;font-size:15px}
+  .endBadges .bdg{width:76px;height:76px;font-size:38px;margin:0 auto 4px}
+  .reduce *,.reduce *::before,.reduce *::after{animation:none!important;transition:none!important}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (max-width:420px){.pb{font-size:18px;min-height:56px;padding:8px 12px}.hud .logo{font-size:20px}.bat{width:74px}}
+</style>
+</head>
+<body>
+<header class="hud">
+  <div class="logo">🌍 عالم بطّور</div>
+  <div class="charge" title="شحن بطّور">
+    <span>⚡ شحن بطّور</span>
+    <div class="bat" role="progressbar" aria-label="شحن بطّور" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bat"><i id="batFill"></i><b id="batTxt">0%</b></div>
+  </div>
+  <div class="badgeRow" aria-label="الأوسمة">
+    <span class="bdg" id="b0" title="وسام متتبّع المسار">🔍</span>
+    <span class="bdg" id="b1" title="وسام خبير المواد">🥄</span>
+    <span class="bdg" id="b2" title="وسام منقذ الكورنيش">🌟</span>
+  </div>
+  <div class="tools">
+    <button id="tMute" aria-label="كتم الصوت">🔊</button>
+    <button id="tCalm" aria-label="تقليل الحركة">🐢</button>
+  </div>
+</header>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<main>
+  <!-- ========== المشهد 1: الترحيب ========== -->
+  <section class="scene on" id="scWelcome" aria-labelledby="hTitle">
+    <div class="hero">
+      <h1 id="hTitle">عالم <span>بطّور</span></h1>
+      <p class="sub">انطفأت أنوار كورنيش المنامة! ساعد بطّور على إعادتها.</p>
+    </div>
+    <div class="welcomeGrid">
+      <div class="card">
+        <div class="stage" id="stW">
+          <span class="tag">المسني لأتكلم 👆</span>
+          <model-viewer dir="ltr" id="mvB" src="models/battoor.glb" alt="بطّور، البطارية الكرتونية، يلوّح بيده"
+            camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" rotation-per-second="18deg"
+            ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="auto"
+            shadow-intensity="1" shadow-softness=".8" environment-image="neutral" exposure="1.15"
+            camera-orbit="90deg 80deg 140%" max-camera-orbit="auto auto 260%" interaction-prompt="none">
+            <button slot="ar-button" hidden></button>
+          </model-viewer>
+        </div>
+        <div class="ctl">
+          <button class="pb sm sky" data-ar="mvB">📱 ضع بطّور على طاولتك</button>
+          <button class="pb sm grape" data-table="stW">🪵 طاولة بلا كاميرا</button>
+        </div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:center">
+        <h2 style="margin:0;text-align:center">مهمتك يا بطل</h2>
+        <p style="margin:0">على الكورنيش <b>خمسة مصابيح</b> مطفأة، ولكل مصباح <b>دائرة كهربائية</b>. افحص كل دائرة: دوّرها وكبّرها وضعها على طاولتك، ثُمَّ <b>احكم</b>: هل يضيء المصباح؟ و<b>برّر حكمك بدليل علمي</b>.</p>
+        <p style="margin:0;text-align:center"><span class="practice">🧪 نشاط تدريبي: فيه تلميحات وإعادة محاولة</span></p>
+        <div class="row" style="margin:4px 0">
+          <button class="pb sun" id="go">🚀 ادخل العالم</button>
+        </div>
+        <div class="qr"><img src="img/world/world_qr.png" alt="رمز QR لفتح عالم بطّور على الجوال" /><div><b>افتحه على الجوال</b><br><span style="font-size:15px">امسح الرمز بكاميرا الجوال، فيفتح العالم مباشرة دون تطبيق.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== المشهد 2: خريطة الكورنيش ========== -->
+  <section class="scene" id="scMap" aria-labelledby="hMap">
+    <div class="card">
+      <h2 id="hMap" style="text-align:center;margin:0 0 8px">🌃 كورنيش المنامة</h2>
+      <div id="cornBig"></div>
+      <p class="note">المس المصباح الذي يلمع حوله الإطار لتفحص دائرته.</p>
+      <div class="row"><button class="pb mint" id="toNext">🔦 افحص الدائرة التالية</button></div>
+    </div>
+  </section>
+
+  <!-- ========== المشهد 3: الدائرة ========== -->
+  <section class="scene" id="scCircuit" aria-labelledby="hC">
+    <div class="mini" id="cornMini"></div>
+    <div class="card">
+      <h2 id="hC" style="text-align:center;margin:0">الدائرة 1 من 5</h2>
+      <div class="stage table" id="stC">
+        <span class="tag" id="cTag">دائرة المصباح 1</span>
+        <model-viewer dir="ltr" id="mvC" alt="دائرة كهربائية ثلاثية الأبعاد: بطارية وأسلاك ومصباح"
+          camera-controls touch-action="pan-y" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="auto"
+          shadow-intensity="1" environment-image="neutral" exposure="1.1" camera-orbit="0deg 62deg auto" min-camera-orbit="auto auto 30%" max-camera-orbit="auto auto 250%" interaction-prompt="none">
+          <button slot="ar-button" hidden></button>
+        </model-viewer>
+      </div>
+      <div class="ctl" role="group" aria-label="التحكم في المجسم">
+        <button class="pb sm sky" id="zIn" aria-label="تكبير">🔍➕ كبّر</button>
+        <button class="pb sm sky" id="zOut" aria-label="تصغير">🔍➖ صغّر</button>
+        <button class="pb sm sky" id="spin" aria-label="تدوير">🔄 دوّر</button>
+        <button class="pb sm sky" id="reset" aria-label="إعادة الوضع">🎯 أعد</button>
+        <button class="pb sm grape" data-ar="mvC">📱 على طاولتي</button>
+      </div>
+      <p class="note">اسحب بإصبعك لتدوير الدائرة، وباعد إصبعيك للتكبير.</p>
+
+      <div id="qa">
+        <div class="q">1️⃣ هل يضيء المصباح؟</div>
+        <div class="grid2" id="o1">
+          <button class="pb mint" data-on="1">💡 نعم، يضيء</button>
+          <button class="pb pink" data-on="0">🌑 لا، لا يضيء</button>
+        </div>
+        <div class="q">2️⃣ ما دليلك العلمي؟<small>اختر السبب الذي يفسّر حكمك</small></div>
+        <div class="grid2" id="o2">
+          <button class="pb sun" data-ev="0">🔁 اكتمال المسار</button>
+          <button class="pb sun" data-ev="1">✂️ وجود فجوة</button>
+          <button class="pb sun" data-ev="2">🥄 مادة موصلة</button>
+          <button class="pb sun" data-ev="3">📏 مادة عازلة</button>
+        </div>
+        <div class="row"><button class="pb grape" id="check">✔ تحقّق</button></div>
+      </div>
+      <div class="fb" id="fb" aria-live="polite"></div>
+      <div class="row" id="afterRow" style="display:none"><button class="pb mint" id="toMap">🌃 إلى الكورنيش</button></div>
+    </div>
+  </section>
+
+  <!-- ========== المشهد 4: النهاية ========== -->
+  <section class="scene" id="scEnd" aria-labelledby="hEnd">
+    <div class="card" style="text-align:center">
+      <h2 id="hEnd" style="margin:0">عاد النور إلى الكورنيش! 🎉</h2>
+      <div class="mini" id="cornEnd"></div>
+      <p style="margin:4px 0 0;font-weight:800">درجتك في هذا التدريب (الإجابات الصحيحة من أول محاولة)</p>
+      <p class="score" id="score">0<small> من 5</small></p>
+      <div class="fb" id="endMsg" style="display:block"></div>
+      <h3>أوسمتك</h3>
+      <div class="endBadges">
+        <div><span class="bdg" id="e0">🔍</span>متتبّع المسار</div>
+        <div><span class="bdg" id="e1">🥄</span>خبير المواد</div>
+        <div><span class="bdg" id="e2">🌟</span>منقذ الكورنيش</div>
+      </div>
+      <div class="stage" style="margin-top:12px">
+        <model-viewer dir="ltr" src="models/icons3d/battoor_celebrate.glb" alt="بطّور يحتفل" camera-controls touch-action="pan-y" auto-rotate max-camera-orbit="auto auto 250%" camera-orbit="0deg 80deg 130%" environment-image="neutral" exposure="1.1" style="height:260px" interaction-prompt="none"></model-viewer>
+      </div>
+      <div class="row">
+        <button class="pb sky" id="again">🔁 أتدرّب مرة أخرى</button>
+        <a class="pb sun" href="portal.html">🔑 بوابتي</a>
+      </div>
+      <p class="note">هذا تدريب. القرار الأخير (التقويم النهائي) تحكم فيه وحدك على خمس دوائر جديدة دون تلميحات.</p>
+    </div>
+  </section>
+</main>
+
+<div class="bubble" aria-live="polite">
+  <img src="img/battoor/wave.png" alt="بطّور" id="bImg" />
+  <div class="say">أهلًا! أنا بطّور.</div>
+  <button class="lis" data-listen aria-label="استمع إلى بطّور مرة أخرى">🔈</button>
+</div>
+
+<script src="shared.js"></script>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+// الأدلة بصياغة المشروع نفسها
+const EV = ["اكتمال المسار", "وجود فجوة", "مادة موصلة", "مادة عازلة"];
+// الدوائر الخمس: مجسمات مهمة المفتش نفسها (models/city). كل دائرة مضيئة مسارها مغلق يعود إلى البطارية.
+// near: دليل صحيح علميًا لكنه ليس الدليل الحاسم، فيوجَّه التلميذ دون أن يُحسب خطأ.
+const C = [
+  { m: "c1", lit: "c1_lit", on: true, ev: 0, near: { 2: "صحيح أن الأسلاك مصنوعة من مادة موصلة. لكن ما الذي يجعل الكهرباء تصل إلى المصباح وتعود؟ تتبّع الطريق كله." },
+    look: "تتبّع السلك الأحمر والسلك الأسود. من أين يخرجان؟ وأين يذهبان؟",
+    hint: "تلميح: ابدأ من طرف البطارية الموجب (+) وتتبّع السلك حتى المصباح، ثُمَّ ارجع إلى الطرف السالب (−). هل الطريق متصل؟",
+    why: "المسار مكتمل: الكهرباء تخرج من طرف البطارية الموجب، وتمر في المصباح، وتعود إلى الطرف السالب. لذلك الدائرة صالحة لإضاءة المصباح." },
+  { m: "c2", fixed: "c1_lit", on: false, ev: 1,
+    look: "انظر جيدًا إلى السلك الأسود. هل هو متصل من أوله إلى آخره؟",
+    hint: "تلميح: كبّر الدائرة عند السلك الأسود. هل ترى مكانًا ينقطع فيه السلك؟",
+    why: "في السلك فجوة، فالمسار مقطوع ولا تستطيع الكهرباء أن تكمل طريقها. لذلك الدائرة غير صالحة لإضاءة المصباح.",
+    fix: "الإصلاح: صِل طرفي السلك المقطوع، أو ضع فيهما سلكًا جديدًا، ليكتمل المسار." },
+  { m: "c3", fixed: "c1_lit", on: false, ev: 1,
+    look: "انظر إلى طرفي البطارية. أين يتصل كل سلك؟",
+    hint: "تلميح: انظر إلى طرفَي البطارية. هل يوجد سلك عند الطرف السالب (−)؟",
+    why: "السلكان موصولان بالطرف الموجب نفسه، ولا يصل شيء إلى الطرف السالب. الطريق مقطوع قبل أن يعود إلى البطارية، فالدائرة غير صالحة لإضاءة المصباح.",
+    fix: "الإصلاح: انقل أحد السلكين إلى الطرف السالب (−) للبطارية، ليعود المسار إليها." },
+  { m: "c4", lit: "c4_lit", on: true, ev: 2, near: { 0: "صحيح أن المسار اكتمل. لكن ما الذي أغلق الفجوة؟ فكّر في المادة المصنوعة منها الملعقة." },
+    look: "في السلك فجوة، ووُضعت فيها ملعقة تلمس طرفيها. فكّر في المادة المصنوعة منها الملعقة.",
+    hint: "تلميح: الملعقة مصنوعة من الفلز. هل الفلزات تسمح للكهرباء بالمرور؟",
+    why: "الملعقة من الفلز، والفلز مادة موصلة للكهرباء، فأغلقت الفجوة وأكملت المسار. لذلك الدائرة صالحة لإضاءة المصباح." },
+  { m: "c5", fixed: "c4_lit", on: false, ev: 3, near: { 1: "صحيح أن الفجوة بقيت مفتوحة. لكن لماذا لم تغلقها المسطرة؟ فكّر في المادة المصنوعة منها." },
+    look: "وُضعت مسطرة بين طرفي الفجوة. من أي مادة صُنعت المسطرة؟",
+    hint: "تلميح: المسطرة مصنوعة من البلاستيك. هل البلاستيك يسمح للكهرباء بالمرور؟",
+    why: "المسطرة من البلاستيك، والبلاستيك مادة عازلة لا تسمح للكهرباء بالمرور، فبقيت الفجوة مفتوحة. لذلك الدائرة غير صالحة لإضاءة المصباح.",
+    fix: "الإصلاح: استبدل بالمسطرة جسمًا من مادة موصلة، مثل مشبك فلزي، أو صِل طرفي السلك." },
+];
+const T = {
+  hello: "مرحبًا يا بطل! أنا بطّور. انطفأت أنوار كورنيش المنامة، وأحتاج إلى مساعدتك لأعيدها. افحص خمس دوائر، واحكم على كل دائرة، وبرّر حكمك بدليل علمي.",
+  tap: ["أنا بطّور، بطارية فيها طاقة! أحتاج إلى مسار مكتمل لتصل طاقتي إلى المصباح.", "دوّرني وكبّرني، أو ضعني على طاولتك!", "هيا نُعِد النور إلى الكورنيش!"],
+  map: "هذا كورنيش المنامة. المس المصباح الذي يلمع حوله الإطار لتفحص دائرته.",
+  choose: "احكم على الدائرة أولًا، ثُمَّ اختر دليلك العلمي.",
+  clash: "انتبه: حكمك ودليلك لا يتفقان. فكّر: إذا كان في الدائرة فجوة أو مادة عازلة، فهل يمكن أن يضيء المصباح؟",
+  again: "حاول مرة أخرى: كبّر الدائرة ودوّرها، وتتبّع الطريق من طرف البطارية الموجب (+) إلى الطرف السالب (−).",
+  lit: "رائع! أضاء جزء جديد من الكورنيش، وزاد شحني.",
+  noAR: "الكاميرا غير متاحة على هذا الجهاز، أو لم يُسمح بها. لا بأس: شغّلت لك الطاولة الافتراضية، ويمكنك أن تدوّر المجسم وتكبّره هنا.",
+  pass: "مبروك يا بطل! أعدت النور إلى الكورنيش كله، وأصبت في أربع دوائر على الأقل من أول محاولة. أنت جاهز للقرار الأخير.",
+  retry: "أعدت النور إلى الكورنيش، أحسنت! لكن معيار النجاح أربع دوائر من خمس من أول محاولة. تدرّب مرة أخرى لتصبح أقوى.",
+};
+const BADGES = [
+  { id: 0, name: "متتبّع المسار", need: [0, 1, 2] },
+  { id: 1, name: "خبير المواد", need: [3, 4] },
+  { id: 2, name: "منقذ الكورنيش", need: [0, 1, 2, 3, 4] },
+];
+let cur = 0, miss = 0, wrongs = 0, pick = { on: null, ev: null };
+let res = C.map(() => null); // 'first' | 'later'
+const say = (t, key) => BXR.say(t, true, key);
+const pose = (n) => BXR.pose(n);
+
+/* ---------- الكورنيش (رسم SVG أصلي) ---------- */
+function cornSVG(id, big) {
+  const xs = [110, 270, 430, 590, 750];
+  let lamps = "";
+  xs.forEach((x, i) => {
+    lamps += `<g class="lamp" data-i="${i}" role="button" tabindex="0" aria-label="مصباح الكورنيش ${i + 1}">
+      <ellipse class="refl" cx="${x}" cy="372" rx="26" ry="70" fill="url(#${id}r)"/>
+      <circle class="ring" cx="${x}" cy="196" r="44" fill="none" stroke="#fff" stroke-width="5" opacity="0"/>
+      <circle class="glow" cx="${x}" cy="196" r="95" fill="url(#${id}g)"/>
+      <rect x="${x - 6}" y="206" width="12" height="96" rx="5" fill="#3d3a6b"/>
+      <rect x="${x - 18}" y="296" width="36" height="12" rx="5" fill="#2b2852"/>
+      <path d="M${x - 24} 186 q24 -34 48 0 z" fill="#4a4682"/>
+      <circle class="bulbC" cx="${x}" cy="200" r="16"/>
+      <circle cx="${x}" cy="246" r="17" fill="#ffffff" opacity=".9"/><text class="num" x="${x}" y="254" text-anchor="middle" style="fill:#1b1060">${i + 1}</text>
+    </g>`;
+  });
+  return `<svg class="corn" id="${id}" viewBox="0 0 860 440" role="img" aria-label="رسم لكورنيش المنامة ليلًا بخمسة مصابيح">
+    <defs>
+      <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140b4a"/><stop offset="1" stop-color="#5a3fd6"/></linearGradient>
+      <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b4aa8"/><stop offset="1" stop-color="#0b1f5c"/></linearGradient>
+      <radialGradient id="${id}g"><stop offset="0" stop-color="#fff6b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc928" stop-opacity=".55"/><stop offset="1" stop-color="#ff9f0a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ffe066" stop-opacity="0"/></linearGradient>
+    </defs>
+    <rect width="860" height="440" fill="url(#${id}s)"/>
+    <circle cx="760" cy="60" r="26" fill="#fff6d0"/><circle cx="772" cy="52" r="24" fill="url(#${id}s)"/>
+    <g fill="#fff" opacity=".8"><circle cx="90" cy="50" r="2"/><circle cx="220" cy="30" r="2.5"/><circle cx="380" cy="70" r="2"/><circle cx="520" cy="40" r="2"/><circle cx="650" cy="90" r="2.5"/></g>
+    <g fill="#241a63">
+      <rect x="40" y="150" width="70" height="152" rx="6"/><rect x="120" y="110" width="54" height="192" rx="6"/>
+      <path d="M215 302 L240 70 L270 302 Z"/><path d="M285 302 L300 70 L336 302 Z"/>
+      <rect x="360" y="130" width="80" height="172" rx="6"/><rect x="455" y="160" width="60" height="142" rx="6"/>
+      <rect x="530" y="95" width="66" height="207" rx="30"/><rect x="615" y="140" width="90" height="162" rx="6"/><rect x="720" y="120" width="60" height="182" rx="6"/><rect x="790" y="170" width="60" height="132" rx="6"/>
+    </g>
+    <g class="wins">
+      ${[0,1,2,3,4].map((k) => [0,1,2,3].map((r) => `<rect class="win w${k + 1}" x="${55 + k * 170 + (r % 2) * 26}" y="${175 + Math.floor(r / 2) * 34}" width="16" height="20" rx="3"/>`).join("")).join("")}
+    </g>
+    <rect y="302" width="860" height="16" fill="#e7c48b"/><rect y="318" width="860" height="8" fill="#b88a4b"/>
+    <rect y="326" width="860" height="114" fill="url(#${id}w)"/>
+    <g stroke="#7fb3ff" stroke-width="3" opacity=".35" fill="none"><path d="M30 360 q20 -8 40 0 t40 0"/><path d="M380 400 q20 -8 40 0 t40 0"/><path d="M640 370 q20 -8 40 0 t40 0"/></g>
+    ${lamps}
+  </svg>`;
+}
+function drawCorn() {
+  ["cornBig", "cornMini", "cornEnd"].forEach((h) => {
+    const box = document.getElementById(h);
+    if (!box.firstChild) box.innerHTML = cornSVG("s" + h, h === "cornBig");
+    const svg = box.querySelector("svg");
+    const nxt = res.findIndex((r) => !r);
+    svg.querySelectorAll(".lamp").forEach((g) => {
+      const i = +g.dataset.i;
+      g.classList.toggle("on", !!res[i]);
+      g.classList.toggle("next", i === nxt && h !== "cornEnd");
+      g.querySelector(".ring").setAttribute("opacity", i === cur && h === "cornMini" ? "1" : "0");
+    });
+    res.forEach((r, i) => svg.classList.toggle("lit" + (i + 1), !!r));
+  });
+}
+document.addEventListener("click", (e) => {
+  const g = e.target.closest(".lamp");
+  if (!g || !g.closest("#cornBig")) return;
+  openLamp(+g.dataset.i);
+});
+document.addEventListener("keydown", (e) => {
+  const g = e.target.closest && e.target.closest(".lamp");
+  if (g && (e.key === "Enter" || e.key === " ") && g.closest("#cornBig")) { e.preventDefault(); openLamp(+g.dataset.i); }
+});
+function openLamp(i) {
+  if (res[i]) { BXR.sfx("click"); toast("✨ هذا المصباح مضيء. اختر مصباحًا مطفأ."); say("هذا المصباح أعدنا إليه النور. اختر مصباحًا مطفأ."); return; }
+  circuit(i);
+}
+
+/* ---------- المشاهد ---------- */
+function show(id) {
+  $$(".scene").forEach((s) => s.classList.toggle("on", s.id === id));
+  window.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
+}
+function toast(t) {
+  const el = $("#toast"); el.textContent = t; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("on"), 2600);
+}
+function charge() {
+  const n = res.filter(Boolean).length * 20;
+  $("#batFill").style.width = n + "%"; $("#batTxt").textContent = n + "%"; $("#bat").setAttribute("aria-valuenow", n);
+}
+function badges(announce) {
+  BADGES.forEach((b) => {
+    const got = b.need.every((i) => res[i]);
+    const el = $("#b" + b.id), was = el.classList.contains("on");
+    el.classList.toggle("on", got); $("#e" + b.id).classList.toggle("on", got);
+    if (got && !was && announce) setTimeout(() => { toast("🏅 حصلت على وسام: " + b.name); BXR.sfx("star"); }, 900);
+  });
+}
+
+/* ---------- الدائرة ---------- */
+const mvC = $("#mvC");
+function setModel(name) {
+  mvC.src = `models/city/${name}.glb`;
+  mvC.setAttribute("ios-src", `models/city/${name}.usdz`);
+}
+function circuit(i) {
+  cur = i; miss = 0; wrongs = 0; pick = { on: null, ev: null };
+  const s = C[i];
+  setModel(s.m);
+  mvC.cameraOrbit = "0deg 62deg auto"; mvC.fieldOfView = "auto"; mvC.autoRotate = false; $("#spin").classList.remove("sel");
+  $("#hC").textContent = `الدائرة ${i + 1} من 5`;
+  $("#cTag").textContent = `دائرة المصباح ${i + 1}`; $("#cTag").classList.remove("lit");
+  $$("#o1 .pb, #o2 .pb").forEach((b) => { b.classList.remove("sel"); b.disabled = false; });
+  $("#check").disabled = false; $("#qa").style.display = "";
+  $("#fb").className = "fb"; $("#fb").textContent = "";
+  $("#afterRow").style.display = "none";
+  drawCorn(); show("scCircuit"); pose("think");
+  say(s.look, "world_c" + (i + 1) + "_look");
+}
+$("#o1").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-on]"); if (!b) return;
+  BXR.sfx("click"); pick.on = b.dataset.on === "1";
+  $$("#o1 .pb").forEach((x) => x.classList.toggle("sel", x === b));
+});
+$("#o2").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ev]"); if (!b) return;
+  BXR.sfx("click"); pick.ev = +b.dataset.ev;
+  $$("#o2 .pb").forEach((x) => x.classList.toggle("sel", x === b));
+});
+const seeFb = () => $("#fb").scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
+$("#check").onclick = () => {
+  const s = C[cur], fb = $("#fb");
+  if (pick.on === null || pick.ev === null) { fb.className = "fb bad"; fb.textContent = T.choose; seeFb(); pose("think"); say(T.choose, "city_choose"); return; }
+  const okOn = pick.on === s.on, okEv = pick.ev === s.ev;
+  if (okOn && okEv) return solved();
+  // دليل صحيح علميًا لكنه ليس الحاسم: توجيه دون احتساب خطأ ودون كشف الإجابة
+  if (okOn && s.near && s.near[pick.ev]) {
+    BXR.sfx("click"); fb.className = "fb near"; fb.textContent = "🤔 " + s.near[pick.ev]; pose("think"); seeFb();
+    say(s.near[pick.ev], "world_c" + (cur + 1) + "_near"); return;
+  }
+  BXR.sfx("no"); miss++; wrongs++;
+  const yesEv = pick.ev === 0 || pick.ev === 2;
+  let msg, key;
+  if (pick.on !== yesEv) { msg = T.clash; key = "world_clash"; }
+  else if (wrongs >= 3) { msg = T.again + " " + s.hint; key = "world_again"; }
+  else { msg = (okOn ? "حكمك صحيح، لكن دليلك يحتاج مراجعة. " : "حكمك يحتاج مراجعة. ") + s.hint; key = "city_s" + (cur + 1) + "_hint"; }
+  fb.className = "fb bad"; fb.textContent = "💡 " + msg; seeFb();
+  BXR.sadThen();
+  // التسجيل الجاهز city_s*_hint يقرأ التلميح وحده
+  say(key.startsWith("city_") ? s.hint : msg, key);
+  BXR.lastText = msg;
+};
+function solved() {
+  const s = C[cur];
+  res[cur] = miss === 0 ? "first" : "later";
+  BXR.sfx("ok"); setTimeout(() => BXR.sfx("star"), 450);
+  $$("#o1 .pb, #o2 .pb").forEach((b) => (b.disabled = true)); $("#check").disabled = true;
+  if (s.on) { setModel(s.lit); $("#cTag").textContent = "💡 المصباح يضيء"; }
+  else { setModel(s.fixed); $("#cTag").textContent = "🔧 بعد إصلاح بطّور: المسار مكتمل"; }
+  $("#cTag").classList.add("lit");
+  const fb = $("#fb"); fb.className = "fb good";
+  fb.innerHTML = `<b>${s.on ? "✅ حكمك صحيح ودليلك صحيح: الدائرة صالحة لإضاءة المصباح." : "✅ حكمك صحيح ودليلك صحيح: الدائرة غير صالحة لإضاءة المصباح، وتحتاج إصلاحًا."}</b><br>${s.why}` +
+    (s.fix ? `<br><b>${s.fix}</b><br><small>في المجسم الآن: الدائرة بعد الإصلاح. المصباح في الدائرة الأصلية لا يضيء.</small>` : "");
+  $("#qa").style.display = "none";
+  $("#afterRow").style.display = "";
+  $("#toMap").textContent = res.every(Boolean) ? "🏁 النتيجة" : "🌃 إلى الكورنيش";
+  charge(); drawCorn(); badges(true); pose("celebrate");
+  $("#stC").scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
+  say(s.why, "insp_s" + (cur + 1) + "_why");
+}
+$("#toMap").onclick = () => {
+  BXR.sfx("click");
+  if (res.every(Boolean)) return end();
+  show("scMap"); drawCorn(); pose("point");
+  setTimeout(() => { toast("💡 أضاء المصباح " + (cur + 1) + " على الكورنيش!"); BXR.sfx("zap"); }, 300);
+  say(T.lit, "world_lit");
+};
+$("#toNext").onclick = () => { const i = res.findIndex((r) => !r); if (i < 0) end(); else circuit(i); };
+
+/* ---------- التحكم في المجسم ---------- */
+function zoom(f) {
+  const o = mvC.getCameraOrbit();
+  mvC.cameraOrbit = `${o.theta}rad ${o.phi}rad ${Math.max(0.05, o.radius * f)}m`;
+  BXR.sfx("click");
+}
+$("#zIn").onclick = () => zoom(0.75);
+$("#zOut").onclick = () => zoom(1.3);
+$("#spin").onclick = (e) => { mvC.autoRotate = !mvC.autoRotate; e.currentTarget.classList.toggle("sel", mvC.autoRotate); BXR.sfx("click"); };
+$("#reset").onclick = () => { mvC.cameraOrbit = "0deg 62deg auto"; mvC.fieldOfView = "auto"; mvC.jumpCameraToGoal(); BXR.sfx("click"); };
+
+/* ---------- الواقع المعزز، وبديل دون كاميرا ---------- */
+function noAR(stageId) {
+  const st = document.getElementById(stageId); if (st) st.classList.add("table");
+  toast("🪵 الطاولة الافتراضية تعمل"); say(T.noAR, "world_noar");
+}
+$$("[data-ar]").forEach((b) => (b.onclick = () => {
+  const mv = document.getElementById(b.dataset.ar);
+  const stage = mv.closest(".stage").id;
+  BXR.sfx("click");
+  if (!mv.canActivateAR) return noAR(stage);
+  try { mv.activateAR(); } catch (e) { noAR(stage); }
+}));
+$$("model-viewer[ar]").forEach((mv) => mv.addEventListener("ar-status", (e) => {
+  if (e.detail.status === "failed") noAR(mv.closest(".stage").id);
+}));
+$$("[data-table]").forEach((b) => (b.onclick = () => { const st = document.getElementById(b.dataset.table); st.classList.toggle("table"); BXR.sfx("click"); }));
+
+/* ---------- بطّور التفاعلي ---------- */
+const mvB = $("#mvB");
+let tapN = 0;
+function hop() {
+  // قفزة بتحويل CSS فقط (تغيير orientation في model-viewer يسبب أخطاء خارج الواقع المعزز)
+  if (calm()) return;
+  mvB.animate([{ transform: "none" }, { transform: "translateY(-26px) rotate(-5deg)" }, { transform: "translateY(0) rotate(4deg)" }, { transform: "none" }], { duration: 520, easing: "ease-out" });
+}
+mvB.addEventListener("click", () => { hop(); BXR.sfx("star"); const t = T.tap[tapN++ % T.tap.length]; pose("wave"); say(t, "world_tap" + (((tapN - 1) % 3) + 1)); });
+$("#bImg").onclick = () => BXR.play(BXR.lastKey, BXR.lastText || "");
+
+/* ---------- النهاية ---------- */
+function end() {
+  const first = res.filter((r) => r === "first").length;
+  $("#score").innerHTML = `${first}<small> من 5</small>`;
+  const pass = first >= 4, m = $("#endMsg");
+  m.className = "fb " + (pass ? "good" : "near");
+  m.innerHTML = pass
+    ? "🏆 <b>نجحت في التدريب!</b> معيار النجاح 4 من 5، وأصبت في " + first + " دوائر من أول محاولة. أنت جاهز للقرار الأخير."
+    : "💪 <b>أحسنت المحاولة!</b> أعدت النور إلى الكورنيش كله، لكن معيار النجاح 4 دوائر من 5 من أول محاولة. تدرّب مرة أخرى.";
+  drawCorn(); badges(false); show("scEnd");
+  pose(pass ? "celebrate" : "think"); BXR.sfx("star");
+  BXR.done("world_practice", { first, pass }); // على جهاز التلميذ فقط، دون أسماء
+  say(pass ? T.pass : T.retry, pass ? "world_pass" : "world_retry");
+}
+$("#again").onclick = () => { res = C.map(() => null); charge(); badges(false); drawCorn(); show("scMap"); say(T.map, "world_map"); };
+
+/* ---------- البداية والإعدادات ---------- */
+$("#go").onclick = () => {
+  try { speechSynthesis.speak(new SpeechSynthesisUtterance("")); } catch (e) {}
+  BXR.sfx("zap"); drawCorn(); show("scMap"); pose("point"); say(T.map, "world_map");
+};
+const calm = () => !!BXR.store.get().calm || matchMedia("(prefers-reduced-motion: reduce)").matches;
+function applyCalm() { document.body.classList.toggle("reduce", calm()); $("#tCalm").textContent = calm() ? "🏃" : "🐢"; $("#tCalm").setAttribute("aria-label", calm() ? "حركة عادية" : "تقليل الحركة"); mvB.autoRotate = !calm(); }
+$("#tCalm").onclick = () => { const st = BXR.store.get(); st.calm = !st.calm; BXR.store.set(st); applyCalm(); };
+const tMute = () => { $("#tMute").textContent = BXR.muted() ? "🔇" : "🔊"; $("#tMute").setAttribute("aria-label", BXR.muted() ? "تشغيل الصوت" : "كتم الصوت"); };
+$("#tMute").onclick = () => { BXR.setMute(!BXR.muted()); tMute(); };
+tMute(); applyCalm(); drawCorn(); charge();
+// مساحة أسفل الصفحة بقدر فقاعة بطّور، كي لا تغطي الأزرار
+const bub = $(".bubble");
+new ResizeObserver(() => document.body.style.setProperty("--bub", bub.offsetHeight + 30 + "px")).observe(bub);
+// على جهاز بلا واقع معزز تبدأ الطاولة الافتراضية مفعّلة في مشهد الترحيب
+mvB.addEventListener("load", () => { if (!mvB.canActivateAR) $("#stW").classList.add("table"); }, { once: true });
+// التحية: نص ظاهر دائمًا، وصوت عند أول لمسة (المتصفحات تمنع التشغيل التلقائي)
+BXR.say(T.hello, false, "world_hello");
+document.addEventListener("pointerdown", function first(e) {
+  document.removeEventListener("pointerdown", first, true);
+  if (e.target.closest("#go,#mvB,[data-listen],#bImg,.tools")) return;
+  BXR.play("world_hello", T.hello);
+}, true);
+</script>
+</body>
+</html>
