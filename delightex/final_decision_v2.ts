@@ -125,7 +125,6 @@ const evLabels: BaseItem[] = [
 const slot = get("approval_slot.glb"),
   lSubmit = get("label_submit.glb");
 const cam = Scene.getItem("Camera");
-const camRot = cam ? cam.transform.rotation : null; // اتجاه النظر الأصلي نحو المحطة
 
 let station = 0,
   judged: boolean = null,
@@ -165,7 +164,6 @@ function setArrow(cx: number, v: boolean) {
 }
 
 function enter(k: number) {
-  if (cam && camRot) { cam.transform.position = new Vector3(sx(k), 4, 1.7); cam.transform.rotation = camRot; } // يعيد التلميذ إلى نقطة الوقوف الآمنة
   station = k;
   judged = null;
   chosen = -1;
@@ -314,7 +312,6 @@ if (amb) {
   amb.play();
 }
 
-if (cam) {
-  cam.transform.position = new Vector3(0, 4, 1.7);
-}
-enter(0);
+// البداية: نضع التلميذ على نقطة الوقوف الآمنة في المشهد الأول
+if (cam) cam.transition.moveTo(new Vector3(sx(0), 4, 1.7), 0.05, () => enter(0));
+else enter(0);
