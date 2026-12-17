@@ -56,46 +56,46 @@ for (let k = 0; k < 7; k++) {
   const cx = sx(k);
   // جدار غرفة القيادة لكل محطة
   const w = k === 0 ? wall : wall.copy();
-  put(w, cx, -9, 0, 6.5, BOARD);
+  put(w, cx, -9, 4.3, 5, BOARD);
   // منصة الوقوف الآمنة (أرضية زرقاء) وحدودها الذهبية
-  box(cx, -2.5, 0.02, 11, 9, 0.4, new Color(70, 120, 190));
-  box(cx, 1.9, 0.04, 11, 0.15, 0.4, new Color(255, 206, 74));
+  box(cx, -2.5, 0.02, 11, 9, 0.04, new Color(70, 120, 190));
+  box(cx, 1.9, 0.04, 11, 0.15, 0.06, new Color(255, 206, 74));
   // لوحة الإرشاد: أين أنا؟ ماذا أفعل؟ إلى أين بعدها؟
   put(
     get("dx_guide" + (k + 1) + ".glb"),
-    cx - 3.3,
-    -6.2,
-    0.2,
-    2.3,
+    cx - 3.4,
+    -4.6,
+    2.1,
+    2.2,
     new Vector3(0, 0, -20 * D),
   );
   // ممر مضيء وسهم نحو المحطة التالية
   if (k < 6) {
-    box(cx + GAP / 2, 0.8, 0.02, GAP - 11, 1.4, 0.4, new Color(74, 184, 255));
+    box(cx + GAP / 2, 0.8, 0.02, GAP - 11, 1.4, 0.04, new Color(74, 184, 255));
   }
 }
 // المحتوى الرئيس لكل محطة
 put(
   get("dx_intro.glb"),
   sx(0) + 1.6,
-  -6.8,
-  0.3,
-  2.6,
+  -5.2,
+  2.2,
+  2.4,
   new Vector3(0, 0, 15 * D),
 );
 for (let i = 0; i < 5; i++)
   put(
     get("case" + (i + 1) + ".glb"),
     sx(i + 1) + 1.6,
-    -6.8,
-    0.3,
+    -5.2,
+    1.7,
     2.6,
     new Vector3(0, 0, 15 * D),
   );
 const cert = get("dx_cert.glb"),
   review = get("dx_review.glb");
-put(cert, sx(6) + 1.6, -5.2, 0.3, 2.4, new Vector3(0, 0, 15 * D));
-put(review, sx(6) + 1.6, -5.2, 0.3, 2.4, new Vector3(0, 0, 15 * D));
+put(cert, sx(6) + 1.6, -5.2, 2.2, 2.4, new Vector3(0, 0, 15 * D));
+put(review, sx(6) + 1.6, -5.2, 2.2, 2.4, new Vector3(0, 0, 15 * D));
 show(cert, false);
 show(review, false);
 const trophy = get("trophy_gold.glb"),
@@ -134,10 +134,10 @@ const judgeOK: boolean[] = [],
   evOK: boolean[] = [];
 
 function setJudgeRow(cx: number, v: boolean) {
-  put(green, cx + 0.2, -3.0, 0, 0.75, MODEL);
-  put(red, cx + 2.6, -3.0, 0, 0.75, MODEL);
-  put(lValid, cx + 0.2, -3.0, 1.05, 0.9, BOARD);
-  put(lInvalid, cx + 2.6, -3.0, 1.05, 0.9, BOARD);
+  put(green, cx + 0.2, -3.0, 0.64, 0.75, MODEL);
+  put(red, cx + 2.6, -3.0, 0.64, 0.75, MODEL);
+  put(lValid, cx + 0.2, -3.0, 1.5, 1.6, BOARD);
+  put(lInvalid, cx + 2.6, -3.0, 1.5, 1.6, BOARD);
   [green, red, lValid, lInvalid].forEach((it) => {
     show(it, v);
     if (it) it.opacity = 1;
@@ -145,15 +145,15 @@ function setJudgeRow(cx: number, v: boolean) {
 }
 function setEvidenceRow(cx: number, v: boolean) {
   for (let i = 0; i < 4; i++) {
-    put(cards[i], cx - 1.2 + i * 1.6, -2.2, 0, 0.6, MODEL);
-    put(evLabels[i], cx - 1.2 + i * 1.6, -2.2, 0.95, 0.75, BOARD);
+    put(cards[i], cx - 1.2 + i * 1.6, -2.2, 0.4, 0.6, MODEL);
+    put(evLabels[i], cx - 1.2 + i * 1.6, -2.2, 0.95, 1.4, BOARD);
     show(cards[i], v);
     show(evLabels[i], v);
   }
 }
 function setSubmit(cx: number, v: boolean) {
-  put(slot, cx + 4.6, -2.6, 0, 0.8, MODEL);
-  put(lSubmit, cx + 4.6, -2.6, 1.15, 0.9, BOARD);
+  put(slot, cx + 4.6, -2.6, 0.45, 0.8, MODEL);
+  put(lSubmit, cx + 4.6, -2.6, 1.2, 1.5, BOARD);
   show(slot, v);
   show(lSubmit, v);
 }
@@ -168,8 +168,8 @@ function enter(k: number) {
   chosen = -1;
   locked = false;
   const cx = sx(k);
-  put(boss, cx - 1.0, -3.6, 0, 1.3, MODEL);
-  put(guideIcon, cx - 5.4, -5.0, 0, 0.9, MODEL);
+  put(boss, cx - 1.0, -3.6, 1.3, 1.3, MODEL);
+  put(guideIcon, cx - 5.4, -4.6, 0.9, 0.9, MODEL);
   setJudgeRow(cx, false);
   setEvidenceRow(cx, false);
   setSubmit(cx, false);
@@ -262,8 +262,8 @@ function showResults() {
     ec = evOK.filter((x) => x).length;
   sound("dx_results.mp3");
   show(pass ? cert : review, true);
-  put(trophy, cx + 4.2, -3.5, 0, 1.0, MODEL);
-  put(party, cx - 1.0, -3.6, 0, 1.3, MODEL);
+  put(trophy, cx + 4.2, -3.5, 1.0, 1.0, MODEL);
+  put(party, cx - 1.0, -3.6, 1.3, 1.3, MODEL);
   put(star, cx + 1.6, -4.0, 2.6, 0.6, MODEL);
   show(trophy, pass);
   show(star, pass);
