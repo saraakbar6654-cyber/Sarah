@@ -147,8 +147,8 @@ function setJudgeRow(cx: number, v: boolean) {
 }
 function setEvidenceRow(cx: number, v: boolean) {
   for (let i = 0; i < 4; i++) {
-    put(cards[i], cx + 2.6 - i * 1.5, -2.4, 0.4, 0.6, FLIP);
-    put(evLabels[i], cx + 2.6 - i * 1.5, -2.4, 0.95, 1.4, BOARD);
+    put(cards[i], cx - 1.9 + i * 1.5, -2.4, 0.4, 0.6, FLIP);
+    put(evLabels[i], cx - 1.9 + i * 1.5, -2.4, 0.95, 1.4, BOARD);
     show(cards[i], v);
     show(evLabels[i], v);
   }
