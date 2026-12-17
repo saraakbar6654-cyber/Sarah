@@ -20,8 +20,8 @@ const get = (n: string) => {
   if (!it) Debug.log("missing " + n);
   return it;
 };
-const BOARD = new Vector3(90 * D, 0, 180 * D); // لوحات تقف أمام الطالب
-const MODEL = new Vector3(0, 0, 180 * D); // مجسمات 3D تواجه الطالب
+const BOARD = new Vector3(0, 0, 0); // لوحات تقف أمام الطالب
+const MODEL = new Vector3(-90 * D, 0, 0); // مجسمات 3D تواجه الطالب
 const put = (
   it: BaseItem,
   x: number,
@@ -46,6 +46,9 @@ const sound = (n: string) => {
   }
 };
 const sx = (k: number) => k * GAP;
+const box = (x: number, y: number, z: number, w: number, l: number, h: number, c: Color) => {
+  const b = Scene.createCuboid(new Vector3(x, y, z)); b.width = w; b.length = l; b.height = h; b.color = c; return b;
+};
 
 // ===== بناء المحطات الثابتة =====
 const wall = get("dx_wall.glb");
@@ -53,14 +56,10 @@ for (let k = 0; k < 7; k++) {
   const cx = sx(k);
   // جدار غرفة القيادة لكل محطة
   const w = k === 0 ? wall : wall.copy();
-  put(w, cx, -12, 0, 6.5, BOARD);
+  put(w, cx, -9, 0, 6.5, BOARD);
   // منصة الوقوف الآمنة (أرضية زرقاء) وحدودها الذهبية
-  const pad = Scene.createCuboid(new Vector3(cx, -3, 0.01));
-  pad.transform.scale = new Vector3(10, 12, 0.02) as any;
-  pad.color = Color.fromHex("#1f3f7a");
-  const edge = Scene.createCuboid(new Vector3(cx, 2.9, 0.02));
-  edge.transform.scale = new Vector3(10, 0.15, 0.03) as any;
-  edge.color = Color.fromHex("#ffce4a");
+  box(cx, -2.5, 0.01, 11, 9, 0.02, new Color(31, 63, 122));
+  box(cx, 1.9, 0.02, 11, 0.15, 0.03, new Color(255, 206, 74));
   // لوحة الإرشاد: أين أنا؟ ماذا أفعل؟ إلى أين بعدها؟
   put(
     get("dx_guide" + (k + 1) + ".glb"),
@@ -68,13 +67,11 @@ for (let k = 0; k < 7; k++) {
     -6.2,
     0.2,
     2.3,
-    new Vector3(90 * D, 0, 160 * D),
+    new Vector3(0, 0, -20 * D),
   );
   // ممر مضيء وسهم نحو المحطة التالية
   if (k < 6) {
-    const path = Scene.createCuboid(new Vector3(cx + GAP / 2, 1.5, 0.015));
-    path.transform.scale = new Vector3(GAP - 10, 1.4, 0.02) as any;
-    path.color = Color.fromHex("#4ab8ff");
+    box(cx + GAP / 2, 0.8, 0.015, GAP - 11, 1.4, 0.02, new Color(74, 184, 255));
   }
 }
 // المحتوى الرئيس لكل محطة
@@ -84,7 +81,7 @@ put(
   -6.8,
   0.3,
   2.6,
-  new Vector3(90 * D, 0, 195 * D),
+  new Vector3(0, 0, 15 * D),
 );
 for (let i = 0; i < 5; i++)
   put(
@@ -93,12 +90,12 @@ for (let i = 0; i < 5; i++)
     -6.8,
     0.3,
     2.6,
-    new Vector3(90 * D, 0, 195 * D),
+    new Vector3(0, 0, 15 * D),
   );
 const cert = get("dx_cert.glb"),
   review = get("dx_review.glb");
-put(cert, sx(6) + 1.6, -6.8, 0.3, 2.6, new Vector3(90 * D, 0, 195 * D));
-put(review, sx(6) + 1.6, -6.8, 0.3, 2.6, new Vector3(90 * D, 0, 195 * D));
+put(cert, sx(6) + 1.6, -5.2, 0.3, 2.4, new Vector3(0, 0, 15 * D));
+put(review, sx(6) + 1.6, -5.2, 0.3, 2.4, new Vector3(0, 0, 15 * D));
 show(cert, false);
 show(review, false);
 const trophy = get("trophy_gold.glb"),
@@ -252,7 +249,7 @@ function go() {
   boss.speech = "";
   const next = station + 1;
   if (cam)
-    cam.transition.moveTo(new Vector3(sx(next), 3, 1.7), 2.5, () =>
+    cam.transition.moveTo(new Vector3(sx(next), 1.5, 1.7), 2.5, () =>
       enter(next),
     );
   else enter(next);
@@ -316,6 +313,6 @@ if (amb) {
 }
 
 if (cam) {
-  cam.transform.position = new Vector3(0, 3, 1.7);
+  cam.transform.position = new Vector3(0, 1.5, 1.7);
 }
 enter(0);
