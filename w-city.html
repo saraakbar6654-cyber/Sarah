@@ -584,7 +584,8 @@
         f.innerHTML = `<img src="img/journey/ui/badge_inspector.png" alt="شارة مفتش الكهرباء" class="stamp" style="width:160px"><h2>عاد النور إلى المنامة! حصلت على شارة مفتش الكهرباء</h2>
           <p>فحصت المواقع الخمسة، وحكمت على كل دائرة بالدليل العلمي. أصبت من أول محاولة في ${first} من 5، وما احتجت فيه إلى تلميح تعلّمته الآن. وأُضيفت الشارة إلى جواز الطاقة.</p>
           <p>بقي أن تثبت أنك مهندس المنامة: <b>تقويم فردي بخمس دوائر جديدة</b>، دون تلميحات.</p>
-          <div class="actions" style="justify-content:center"><a class="btn" href="w-goal-check.html">🏅 القرار الأخير: التقويم النهائي</a><button class="btn alt" id="again">🔁 أتدرّب مرة أخرى</button></div>`;
+          <div class="actions" style="justify-content:center"><a class="btn" href="https://edu.delightex.com/YVT-UNW" target="_blank" rel="noopener">🏅 القرار الأخير: غرفة القيادة الكهربائية</a><button class="btn alt" id="again">🔁 أتدرّب مرة أخرى</button></div>
+          <p style="text-align:center;font-size:15px;opacity:.85">يفتح في Delightex. إذا لم يفتح: <a href="w-goal-check.html">النسخة الاحتياطية للتقويم</a>. وأرِ معلمتك شاشة النتائج لتسجّلها.</p>`;
         $("#again").onclick = () => { res.fill(null); f.style.display = "none"; $("#stage").style.display = ""; station(0); };
         if (BXR.store.get().calm) document.body.classList.add("reduce");
         BXR.done("goal_city", { first }); // إنجاز حقيقي: أنهى الحكم على الدوائر الخمس

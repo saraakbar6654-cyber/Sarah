@@ -176,7 +176,7 @@ BXR.aim = (cam, pos, pitchDeg = -32, yawDeg = 0) => {
 (function () {
   const step = +document.body.dataset.journey; if (!step) return;
   const path = document.body.dataset.path || "";
-  const S = [["📖", "الاختبار التشخيصي", ""], ["🧭", "مساري" + (path ? ": " + path : ""), "index.html"], ["📖", "هيا نتعلم (في الكتاب)", ""], ["🌃", "أعد النور إلى المنامة", "w-city.html"], ["🏅", "التقويم النهائي", "w-goal-check.html"]];
+  const S = [["📖", "الاختبار التشخيصي", ""], ["🧭", "مساري" + (path ? ": " + path : ""), "index.html"], ["📖", "هيا نتعلم (في الكتاب)", ""], ["🌃", "أعد النور إلى المنامة", "w-city.html"], ["🏅", "التقويم النهائي", "https://edu.delightex.com/YVT-UNW"]];
   const css = document.createElement("style");
   css.textContent = `.jrny{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:0 auto 10px;max-width:1100px;padding:0 10px;list-style:none;font-size:14px}
   .jrny li{padding:3px 10px;border-radius:999px;background:#eef2f9;color:#7a869e;font-weight:700}
