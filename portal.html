@@ -666,12 +666,12 @@
 
     <!-- منظومة الأيقونات الموحدة: كل زر صورة حقيقية مع لوحة اسم مكتوبة بالكود -->
     <nav id="dock" aria-label="أدوات الرحلة">
-      <button data-d="goal"><model-viewer class="ico3d" src="models/icons3d/icon_goal.glb" poster="img/journey/ui/icon_goal.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto" field-of-view="26deg"></model-viewer><span class="plate">هدفي التعليمي</span></button>
-      <button data-d="guide"><model-viewer class="ico3d" src="models/icons3d/icon_guidance.glb" poster="img/journey/ui/icon_guidance.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto" field-of-view="26deg"></model-viewer><span class="plate">الإرشادات</span></button>
-      <button data-d="listen"><img src="img/journey/ui/icon_speaker.png" alt="" /><span class="plate">استمع إلى بطّور</span></button>
-      <button data-d="passport"><img src="img/journey/ui/battery_big.png" alt="" /><span class="plate">جواز الطاقة</span></button>
+      <button data-d="goal"><model-viewer class="ico3d" src="models/icons3d/icon_goal.glb" poster="img/journey/ui/icon_goal.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto"></model-viewer><span class="plate">هدفي التعليمي</span></button>
+      <button data-d="guide"><model-viewer class="ico3d" src="models/icons3d/icon_guidance.glb" poster="img/journey/ui/icon_guidance.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto"></model-viewer><span class="plate">الإرشادات</span></button>
+      <button data-d="listen"><model-viewer class="ico3d" src="models/icons3d/icon_speaker.glb" poster="img/journey/ui/icon_speaker.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto"></model-viewer><span class="plate">استمع إلى بطّور</span></button>
+      <button data-d="passport"><model-viewer class="ico3d" src="models/icons3d/battery_big.glb" poster="img/journey/ui/battery_big.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto"></model-viewer><span class="plate">جواز الطاقة</span></button>
       <button data-d="safety"><span class="ico" aria-hidden="true">🛡️</span><span class="plate">سلامتي أولًا</span></button>
-      <button data-d="ar"><img src="img/journey/ui/icon_ar_phone.png" alt="" /><span class="plate">كيف أستخدم الواقع المعزز</span></button>
+      <button data-d="ar"><model-viewer class="ico3d" src="models/icons3d/icon_ar_phone.glb" poster="img/journey/ui/icon_ar_phone.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto"></model-viewer><span class="plate">كيف أستخدم الواقع المعزز</span></button>
     </nav>
 
     <!-- نافذة الشرائح الإرشادية -->
@@ -760,13 +760,13 @@
       // ملفات المجسمات الجديدة: تُضاف هنا حين تصل، وإلى ذلك الحين يظهر مكانها مجسم مؤقت
       const ASSETS = {
         // مجسمات GLB مبثوقة من صور التصميم المعتمدة (models/icons)
-        gate: "models/icons/portal_gate.glb", doorL: "models/icons/portal_door.glb", doorR: "models/icons/portal_door.glb",
-        key: "models/icons/golden_key.glb", battery: "models/icons/battery_big.glb", platform: "models/icons/energy_platform.glb", diag: "models/icons/icon_diagnostic.glb",
-        tour: "models/icons/icon_tour360.glb", cube: "models/icons/icon_magic_cube.glb", toys: "models/icons/icon_toy_box.glb", check1: "models/icons/icon_check_w1.glb",
-        predict: "models/icons/icon_predict_table.glb", gap: "models/icons/icon_gap_track.glb", baskets: "models/icons/icon_material_baskets.glb", check2: "models/icons/icon_check_w2.glb",
-        vr: "models/icons/icon_vr_corniche.glb", sp: "models/icons/icon_series_parallel.glb", bag: "models/icons/icon_engineer_bag.glb", blueprint: "models/icons/icon_blueprint.glb", check3: "models/icons/icon_check_w3.glb",
-        charges: "models/icons/icon_charges.glb", current: "models/icons/icon_current_energy.glb", circuit: "models/icons/icon_circuit_switch.glb", conduct: "models/icons/icon_conductors.glb",
-        city: "models/icons/site_corniche_city.glb", trophy: "models/icons/trophy_gold.glb",
+        gate: "models/icons3d/portal_gate.glb", doorL: "models/icons3d/portal_door.glb", doorR: "models/icons3d/portal_door.glb",
+        key: "models/icons3d/golden_key.glb", battery: "models/icons3d/battery_big.glb", platform: "models/icons3d/energy_platform.glb", diag: "models/icons3d/icon_diagnostic.glb",
+        tour: "models/icons3d/icon_tour360.glb", cube: "models/icons3d/icon_magic_cube.glb", toys: "models/icons3d/icon_toy_box.glb", check1: "models/icons3d/icon_check_w1.glb",
+        predict: "models/icons3d/icon_predict_table.glb", gap: "models/icons3d/icon_gap_track.glb", baskets: "models/icons3d/icon_material_baskets.glb", check2: "models/icons3d/icon_check_w2.glb",
+        vr: "models/icons3d/icon_vr_corniche.glb", sp: "models/icons3d/icon_series_parallel.glb", bag: "models/icons3d/icon_engineer_bag.glb", blueprint: "models/icons3d/icon_blueprint.glb", check3: "models/icons3d/icon_check_w3.glb",
+        charges: "models/icons3d/icon_charges.glb", current: "models/icons3d/icon_current_energy.glb", circuit: "models/icons3d/icon_circuit_switch.glb", conduct: "models/icons3d/icon_conductors.glb",
+        city: "models/icons3d/site_corniche_city.glb", trophy: "models/icons3d/trophy_gold.glb",
       };
 
       /* ============ الحالة: الدرجة من الكتاب، والتقدم على هذا الجهاز ============ */
@@ -880,7 +880,7 @@
         return texPlane(labelTex(text, bg, fg), w, w * 0.3125, a, parent);
       }
       // يحمّل المجسم ويوحّد حجمه ويضع قاعدته على الأرض
-      function model(src, size, attrs, parent, byWidth) {
+      function model(src, size, attrs, parent, byWidth, flat) {
         const e = el("a-entity", Object.assign({ "gltf-model": `url(${src})` }, attrs || {}), parent);
         e.addEventListener("model-loaded", () => {
           const o = e.getObject3D("mesh");
@@ -894,15 +894,21 @@
           const k = size / ((byWidth ? Math.max(sz.x, sz.z) : sz.y) || 1);
           if (!isFinite(k)) return;
           o.traverse((m) => { if (m.material && m.material.normalMap) { m.material.normalMap = null; m.material.needsUpdate = true; } });
-          o.scale.setScalar(k);
-          o.position.set(-c.x * k, -bx.min.y * k, -c.z * k);
+          // مجسمات icons3d معدنية بلا خريطة بيئة فتظهر سوداء: نجعلها غير معدنية
+          if (src.includes("icons3d/")) o.traverse((m) => { if (m.material && "metalness" in m.material) { m.material.metalness = 0; m.material.roughness = Math.max(m.material.roughness, 0.6); m.material.needsUpdate = true; } });
+          const ky = k * (flat || 1);
+          o.scale.set(k, ky, k);
+          o.position.set(-c.x * k, -bx.min.y * ky, -c.z * k);
         });
         return e;
       }
+      // مجسمات مسطحة عريضة (TRELLIS/SF3D): يُضبط حجمها بالعرض لا بالارتفاع
+      // والرقم يضغط الارتفاع ليبقى المجسم منصة منخفضة
+      const WIDE = { platform: 0.18 };
       const temp = new Set();
       // عنصر جديد: إن وصل ملفه نحمّله، وإلا نبني مكانه مجسمًا مؤقتًا ونسجّل أنه مؤقت
       function asset(key, size, builder, attrs, parent) {
-        if (ASSETS[key]) return model(ASSETS[key], size, attrs, parent);
+        if (ASSETS[key]) return model(ASSETS[key], size, attrs, parent, key in WIDE, WIDE[key]);
         temp.add(key);
         const g = el("a-entity", attrs || {}, parent);
         builder(g, size);
@@ -1032,8 +1038,8 @@
         // معالم العوالم الثلاثة مصغرة خلف البوابة
         [[1, 0.24], [2, 0], [3, -0.24]].forEach(([k, x]) => model(WORLDS[k].model, 0.11, { position: `${x} 0.01 -0.28` }, g, true));
         const gate = asset("gate", 0.5, TMP.gate, { position: "0 0.01 -0.08" }, g);
-        const dl = asset("doorL", 0.5, TMP.door, { position: "-0.1 0.01 -0.08" }, g);
-        const dr = asset("doorR", 0.5, TMP.door, { position: "0.1 0.01 -0.08" }, g);
+        const dl = asset("doorL", 0.34, TMP.door, { position: "-0.08 0.01 -0.05" }, g);
+        const dr = asset("doorR", 0.34, TMP.door, { position: "0.08 0.01 -0.05" }, g);
         G.doors = [dl, dr];
         battoor({ position: "-0.26 0.01 0.1", rotation: "0 25 0" }, g, 0.22);
         model("models/bulb.glb", 0.1, { position: "0.2 0.01 0.14" }, g);
@@ -1048,8 +1054,8 @@
         BXR.sfx("zap");
         flash();
         const [dl, dr] = G.doors;
-        anim(dl, "open", { property: "position", to: "-0.3 0.01 -0.08", dur: T(1100), easing: "easeInOutCubic" });
-        anim(dr, "open", { property: "position", to: "0.3 0.01 -0.08", dur: T(1100), easing: "easeInOutCubic" });
+        anim(dl, "open", { property: "position", to: "-0.3 0.01 -0.05", dur: T(1100), easing: "easeInOutCubic" });
+        anim(dr, "open", { property: "position", to: "0.3 0.01 -0.05", dur: T(1100), easing: "easeInOutCubic" });
         sparks(G[1], "#ffd54a", 18, 0.16, 0.15);
         BXR.sfx("star");
         await wait(1400);

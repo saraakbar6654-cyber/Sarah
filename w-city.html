@@ -272,9 +272,9 @@
     </div>
     <main>
       <div class="tools" role="toolbar" aria-label="أدوات المهمة">
-        <button id="tGoal"><model-viewer class="ico3d" src="models/icons3d/icon_goal.glb" poster="img/journey/ui/icon_goal.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto" field-of-view="26deg"></model-viewer>هدفي التعليمي</button>
-        <button id="tGuide"><model-viewer class="ico3d" src="models/icons3d/icon_guidance.glb" poster="img/journey/ui/icon_guidance.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto" field-of-view="26deg"></model-viewer>الإرشادات</button>
-        <button data-listen><img src="img/journey/ui/icon_speaker.png" alt="" />استمع إلى بطّور</button>
+        <button id="tGoal"><model-viewer class="ico3d" src="models/icons3d/icon_goal.glb" poster="img/journey/ui/icon_goal.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto"></model-viewer>هدفي التعليمي</button>
+        <button id="tGuide"><model-viewer class="ico3d" src="models/icons3d/icon_guidance.glb" poster="img/journey/ui/icon_guidance.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto"></model-viewer>الإرشادات</button>
+        <button data-listen><model-viewer class="ico3d" src="models/icons3d/icon_speaker.glb" poster="img/journey/ui/icon_speaker.png" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" exposure="1.1" camera-orbit="0deg 80deg auto"></model-viewer>استمع إلى بطّور</button>
         <button id="tMute">🔊 إيقاف الصوت</button>
         <button id="tCalm">🐢 تقليل الحركة</button>
       </div>
@@ -415,7 +415,7 @@
       tMute(); applyCalm();
       function setSite(i) {
         const s = ST[i];
-        sv.src = `models/icons/${s.img}.glb`;
+        sv.src = `models/icons3d/${s.img}.glb`;
         $("#siteName").textContent = `${i + 1}. ${s.name}`;
         sv.classList.toggle("dark", !res[i]);
       }
