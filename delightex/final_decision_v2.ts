@@ -158,7 +158,7 @@ function setSubmit(cx: number, v: boolean) {
   show(lSubmit, v);
 }
 function setArrow(cx: number, v: boolean) {
-  put(arrow, cx + 5.2, -0.5, 0.25, 1.4, new Vector3(0, 0, 0));
+  put(arrow, cx + 4.2, -0.3, 0.15, 1.4, new Vector3(90 * D, 0, 180 * D));
   show(arrow, v);
 }
 
