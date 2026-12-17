@@ -45,14 +45,13 @@ const sound = (n: string) => {
     s.play();
   }
 };
-const sx = (k: number) => k * GAP;
 const box = (x: number, y: number, z: number, w: number, l: number, h: number, c: Color) => {
   const b = Scene.createCuboid(new Vector3(x, y, z - h / 2)); b.width = w; b.length = l; b.height = h; b.color = c; return b; // z = سطح المنصة
 };
 
 // ===== بناء المحطات =====
 // كل المشاهد تُعرض في المكان نفسه أمام التلميذ: يقف على منصة آمنة، ويتبدّل المشهد كاملًا عند ضغط السهم.
-const sx = (k: number) => 0;
+const sx = (_k: number) => 0;
 put(get("dx_wall.glb"), 0, -9, 4.3, 5, BOARD);
 // منصة الوقوف الآمنة (أرضية زرقاء) وحدودها الذهبية: كل العناصر داخلها وبينها مسافات واسعة
 box(0, -1.5, 0.02, 12, 13, 0.04, new Color(70, 120, 190));
@@ -297,4 +296,5 @@ if (amb) {
 }
 
 // البداية: نضع التلميذ على نقطة الوقوف الآمنة في المشهد الأول
+if (cam) cam.transform.position = new Vector3(0, 4, 1.7);
 enter(0);
