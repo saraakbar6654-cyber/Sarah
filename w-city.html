@@ -241,6 +241,27 @@
       @keyframes stampIn{from{transform:scale(2.2) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0)}}
       .reduce .stamp{animation:none}
       .hidden{display:none!important}
+      .sitebox{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2a3f9a,#0b1440);margin-bottom:10px}
+      #sv{height:250px;padding-top:30px;box-sizing:border-box;--poster-color:transparent;transition:filter 1.2s}
+      #sv.dark{filter:brightness(.35) saturate(.4)}
+      .plate3{display:inline-block;padding:6px 18px;font:900 17px Tajawal,sans-serif;color:#fff;background:linear-gradient(#1d3aa6,#0d1f6b);border:3px solid #f5c542;border-radius:999px;box-shadow:0 3px 0 #8a6a00;text-shadow:0 1px 0 #000;white-space:nowrap}
+      .hot{pointer-events:none;transform:translateY(-10px)}
+      .lens{position:absolute;z-index:5;width:110px;top:40%;left:10%;pointer-events:none;display:none;filter:drop-shadow(0 6px 8px #0006)}
+      .lens.go{display:block;animation:sweep 2.2s ease-in-out}
+      @keyframes sweep{0%{left:8%;top:55%}35%{left:55%;top:30%}70%{left:30%;top:20%}100%{left:62%;top:50%}}
+      .reduce .lens.go{animation:none;left:45%;top:35%}
+      .reduce *{transition:none!important}
+      .tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 8px}
+      .tools button{all:unset;cursor:pointer;display:flex;align-items:center;gap:4px;padding:3px 10px 3px 4px;border-radius:999px;background:linear-gradient(#1d3aa6,#0d1f6b);border:2px solid #f5c542;color:#fff;font:800 14px Tajawal,sans-serif}
+      .tools button:focus-visible{outline:3px solid #ffd54a}
+      .tools img{width:34px;height:34px;object-fit:contain}
+      #slideM{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(10,4,30,.75);padding:12px}
+      #slideM .sbox{width:min(96vw,1100px);background:#0d1f6b;border:4px solid #f5c542;border-radius:22px;padding:10px}
+      #slideM .sview{aspect-ratio:16/9;overflow:auto;border-radius:14px;background:#000}
+      #slideM .sview img{width:100%;height:100%;object-fit:contain;display:block}
+      #slideM .sview.zoom img{width:180%;height:auto}
+      #slideM .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+      #slideM h2{color:#ffd54a;margin:2px 0 8px;text-align:center}
     </style>
   </head>
   <body data-journey="4">
@@ -249,10 +270,24 @@
       ><button class="btn alt" data-listen>🔊 استمع</button>
     </div>
     <main>
+      <div class="tools" role="toolbar" aria-label="أدوات المهمة">
+        <button id="tGoal"><img src="img/journey/ui/icon_goal.png" alt="" />هدفي التعليمي</button>
+        <button id="tGuide"><img src="img/journey/ui/icon_guidance.png" alt="" />الإرشادات</button>
+        <button data-listen><img src="img/journey/ui/icon_speaker.png" alt="" />استمع إلى بطّور</button>
+        <button id="tMute">🔊 إيقاف الصوت</button>
+        <button id="tCalm">🐢 تقليل الحركة</button>
+      </div>
       <div class="score" id="score"></div>
       <div class="city" id="city"></div>
       <section class="stage" id="stage">
+        <div>
+        <div class="sitebox">
+          <div style="position:absolute;top:8px;left:0;right:0;text-align:center;z-index:3"><span class="plate3" id="siteName"></span></div>
+          <model-viewer id="sv" class="dark" alt="مجسم الموقع البحريني" camera-controls disable-zoom environment-image="neutral" exposure="1.1" camera-orbit="0deg 72deg auto" interaction-prompt="none">
+          </model-viewer>
+        </div>
         <div class="viewer">
+          <img class="lens" id="lens" src="img/journey/ui/icon_magnifier.png" alt="" />
           <model-viewer
             id="mv"
             alt="دائرة كهربائية ثلاثية الأبعاد"
@@ -274,6 +309,7 @@
             </button>
           </model-viewer>
           <div class="vhint">👆 حرّك الدائرة وكبّرها، وتتبّع المسار</div>
+        </div>
         </div>
         <div class="panel" id="panel"></div>
       </section>
@@ -298,6 +334,10 @@
     <div class="bubble">
       <img src="img/battoor/point_left.png" alt="بطّور" />
       <div class="say">أهلًا! أنا بطّور. ساعدني لنعيد النور إلى مدينتي.</div>
+    </div>
+    <div id="slideM" role="dialog" aria-modal="true" aria-labelledby="slT">
+      <div class="sbox"><h2 id="slT"></h2><div class="sview" id="slView"><img id="slImg" alt="" /></div>
+        <div class="row"><button class="btn" id="slListen">🔈 استمع</button><button class="btn alt" id="slStop">⏹ إيقاف الصوت</button><button class="btn alt" id="slZoom">🔍 تكبير</button><button class="btn" id="slClose">✕ إغلاق</button></div></div>
     </div>
     <script src="shared.js"></script>
     <script>
@@ -336,6 +376,50 @@
         pick = { on: null, ev: null };
       const res = ST.map(() => null); // 'first' | 'later' | 'miss'
 
+      const sv = document.getElementById("sv");
+      const SLIDE = {
+        1: { t: "هدفنا التعليمي", a: "أن يحكم التلميذ على صلاحية خمس دوائر كهربائية لإضاءة المصباح، مبررًا حكمه بدليل علمي: اكتمال المسار أو وجود فجوة، ونوع المادة موصلة أو عازلة، بحيث يصيب في أربع دوائر من خمس على الأقل." },
+        14: { t: "أعد النور إلى المنامة", a: "مهمة مفتش الكهرباء: افحص الدائرة، واحكم على صلاحيتها، وبرّر حكمك بدليل علمي، ثُمَّ تحقّق. أكمل فحص المواقع الخمسة لتعيد النور إلى المنامة." },
+      };
+      let slNow = 0;
+      function stopAudio() { try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll("audio").forEach((a) => { a.pause(); a.currentTime = 0; }); if (BXR.stop) BXR.stop(); }
+      function openSlide(n) {
+        slNow = n; const d = SLIDE[n];
+        $("#slT").textContent = d.t; $("#slImg").src = `img/journey/slides/slide_${String(n).padStart(2, "0")}.jpg`; $("#slImg").alt = d.a;
+        $("#slView").classList.remove("zoom"); $("#slideM").style.display = "flex"; $("#slClose").focus();
+      }
+      $("#slClose").onclick = () => { stopAudio(); $("#slideM").style.display = "none"; };
+      $("#slStop").onclick = stopAudio;
+      $("#slListen").onclick = () => { stopAudio(); BXR.say(SLIDE[slNow].a, true, "slide_" + String(slNow).padStart(2, "0")); };
+      $("#slZoom").onclick = () => $("#slView").classList.toggle("zoom");
+      $("#slideM").onclick = (e) => { if (e.target.id === "slideM") $("#slClose").click(); };
+      $("#tGoal").onclick = () => { BXR.sfx("click"); openSlide(1); };
+      $("#tGuide").onclick = () => { BXR.sfx("click"); openSlide(14); };
+      const tMute = () => ($("#tMute").textContent = BXR.muted() ? "🔇 تشغيل الصوت" : "🔊 إيقاف الصوت");
+      $("#tMute").onclick = () => { BXR.setMute(!BXR.muted()); if (BXR.muted()) stopAudio(); tMute(); };
+      const calmOn = () => !!BXR.store.get().calm || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function applyCalm() { document.body.classList.toggle("reduce", calmOn()); $("#tCalm").textContent = calmOn() ? "🏃 حركة عادية" : "🐢 تقليل الحركة"; }
+      // حركة تأرجح هادئة للمجسم (تتوقف مع «تقليل الحركة»)
+      let swayT = 0;
+      setInterval(() => { if (calmOn() || document.hidden) return; swayT += 0.05; sv.cameraOrbit = `${(Math.sin(swayT) * 28).toFixed(1)}deg 74deg auto`; }, 60);
+
+      $("#tCalm").onclick = () => { const st = BXR.store.get(); st.calm = !st.calm; BXR.store.set(st); applyCalm(); };
+      tMute(); applyCalm();
+      function setSite(i) {
+        const s = ST[i];
+        sv.src = `models/icons/${s.img}.glb`;
+        $("#siteName").textContent = `${i + 1}. ${s.name}`;
+        sv.classList.toggle("dark", !res[i]);
+      }
+      function lightSite() {
+        sv.classList.remove("dark"); BXR.sfx("zap");
+        if (!calmOn()) sv.animate([{ transform: "scale(1)" }, { transform: "scale(1.08)" }, { transform: "scale(1)" }], { duration: 900 });
+      }
+      function lensSweep() {
+        const l = $("#lens"); l.classList.remove("go"); void l.offsetWidth; l.classList.add("go");
+        mv.cameraOrbit = "20deg 45deg 0.45m";
+        setTimeout(() => { l.classList.remove("go"); mv.cameraOrbit = "0deg 60deg 0.75m"; }, calmOn() ? 600 : 2300);
+      }
       function setModel(name) {
         mv.src = "models/city/" + name + ".glb";
         mv.setAttribute("ios-src", "models/city/" + name + ".usdz");
@@ -362,6 +446,7 @@
         pick = { on: null, ev: null };
         const s = ST[i];
         setModel(s.m);
+        setSite(i);
         $("#panel").innerHTML = `
           <h2>🔍 ${i + 1}. ${s.name}</h2>
           <div class="steps" id="steps"></div>
@@ -384,7 +469,7 @@
             <button class="btn alt" id="next" style="display:none">⬅ الموقع التالي</button>
           </div>`;
         steps(0);
-        $("#looked").onclick = () => { BXR.sfx("click"); $("#looked").disabled = true; $("#judge").classList.remove("hidden"); steps(1); };
+        $("#looked").onclick = () => { BXR.sfx("click"); lensSweep(); $("#looked").disabled = true; $("#judge").classList.remove("hidden"); steps(1); };
         $("#o1").onclick = (e) => {
           const b = e.target.closest(".opt");
           if (!b || locked()) return;
@@ -429,6 +514,7 @@
         if (okOn && okEv) {
           BXR.sfx("ok"); res[cur] = tries === 1 ? "first" : "later";
           if (s.lit) setModel(s.lit);
+          lightSite(); setTimeout(() => BXR.sfx("star"), 500);
           fb.className = "fb good";
           fb.innerHTML = `<img class="stamp" src="img/journey/ui/${s.on ? "stamp_approve" : "stamp_repair"}.png" alt="${s.on ? "ختم: معتمدة" : "ختم: تحتاج إصلاحًا"}">
             <b>${s.on ? "معتمدة ✅" : "حكمك صحيح ودليلك صحيح: تحتاج إصلاحًا 🔧"}</b><br>${s.why}${s.fix ? "<br><b>" + s.fix + "</b>" : ""}`;
@@ -455,6 +541,7 @@
         }
         res[cur] = "miss";
         if (s.lit) setModel(s.lit);
+        lightSite();
         document
           .querySelector(`#o1 [data-on="${s.on ? 1 : 0}"]`)
           .classList.add("ok");
