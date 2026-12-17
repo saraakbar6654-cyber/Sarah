@@ -443,6 +443,30 @@
         position: fixed;
         inset: 0;
       }
+
+/* ===== منظومة الأيقونات الموحدة ونافذة الشرائح ===== */
+#dock{position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:45;display:none;flex-direction:column;gap:6px}
+#dock button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;width:78px;text-align:center;transition:transform .2s}
+#dock button:hover,#dock button:focus-visible{transform:scale(1.08)}
+#dock button:focus-visible{outline:3px solid #ffd54a;border-radius:12px}
+#dock img{width:50px;height:50px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+#dock .ico{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:radial-gradient(circle at 35% 30%,#3d5fd0,#12207a);border:3px solid #f5c542;box-shadow:0 3px 6px rgba(0,0,0,.4)}
+.plate{display:block;margin-top:-6px;padding:3px 7px;min-width:64px;font:800 11.5px/1.25 Tajawal,sans-serif;color:#fff;background:linear-gradient(#1d3aa6,#0d1f6b);border:2px solid #f5c542;border-radius:999px;box-shadow:0 2px 0 #8a6a00;text-shadow:0 1px 0 #000}
+@media (max-width:620px){#dock{top:auto;bottom:8px;transform:none;left:50%;translate:-50% 0;flex-direction:row;background:rgba(10,4,40,.55);padding:4px 6px;border-radius:18px}#dock button{width:58px}#dock img,#dock .ico{width:38px;height:38px;font-size:22px}.plate{font-size:9.5px;min-width:0;padding:2px 4px}}
+#slideM{z-index:90}
+#slideM .sbox{width:min(96vw,1100px);background:#0d1f6b;border:4px solid #f5c542;border-radius:22px;padding:10px;animation:popIn .35s ease-out}
+.reduce #slideM .sbox,.reduce #badgeImg{animation:none!important}
+@keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+#slideM .sview{aspect-ratio:16/9;overflow:auto;border-radius:14px;background:#000}
+#slideM .sview img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in;transform-origin:top center}
+#slideM .sview.zoom img{width:180%;height:auto;cursor:zoom-out}
+#slideM .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+#slideM h2{color:#ffd54a;margin:2px 0 8px;font-size:clamp(16px,3.6vw,22px);text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#passport .card{max-width:520px;background:linear-gradient(160deg,#fff8dc,#e6eeff)}
+#passport table{width:100%;border-collapse:collapse;font-size:15px}
+#passport td{padding:6px 4px;border-bottom:1px dashed #b9a24a}
+#passport td:last-child{text-align:left;font-weight:800}
 /* ===== رحلة متعددة المشاهد ===== */
 #hud {
   flex-wrap: wrap;
@@ -612,10 +636,10 @@
     <!-- شارة العالم -->
     <div class="modal" id="party" role="dialog" aria-label="شارة العالم">
       <div class="card">
-        <canvas id="badgeCv" width="360" height="360"></canvas>
+        <img id="badgeImg" alt="" style="width:min(220px,50vw);animation:popIn .6s ease-out" />
         <h2 id="partyT"></h2>
         <p id="partyP"></p>
-        <button class="pill big" id="partyGo">✨ إلى البوابة الذهبية</button>
+        <button class="pill big" id="partyGo">✨ انتقل إلى ملتقى طاقة بطّور</button>
       </div>
     </div>
 
@@ -636,6 +660,38 @@
       <div class="card" id="tBody"></div>
     </div>
 
+
+    <!-- منظومة الأيقونات الموحدة: كل زر صورة حقيقية مع لوحة اسم مكتوبة بالكود -->
+    <nav id="dock" aria-label="أدوات الرحلة">
+      <button data-d="goal"><img src="img/journey/ui/icon_goal.png" alt="" /><span class="plate">هدفي التعليمي</span></button>
+      <button data-d="guide"><img src="img/journey/ui/icon_guidance.png" alt="" /><span class="plate">الإرشادات</span></button>
+      <button data-d="listen"><img src="img/journey/ui/icon_speaker.png" alt="" /><span class="plate">استمع إلى بطّور</span></button>
+      <button data-d="passport"><img src="img/journey/ui/battery_big.png" alt="" /><span class="plate">جواز الطاقة</span></button>
+      <button data-d="safety"><span class="ico" aria-hidden="true">🛡️</span><span class="plate">سلامتي أولًا</span></button>
+      <button data-d="ar"><img src="img/journey/ui/icon_ar_phone.png" alt="" /><span class="plate">كيف أستخدم الواقع المعزز</span></button>
+    </nav>
+
+    <!-- نافذة الشرائح الإرشادية -->
+    <div class="modal" id="slideM" role="dialog" aria-modal="true" aria-labelledby="slT">
+      <div class="sbox">
+        <h2 id="slT"></h2>
+        <div class="sview" id="slView"><img id="slImg" alt="" /></div>
+        <p class="sr" id="slAlt"></p>
+        <div class="row">
+          <button class="pill" id="slListen">🔈 استمع</button>
+          <button class="pill" id="slStop">⏹ إيقاف الصوت</button>
+          <button class="pill" id="slZoom">🔍 تكبير</button>
+          <a class="pill big" id="slStart" href="#">▶ ابدأ النشاط</a>
+          <button class="pill" id="slBack">→ رجوع</button>
+          <button class="pill" id="slClose">✕ إغلاق</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- جواز الطاقة -->
+    <div class="modal" id="passport" role="dialog" aria-label="جواز الطاقة">
+      <div class="card" id="passBody"></div>
+    </div>
     <div class="tmp-note" id="tmpNote"></div>
     <div id="sceneHost"></div>
 
@@ -665,20 +721,20 @@
           { id: "w1_tour", ic: "🏠", ph: "tour", t: "الجولة الافتراضية", tech: ["360°", "A-Frame"], how: "تجوّل في غرف البيت الأربع، وابحث عن الخطر، واختر التصرف الآمن.", go: "ابدأ الجولة", url: "w1-tour.html" },
           { id: "w1_cube", ic: "🎲", ph: "cube", t: "مكعب بطّور السحري", tech: ["WebAR", "MindAR"], how: "أمسك مكعب بطّور، ووجّه الكاميرا إليه، وأرِ بطّور الجزء الذي يطلبه.", go: "اكتشف أسرار المكعب", url: "w1-cube.html" },
           { id: "w1_play", ic: "🧸", ph: "toys", t: "غرفة ألعاب بطّور", tech: ["3D", "A-Frame"], how: "شاهد بطّور أولًا، ثُمَّ جرّب بنفسك: صنّف الأجهزة، وأصلح اللعبة، وحدّد المواد.", go: "هيا نتدرب", url: "w1-play.html" },
-          { id: "w1_check", ic: "📝", ph: "check", t: "أتحقق من تعلمي", tech: ["تقويم المسار"], how: "أجب وحدك عن سؤال سلمان ومصباح المكتب.", go: "أتحقق من تعلمي", url: "w1-check.html", check: true },
+          { id: "w1_check", ic: "📝", ph: "check", t: "أتحقق من تعلمي", tech: ["تقويم المسار"], how: "موقف سلمان ومصباح المكتب والسلك المكشوف. يقيس تمييز مصدر الكهرباء والتصرف الآمن.", go: "أتحقق من تعلمي", url: "w1-check.html", check: true },
         ],
         2: [
           { id: "w2_t1", ic: "🔮", ph: "predict", t: "طاولة التوقع", tech: ["مختبر افتراضي"], how: "توقّع أي الدوائر تضيء، ثُمَّ جرّب كل دائرة، ولاحظ، وفسّر.", go: "ابدأ المحطة", url: "w2-lab.html#t1" },
           { id: "w2_t2", ic: "✂️", ph: "gap", t: "طاولة الفجوة", tech: ["مختبر افتراضي"], how: "افصل الوصلة بنفسك وصلها، وتوقّع قبل كل تجربة: ماذا يحدث للمصباح؟", go: "ابدأ المحطة", url: "w2-lab.html#t2" },
           { id: "w2_t3", ic: "🧺", ph: "baskets", t: "سلال المواد", tech: ["مختبر افتراضي"], how: "ضع كل شيء في سلة مادته، ثُمَّ اكتشف مادتي المفك.", go: "ابدأ المحطة", url: "w2-lab.html#t3" },
-          { id: "w2_check", ic: "📝", ph: "check", t: "أتحقق من تعلمي", tech: ["تقويم المسار"], how: "احكم على دائرة حمد، واختر دليلك وحدك.", go: "أتحقق من تعلمي", url: "w2-lab.html#t4", check: true },
+          { id: "w2_check", ic: "📝", ph: "check", t: "أتحقق من تعلمي", tech: ["تقويم المسار"], how: "دائرة حمد التي فيها فجوة. يقيس الحكم على إضاءة المصباح وتفسير السبب.", go: "أتحقق من تعلمي", url: "w2-lab.html#t4", check: true },
         ],
         3: [
           { id: "w3_explore", ic: "🌊", ph: "vr", t: "استكشف الكورنيش", tech: ["VR", "WebXR", "A-Frame"], how: "ادخل الكورنيش بالواقع الافتراضي، وتتبّع أسلاك الصفين، وسجّل توقّعك.", go: "ابدأ الاستكشاف", url: "w3-corniche.html#s1" },
           { id: "w3_try", ic: "⚡", ph: "sp", t: "جرّب واكتشف", tech: ["VR", "WebXR"], how: "عطّل عمودًا في صف التوالي وآخر في صف التوازي، وقارن ما يحدث.", go: "ابدأ التجربة", url: "w3-corniche.html#s2" },
           { id: "w3_design", ic: "🛠️", ph: "bag", t: "صمّم دائرتك", tech: ["محاكاة PhET"], how: "ابنِ دائرتين بنفسك في محاكاة PhET بالعربية، وعطّل مصباحًا في كل واحدة.", go: "افتح المحاكاة", url: "w3-corniche.html#s3" },
           { id: "w3_decide", ic: "🏗️", ph: "blueprint", t: "اتخذ قرارك الهندسي", tech: ["قرار هندسي"], how: "فسّر ما حدث، ثُمَّ اختر طريقة التوصيل وبرّرها بدليل علمي.", go: "أتخذ قراري", url: "w3-corniche.html#s4" },
-          { id: "w3_check", ic: "📝", ph: "check", t: "أتحقق من تعلمي", tech: ["تقويم المسار"], how: "اقترح طريقة لإنارة الحديقة العامة، وبرّر اختيارك وحدك.", go: "أتحقق من تعلمي", url: "w3-corniche.html#s6", check: true },
+          { id: "w3_check", ic: "📝", ph: "check", t: "أتحقق من تعلمي", tech: ["تقويم المسار"], how: "إنارة حديقة عامة بأربعة مصابيح. يقيس اختيار طريقة التوصيل المناسبة وتبريرها.", go: "أتحقق من تعلمي", url: "w3-corniche.html#s6", check: true },
         ],
       };
       const CONCEPTS = [
@@ -700,10 +756,14 @@
       };
       // ملفات المجسمات الجديدة: تُضاف هنا حين تصل، وإلى ذلك الحين يظهر مكانها مجسم مؤقت
       const ASSETS = {
-        gate: null, doorL: null, doorR: null, key: null, battery: null, platform: null, diag: null,
-        tour: null, cube: null, toys: null, check1: null, predict: null, gap: null, baskets: null, check2: null,
-        vr: null, sp: null, bag: null, blueprint: null, check3: null,
-        charges: null, current: null, circuit: null, conduct: null, city: null, trophy: null,
+        // مجسمات GLB مبثوقة من صور التصميم المعتمدة (models/icons)
+        gate: "models/icons/portal_gate.glb", doorL: "models/icons/portal_door.glb", doorR: "models/icons/portal_door.glb",
+        key: "models/icons/golden_key.glb", battery: "models/icons/battery_big.glb", platform: "models/icons/energy_platform.glb", diag: "models/icons/icon_diagnostic.glb",
+        tour: "models/icons/icon_tour360.glb", cube: "models/icons/icon_magic_cube.glb", toys: "models/icons/icon_toy_box.glb", check1: "models/icons/icon_check_w1.glb",
+        predict: "models/icons/icon_predict_table.glb", gap: "models/icons/icon_gap_track.glb", baskets: "models/icons/icon_material_baskets.glb", check2: "models/icons/icon_check_w2.glb",
+        vr: "models/icons/icon_vr_corniche.glb", sp: "models/icons/icon_series_parallel.glb", bag: "models/icons/icon_engineer_bag.glb", blueprint: "models/icons/icon_blueprint.glb", check3: "models/icons/icon_check_w3.glb",
+        charges: "models/icons/icon_charges.glb", current: "models/icons/icon_current_energy.glb", circuit: "models/icons/icon_circuit_switch.glb", conduct: "models/icons/icon_conductors.glb",
+        city: "models/icons/site_corniche_city.glb", trophy: "models/icons/trophy_gold.glb",
       };
 
       /* ============ الحالة: الدرجة من الكتاب، والتقدم على هذا الجهاز ============ */
@@ -768,7 +828,7 @@
         nocam: ["لم تعمل الكاميرا؟ لا بأس! يمكنك المتابعة من غير كاميرا.", "portal_v14"],
         task: ["رائع! اكتملت مهمتك، وأضاء مسار الطاقة إلى المهمة التالية.", "j_task"],
         review: ["لا بأس، سنراجع المهارة معًا. المس المهمة المضيئة باللون الأزرق، ثُمَّ حاول التحقق مرة أخرى.", "portal_v11"],
-        badge: ["أحسنت يا بطل! أكملت عالمك وحصلت على شارتك. البوابة الذهبية مفتوحة الآن.", "j_badge"],
+        badge: ["أحسنت يا بطل! أكملت عالمك وحصلت على شارتك. أُضيفت شارتك إلى جواز الطاقة، والآن إلى ملتقى طاقة بطّور.", "j_badge2"],
         learn: ["هذه محطة المعرفة. المس كل أيقونة، واقرأ صفحتها في الكتاب، ثُمَّ عد وأخبرني أنك أنهيتها.", "j_learn"],
         mission: ["لقد اكتسبت المعرفة والطاقة التي نحتاج إليها! حان الوقت لاستخدام ما تعلمته وإعادة النور إلى المنامة.", "j_mission"],
         final: ["هذا التحدي النهائي: خمس دوائر جديدة تحكم عليها وحدك. أثبت مهارتك يا مهندس!", "j_final"],
@@ -877,6 +937,9 @@
       function battoor(attrs, parent, h = 0.24) {
         const g = el("a-entity", attrs, parent);
         model("models/battoor.glb", h, { animation: "property: position; from: 0 0 0; to: 0 0.015 0; dir: alternate; loop: true; dur: 900; easing: easeInOutSine" }, g);
+        // «بطّور يرشدني»: لمسة على بطّور تفتح إرشادات المشهد الحالي
+        const hit = el("a-cylinder", { radius: h * 0.32, height: h, position: `0 ${h / 2} 0`, material: "opacity: 0; transparent: true", class: "clickable" }, g);
+        hit.onTap = () => { g.setAttribute("animation__hi", { property: "rotation", from: "0 0 0", to: "0 360 0", dur: T(700), easing: "easeOutCubic" }); guideHere(); };
         return g;
       }
       function disc(color, r, attrs, parent) {
@@ -1122,7 +1185,7 @@
           const body = asset(key, 0.1, tmp, { position: "0 0.02 0" }, ic);
           if (state === "cur" || state === "review" || state === "retry")
             body.setAttribute("animation__b", "property: position; from: 0 0.02 0; to: 0 0.05 0; dir: alternate; loop: true; dur: 700; easing: easeInOutSine");
-          label(`${i + 1}. ${t.t}${state === "done" ? " ✔" : ""}`, state === "done" ? "#2bb673" : t.check ? "#c48a00" : W.col, 0.2, { position: "0 0.17 0" }, ic);
+          label(t.check ? `أتحقق من تعلمي${state === "done" ? " ✔" : ""}` : `${i + 1}. ${t.t}${state === "done" ? " ✔" : ""}`, state === "done" ? "#2bb673" : t.check ? "#c48a00" : W.col, 0.2, { position: "0 0.17 0" }, ic);
           const hit = el("a-cylinder", { radius: 0.07, height: 0.16, position: "0 0.08 0", material: "opacity: 0; transparent: true", class: "clickable" }, ic);
           hit.onTap = () => tapTask(w, i, ic);
           G["icons" + n].push(ic);
@@ -1130,8 +1193,8 @@
         if (worldDone(w)) {
           const gate = asset("gate", 0.22, TMP.gate, { position: "0.3 0.01 -0.25", scale: "1 1 1" }, g);
           const hit = el("a-box", { width: 0.2, height: 0.24, depth: 0.08, position: "0.3 0.12 -0.25", material: "opacity: 0; transparent: true", class: "clickable" }, g);
-          hit.onTap = () => go(7);
-          label("البوابة الذهبية", "#f5b400", 0.2, { position: "0.3 0.3 -0.25" }, g, "#3b1d6e");
+          hit.onTap = () => meeting();
+          label("ملتقى طاقة بطّور", "#f5b400", 0.2, { position: "0.3 0.3 -0.25" }, g, "#3b1d6e");
           sparks(g, "#ffd54a", 10, 0.08, 0.1).setAttribute("position", "0.3 0 -0.25");
         }
       }
@@ -1148,7 +1211,7 @@
         const chk = list.find((t) => t.check), cd = s.done[chk.id];
         if (cd && cd.ok === false) { pose("think"); sayV("review"); }
         else if (doneNow > seen) { pose("celebrate"); BXR.sfx("star"); sayV("task"); }
-        else if (worldDone(w)) { pose("point"); say("أكملت عالمك! المس البوابة الذهبية لننتقل إلى محطة المعرفة.", "j_gold"); cta("✨ إلى البوابة الذهبية", () => go(7)); }
+        else if (worldDone(w)) { pose("point"); say("أكملت عالمك وحصلت على شارتك! هيا ننتقل إلى ملتقى طاقة بطّور.", "j_gold2"); cta("✨ انتقل إلى ملتقى طاقة بطّور", () => meeting()); }
         else { pose("wave"); say(W.hello, "j_hello" + w); }
         const next = list.findIndex((t) => ["cur", "review", "retry"].includes(taskState(w, t)));
         if (next >= 0 && !worldDone(w)) cta(`▶ المهمة ${next + 1}: ${list[next].t}`, () => tapTask(w, next, G["icons" + n][next]));
@@ -1167,9 +1230,9 @@
           <div>${t.tech.map((x) => `<span class="tech">${x}</span>`).join("")}</div>
           <p>${t.how}</p>
           <div class="state">${stTxt}</div>
-          ${t.check ? '<p class="note">أجب وحدك، فالتقويم يقيس تعلمك أنت.</p>' : ""}
+          ${t.check ? `<div class="state"><b>📋 إرشادات التقويم</b><br>• أجب وحدك، ولا توجد تلميحات.<br>• تُسجَّل إجابتك الأولى.<br>• بعد الإجابة تظهر تغذية راجعة تشرح السبب.<br>• هذا تقويم مسارك، وهو منفصل عن «القرار الأخير».</div>` : ""}
           <p class="note">يُسجَّل الإنجاز تلقائيًا عند نهاية النشاط نفسه، لا عند فتح الرابط.</p>
-          <div class="row">${state === "wait" ? "" : `<a class="pill big" href="${t.url}">▶ ${t.go}</a>`}<button class="pill" onclick="info()">إغلاق</button></div>`);
+          <div class="row">${state === "wait" ? "" : `<a class="pill big" href="${t.url}">▶ ${t.go}</a>`}${TASK_SLIDE[t.id] ? `<button class="pill" onclick="openSlide(${TASK_SLIDE[t.id]}, '${state === "wait" ? "" : t.url}')">📋 الإرشادات</button>` : ""}<button class="pill" onclick="info()">إغلاق</button></div>`);
       }
 
       /* ============ المشهد 7: محطة المعرفة ============ */
@@ -1302,6 +1365,129 @@
         if (p) go(p, true);
       }
 
+
+      /* ============ الشرائح الإرشادية (16:9) ============ */
+      const SLIDES = {
+        1: { t: "هدفنا التعليمي", a: "شريحة الهدف: أن يحكم التلميذ على صلاحية خمس دوائر كهربائية لإضاءة المصباح، مبررًا حكمه بدليل علمي: اكتمال المسار أو وجود فجوة، ونوع المادة موصلة أو عازلة، بحيث يصيب في أربع دوائر من خمس على الأقل." },
+        2: { t: "كيف أبدأ رحلة النور؟", a: "شريحة إرشادات البوابة: تعرّف هدفك، وأجب عن الاختبار التشخيصي، واكتشف عالمك مع بطّور، وأنجز أنشطة عالمك وتقويمه، ثُمَّ انتقل إلى المهمة المشتركة." },
+        3: { t: "إرشادات الاختبار التشخيصي", a: "شريحة إرشادات الاختبار التشخيصي: اقرأ كل سؤال جيدًا، واختر الإجابة التي تراها صحيحة، وأجب عن الأسئلة العشرين، ثُمَّ تعرّف نتيجتك والعالم المناسب لك." },
+        4: { t: "كيف أستخدم الواقع المعزز؟", a: "شريحة استخدام الواقع المعزز: اسمح باستخدام الكاميرا، ووجّه الكاميرا نحو بطاقة المفتاح، وثبّت جهازك حتى تظهر المجسمات، والمس الأيقونات لاكتشاف الأنشطة. وإذا تعذّر تشغيل الكاميرا فاستخدم العرض البديل." },
+        5: { t: "عالم بيتي المضيء", a: "شريحة إرشادات عالم بيتي المضيء: استكشف المنزل في الجولة الافتراضية، واكتشف أسرار مكعب بطّور، وأنجز تحديات غرفة الألعاب، ثُمَّ أجب عن تقويم المسار." },
+        6: { t: "جولتي في بيتي المضيء", a: "شريحة إرشادات الجولة الافتراضية 360 درجة: افتح الجولة، وحرّك المشهد لتستكشف المنزل، ولاحظ الأجهزة ومصادر الكهرباء، وتذكّر قواعد السلامة الكهربائية." },
+        7: { t: "مكعب بطّور السحري", a: "شريحة إرشادات مكعب بطّور: افتح تجربة المكعب، واسمح باستخدام الكاميرا، ووجّهها نحو وجه المكعب، وشاهد المجسمات والمعلومات، ثُمَّ أدر المكعب لتكتشف بقية الأوجه." },
+        8: { t: "غرفة ألعاب بطّور", a: "شريحة إرشادات غرفة الألعاب: ادخل الغرفة، واختر المهمة المحددة لك، وتفاعل مع الأدوات وأجب، واستفد من التغذية الراجعة وحاول مجددًا." },
+        9: { t: "عالم مختبر الدوائر", a: "شريحة إرشادات مختبر الدوائر: طاولة التوقع، وطاولة الفجوة، وسلال المواد، ثُمَّ تقويم المسار." },
+        10: { t: "عالم المهندس الصغير", a: "شريحة إرشادات المهندس الصغير: استكشف كورنيش المنامة، وجرّب وقارن بين طريقتي التوصيل، وصمّم دائرتك في المحاكاة، واتخذ قرارك الهندسي، ثُمَّ أجب عن تقويم المسار." },
+        11: { t: "صمّم دائرتك الكهربائية (PhET)", a: "شريحة إرشادات محاكاة PhET: افتح المحاكاة، واختر مكونات الدائرة، وصِل المكونات بالأسلاك، وجرّب التوصيل على التوالي والتوازي، ولاحظ النتائج وقارن بينها." },
+        12: { t: "ملتقى طاقة بطّور", a: "شريحة ملتقى طاقة بطّور: ثلاثة عوالم وهدف واحد." },
+        13: { t: "هيا نتعلم", a: "شريحة محطة المعرفة المشتركة: الشحنات الكهربائية، والتيار الكهربائي والطاقة الكهربائية، والدائرة الكهربائية والمفتاح، والمواد الموصلة والعازلة. اختر المفهوم، واستكشف محتواه، ثُمَّ استعد للمهمة الكبرى." },
+        14: { t: "أعد النور إلى المنامة", a: "شريحة مهمة مفتش الكهرباء: افحص الدائرة، واحكم على صلاحيتها، وبرّر حكمك بدليل علمي، ثُمَّ تحقّق. أكمل فحص المواقع الخمسة." },
+        15: { t: "القرار الأخير", a: "شريحة التقويم النهائي في غرفة القيادة الكهربائية: افحص كل دائرة، وأصدر حكمك، واختر الدليل العلمي، وأكمل الحالات الخمس. معيار النجاح أربع من خمس. أجب بنفسك دون تلميحات." },
+        16: { t: "سلامتي أولًا", a: "شريحة الأمان الرقمي: استخدم الجهاز في مكان آمن، وانتبه لما حولك، ولا تشارك معلوماتك الشخصية، واسترح إذا شعرت بالتعب، واطلب مساعدة المعلمة عند الحاجة." },
+      };
+      // الشريحة الإرشادية لكل مشهد
+      const SCENE_SLIDE = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 9, 6: 10, 7: 13, 8: 14, 9: 15 };
+      const TASK_SLIDE = { w1_tour: 6, w1_cube: 7, w1_play: 8, w3_design: 11 };
+      const slStack = [];
+      let slNow = 0;
+      function openSlide(n, startUrl, fromBack) {
+        const d = SLIDES[n];
+        if (!d) return;
+        if (slNow && !fromBack && slNow !== n) slStack.push([slNow, $("#slStart").dataset.u || ""]);
+        slNow = n;
+        const id = String(n).padStart(2, "0");
+        $("#slT").textContent = d.t;
+        const img = $("#slImg");
+        img.alt = d.a;
+        img.src = n === 12 ? "img/journey/slides/slide_template.jpg" : `img/journey/slides/slide_${id}.jpg`;
+        $("#slAlt").textContent = d.a;
+        $("#slView").classList.remove("zoom");
+        $("#slZoom").textContent = "🔍 تكبير";
+        const sb = $("#slStart");
+        sb.dataset.u = startUrl || "";
+        sb.style.display = startUrl ? "" : "none";
+        if (startUrl) sb.href = startUrl;
+        $("#slBack").style.display = slStack.length ? "" : "none";
+        $("#slideM").style.display = "flex";
+        $("#slClose").focus();
+      }
+      function stopAudio() {
+        try { speechSynthesis.cancel(); } catch (e) {}
+        document.querySelectorAll("audio").forEach((a) => { a.pause(); a.currentTime = 0; });
+        if (BXR.stop) BXR.stop();
+      }
+      function closeSlide() { stopAudio(); $("#slideM").style.display = "none"; slNow = 0; slStack.length = 0; }
+      $("#slClose").onclick = closeSlide;
+      $("#slStop").onclick = stopAudio;
+      $("#slListen").onclick = () => { stopAudio(); say(SLIDES[slNow].a, "slide_" + String(slNow).padStart(2, "0")); };
+      $("#slZoom").onclick = () => { const v = $("#slView"); v.classList.toggle("zoom"); $("#slZoom").textContent = v.classList.contains("zoom") ? "🔎 تصغير" : "🔍 تكبير"; };
+      $("#slImg").onclick = () => $("#slZoom").click();
+      $("#slBack").onclick = () => { stopAudio(); const p = slStack.pop(); if (p) openSlide(p[0], p[1], true); };
+      $("#slStart").onclick = () => stopAudio();
+      $("#slideM").addEventListener("click", (e) => { if (e.target.id === "slideM") closeSlide(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#slideM").style.display === "flex") closeSlide(); });
+
+      /* ============ جواز الطاقة: تقدّم لا درجة ============ */
+      function openPassport() {
+        const s = st(), d = s.done || {}, w = s.world;
+        const yes = (v) => (v ? "✅" : "—");
+        const tasks = w ? TASKS[w].filter((t) => !t.check) : [];
+        const chk = w ? TASKS[w].find((t) => t.check) : null;
+        const ck = chk && d[chk.id];
+        const rows = [
+          ["الاسم المستعار", s.alias ? s.alias : "بطل النور"],
+          ["عالمي", w ? `${WORLDS[w].icon} ${WORLDS[w].name}` : "لم يُحدَّد بعد"],
+          ["مفتاح العالم", yes(w)],
+          ["مهام عالمي المنجزة", w ? `${tasks.filter((t) => d[t.id]).length} من ${tasks.length}` : "—"],
+          ["تقويم المسار", ck ? (ck.ok === false ? "🔁 يحتاج مراجعة" : "✅ اكتمل") : "—"],
+          ["شارة العالم", w && worldDone(w) ? `🏅 ${WORLDS[w].badge}` : "—"],
+          ["ملتقى طاقة بطّور", d.meeting ? "✅ (تأكيد المعلمة)" : "—"],
+          ["المحتوى المشترك «هيا نتعلم»", `${CONCEPTS.filter((c) => s.learn && s.learn[c.id]).length} من ${CONCEPTS.length}`],
+          ["شارة مفتش الكهرباء", yes(d.goal_city)],
+          ["القرار الأخير", d.goal_check ? (d.goal_check.ok ? "✅ اجتاز" : "🔁 محاولة مسجّلة") : "—"],
+          ["شهادة مهندس المنامة", d.goal_check && d.goal_check.ok ? "📜 مستحقة" : "—"],
+        ];
+        $("#passBody").innerHTML = `<h2>🔋 جواز الطاقة</h2>
+          <table>${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>
+          <p class="note">عدّاد الطاقة يقيس تقدّمك في الرحلة، وليس درجتك. يُسجَّل الإنجاز عند نهاية النشاط نفسه، لا عند فتح الرابط. والتقدّم محفوظ على هذا الجهاز فقط، دون بيانات شخصية.</p>
+          <div class="row"><button class="pill" onclick="passport.style.display='none'">إغلاق</button></div>`;
+        $("#passport").style.display = "flex";
+      }
+
+      /* ============ ملتقى طاقة بطّور (Assemblr Studio) ============ */
+      // يُوضع هنا رابط الملتقى بعد نشره في Assemblr Studio. لا يُعدّ فتحه إنجازًا؛ تؤكده المعلمة من لوحتها.
+      const ASSEMBLR_URL = "";
+      function meeting() {
+        pose("celebrate");
+        say("أحسنت يا بطل! لقد أتممت رحلتك في عالمك. تختلف عوالمنا، لكن معرفتنا تجتمع لتحقيق هدف واحد. والآن حان الوقت لنتعلم معًا ونستعد لإعادة النور إلى المنامة.", "j_meeting");
+        info(`<div class="num">ثلاثة عوالم وهدف واحد</div>
+          <h2>🤝 ملتقى طاقة بطّور</h2>
+          <p>يلتقي هنا أبطال العوالم الثلاثة في مشهد Assemblr Studio، ثُمَّ تنتقلون معًا إلى «هيا نتعلم».</p>
+          ${ASSEMBLR_URL ? `<div class="row"><a class="pill big" href="${ASSEMBLR_URL}" target="_blank" rel="noopener">▶ انتقل إلى ملتقى الطاقة</a></div>` : `<p class="note">⏳ رابط الملتقى يُضاف بعد نشر مشهد Assemblr Studio.</p>`}
+          <p class="note">تؤكد المعلمة حضور الملتقى من لوحتها، فلا يُسجَّل بمجرد فتح الرابط.</p>
+          <div class="row"><button class="pill" onclick="openSlide(12, ASSEMBLR_URL)">📋 الإرشادات</button>
+          <button class="pill big" onclick="info(); go(7)">✨ تابع إلى «هيا نتعلم»</button></div>`);
+      }
+
+      /* ============ بطّور يرشدني ============ */
+      function guideHere() {
+        const n = SCENE_SLIDE[cur] || 2;
+        pose("point");
+        say(`هذه إرشادات «${SLIDES[n].t}». اقرأها معي، ثُمَّ ابدأ.`, null);
+        openSlide(n);
+      }
+      $("#dock").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-d]");
+        if (!b) return;
+        BXR.sfx("click");
+        const k = b.dataset.d;
+        if (k === "goal") openSlide(1);
+        else if (k === "guide") guideHere();
+        else if (k === "listen") BXR.play(BXR.lastKey, BXR.lastText || "");
+        else if (k === "passport") openPassport();
+        else if (k === "safety") openSlide(16);
+        else if (k === "ar") openSlide(4);
+      });
       /* ============ الواجهة ============ */
       function hud() {
         const s = st();
@@ -1342,18 +1528,15 @@
         f.style.opacity = 1;
         setTimeout(() => (f.style.opacity = 0), 260);
       }
+      const BADGE_IMG = { 1: "img/journey/ui/badge_explorer.png", 2: "img/journey/ui/badge_detective.png", 3: "img/journey/ui/badge_engineer.png" };
       function party(w) {
-        const W = WORLDS[w], cv = $("#badgeCv"), g = cv.getContext("2d");
-        g.clearRect(0, 0, 360, 360);
-        const gr = g.createRadialGradient(180, 160, 20, 180, 180, 170);
-        gr.addColorStop(0, W.glow); gr.addColorStop(1, W.col);
-        g.fillStyle = gr; g.beginPath(); g.arc(180, 180, 160, 0, 7); g.fill();
-        g.lineWidth = 16; g.strokeStyle = "#f5b400"; g.stroke();
-        g.font = "130px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(W.icon, 180, 170);
+        const W = WORLDS[w];
+        $("#badgeImg").src = BADGE_IMG[w];
+        $("#badgeImg").alt = `شارة ${W.badge}`;
         $("#partyT").textContent = `شارة «${W.badge}»`;
-        $("#partyP").textContent = `أكملت مهام ${W.name} وتقويمه. البوابة الذهبية إلى محطة المعرفة مفتوحة الآن.`;
+        $("#partyP").textContent = `أكملت مهام ${W.name} وتقويمه، وأُضيفت شارتك إلى جواز الطاقة. الآن إلى ملتقى طاقة بطّور.`;
         $("#party").style.display = "flex";
-        $("#partyGo").onclick = () => { $("#party").style.display = "none"; go(7); };
+        $("#partyGo").onclick = () => { $("#party").style.display = "none"; meeting(); };
         pose("celebrate");
         BXR.sfx("star");
         sayV("badge");
@@ -1389,11 +1572,13 @@
           <p>الدرجة التشخيصية: <b>${s.score ?? "لم تُسجَّل"}</b> · العالم: <b>${s.world ? WORLDS[s.world].name : "—"}</b> (لا تتغير)</p>
           <p>مسار داعم إضافي عند الحاجة التربوية:</p>
           <div class="row">${[0, 1, 2, 3].map((k) => `<button class="pill ${s.support === k || (!s.support && !k) ? "big" : ""}" data-sup="${k}">${k ? WORLDS[k].icon + " " + WORLDS[k].name : "بلا مسار داعم"}</button>`).join("")}</div>
+          <div class="row"><button class="pill" id="tMeet">${s.done && s.done.meeting ? "✔ حضر ملتقى طاقة بطّور" : "تأكيد حضور ملتقى طاقة بطّور"}</button></div>
           <div class="row"><button class="pill" id="tU7">${s.unlock7 ? "✔ محطة المعرفة مفتوحة" : "افتحي محطة المعرفة"}</button>
           <button class="pill" id="tReset">مسح تقدم هذا الجهاز</button></div>
           <p class="note">التوجيه لا يغيّر درجة التلميذ ولا عالمه الأصلي، ويُحفظ على هذا الجهاز فقط.</p>
           <div class="row"><button class="pill" onclick="teacher.style.display='none'">إغلاق</button></div>`;
         $("#tBody").querySelectorAll("[data-sup]").forEach((b) => (b.onclick = () => { save((x) => (x.support = +b.dataset.sup || undefined)); teacherPanel(); }));
+        $("#tMeet").onclick = () => { save((x) => { x.done = x.done || {}; x.done.meeting = x.done.meeting ? undefined : { t: Date.now(), by: "teacher" }; }); teacherPanel(); };
         $("#tU7").onclick = () => { save((x) => (x.unlock7 = !x.unlock7)); teacherPanel(); };
         $("#tReset").onclick = () => { if (confirm("مسح تقدم هذا الجهاز؟")) { BXR.store.set({}); location.href = "portal.html"; } };
       }
@@ -1409,7 +1594,8 @@
         $("#introBody").innerHTML = `
           ${s.score !== undefined ? `<p>درجتك في «رحلة النور»: <b dir="ltr">${s.score} / 100</b> · عالمك: <b>${WORLDS[s.world].icon} ${WORLDS[s.world].name}</b></p>` : ""}
           <p>${back ? `أهلًا بعودتك يا بطل! نكمل من «${SC[s.scene].name}».` : "انطفأت أضواء المنامة، وبطّور يحتاج إليك!"}</p>
-          <div class="row"><button class="pill big" id="goCam">📷 ابدأ بالكاميرا</button></div>
+          <div class="row"><button class="pill" onclick="openSlide(1)">🎯 هدفي التعليمي</button><button class="pill" onclick="openSlide(2)">📋 كيف أبدأ؟</button><button class="pill" onclick="openSlide(4)">📱 كيف أستخدم الواقع المعزز؟</button></div>
+          <div class="row"><button class="pill big" id="goCam">📷 ابدأ تجربة الواقع المعزز</button></div>
           <div class="row"><button class="pill" id="goFlat">🖐 من غير كاميرا</button>
             <button class="pill" onclick="toBook()">📖 العودة إلى الكتاب</button></div>
           <p class="small">📷 بالكاميرا: اطبع بطاقة «مفتاح عوالم الكهرباء» أو اعرضها على شاشة أخرى، ثُمَّ وجّه الكاميرا إليها.</p>`;
@@ -1423,6 +1609,7 @@
         $("#intro").style.display = "none";
         bubble.style.display = "flex";
         $("#hud").style.display = "flex";
+        $("#dock").style.display = "flex";
         const host = $("#sceneHost");
         const common = `<a-assets timeout="20000"></a-assets>
           <a-entity light="type: ambient; intensity: 0.85"></a-entity><a-entity light="type: hemisphere; intensity: 0.8; groundColor: #6a4fb0"></a-entity>
