@@ -553,6 +553,11 @@
         BXR.say = function (text, ...r) { shrink(text); return orig(text, ...r); };
         bub.addEventListener("click", () => { if (bub.classList.toggle("mini")) clearTimeout(t); else shrink(bub.textContent); });
       })();
+      // model-viewer داخل صفحة RTL: نجعل كل عارض LTR حتى لا تنزاح لوحة الرسم والمواقع، ونلغي اللمعان المعدني للأيقونات حتى لا تظهر داكنة
+      document.querySelectorAll("model-viewer").forEach((m) => {
+        m.dir = "ltr";
+        m.addEventListener("load", () => { try { m.model.materials.forEach((mt) => mt.pbrMetallicRoughness.setMetallicFactor(0)); } catch (e) {} });
+      });
     </script>
   </body>
 </html>
