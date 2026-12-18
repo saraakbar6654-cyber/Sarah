@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-no-welcome>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>رحلة النور – المهمة الأخيرة (WebAR)</title>
+    <link rel="stylesheet" href="shared.css" />
+    <script type="module" src="lib/model-viewer.min.js"></script>
+    <style>
+      :root{--deep:#0b1440;--blue:#1d3aa6;--elec:#2fa8ff;--orange:#ff9a3c}
+      body{background:radial-gradient(circle at 50% -10%,#1d3aa6,#0b1440 55%);color:#fff;min-height:100vh}
+      main{max-width:1150px;margin:0 auto;padding:78px 12px 150px}
+      h1,h2,h3{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif}
+      .hidden{display:none!important}
+      /* عنوان المشهد: مرتفع وواضح ولا يحجب المجسم */
+      .scenehead{text-align:center;margin:4px 0 10px}
+      .scenehead .kicker{display:inline-block;font:800 16px Tajawal;color:#0b1440;background:var(--gold);border-radius:999px;padding:2px 14px}
+      .scenehead h1{margin:6px 0 0;font-size:clamp(26px,4.4vw,40px);color:#ffd54a;text-shadow:0 2px 0 #000}
+      .scenehead p{margin:2px 0 0;font:700 18px Tajawal;color:#cfe2ff}
+      /* أدوات الرحلة: منطقة مستقلة عن مواقع المهمة، أزرار كبيرة متباعدة */
+      .tools{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:8px 0 14px}
+      .tool{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:104px;min-height:104px;padding:6px 4px;border-radius:22px;background:linear-gradient(#24409f,#0e1d63);border:3px solid #f5c542;box-shadow:inset 0 3px 0 #ffffff33,0 5px 0 #7a5a00,0 8px 16px #0007;font:800 15px/1.25 Tajawal;color:#fff;text-align:center;position:relative}
+      .tool:focus-visible{outline:4px solid #fff}
+      .tool:active{transform:translateY(3px);box-shadow:inset 0 3px 0 #ffffff33,0 2px 0 #7a5a00}
+      .tool model-viewer,.tool img{width:58px;height:58px;pointer-events:none;background:transparent;--poster-color:transparent;object-fit:contain}
+      .tool.go{background:linear-gradient(#ffd36b,#e9a10c);color:#2a1a00;border-color:#fff}
+      .tool[disabled]{opacity:.45;cursor:not-allowed}
+      /* اليد المشيرة: تتحرك فوق العنصر المطلوب فقط */
+      .hand{position:absolute;font-size:38px;line-height:1;pointer-events:none;z-index:6;filter:drop-shadow(0 3px 4px #000a);animation:tap 1.1s ease-in-out infinite}
+      .tool .hand{top:-30px;left:50%;margin-left:-18px}
+      @keyframes tap{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+      .reduce .hand{animation:none}
+      .reduce *{transition:none!important}
+      /* مؤشر الطاقة: خمس وحدات */
+      .meter{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;font:800 18px Tajawal}
+      .cells{display:flex;gap:6px;direction:rtl}
+      .cell{width:34px;height:22px;border-radius:7px;background:#25305f;border:2px solid #5a6aa8;transition:background .6s,box-shadow .6s}
+      .cell.on{background:linear-gradient(#fff36b,#ffb300);border-color:#fff;box-shadow:0 0 12px #ffd54a}
+      /* مسرح المدينة */
+      .stagebox{position:relative;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#203a8f,#081033);border:3px solid #f5c54255;margin-bottom:14px}
+      #city{width:100%;height:min(62vh,520px);--poster-color:transparent;transition:filter 1.4s}
+      #pathSvg{position:absolute;inset:0;pointer-events:none;z-index:2}
+      .hs{all:unset;box-sizing:border-box;cursor:pointer;min-width:54px;height:54px;padding:0 12px 0 6px;border-radius:999px;display:flex;align-items:center;gap:6px;background:#3b4566;border:3px solid #9aa6c8;color:#fff;font:800 15px Tajawal;white-space:nowrap;box-shadow:0 4px 10px #0009;position:relative;transform:translateY(-6px);direction:rtl}
+      .hs b{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#0b1440;font-size:18px}
+      .hs.cur{background:linear-gradient(#ffd36b,#e9a10c);border-color:#fff;color:#2a1a00;animation:pulse 1.4s ease-in-out infinite}
+      .hs.cur b{background:#fff;color:#0b1440}
+      .hs.ok{background:linear-gradient(#6fe3a4,#1f9d5c);border-color:#fff;box-shadow:0 0 18px #ffd54a}
+      .hs .hand{top:-44px;left:50%;margin-left:-18px}
+      @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #ffd54a99}50%{box-shadow:0 0 0 10px #ffd54a00}}
+      .reduce .hs.cur{animation:none}
+      .battoor3d{position:absolute;bottom:6px;right:6px;width:min(26vw,170px);height:min(30vw,200px);z-index:3;pointer-events:none;--poster-color:transparent;background:transparent}
+      .arbtn{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:18px;min-height:48px;z-index:4}
+      .stagehint{position:absolute;top:10px;right:12px;left:12px;text-align:center;z-index:3;pointer-events:none}
+      .stagehint span{display:inline-block;background:#0b1440e6;border:2px solid #f5c542;border-radius:14px;padding:3px 12px;font:700 15px Tajawal}
+      /* لوحة الموقع: سطح فاتح عالي التباين خلف النص */
+      .station{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:6px}
+      @media (max-width:820px){.station{grid-template-columns:1fr}}
+      .circuitbox{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,#ffe7b8);min-height:360px}
+      #mv{width:100%;height:400px;--poster-color:transparent}
+      .card{background:#fffdf6;color:#0f1f3d;border-radius:22px;padding:16px;border:3px solid #f5c542;box-shadow:0 6px 22px #0006}
+      .card h2{margin:0 0 6px;color:#1d2a44;font-size:24px}
+      .card h3{margin:12px 0 6px;font-size:19px;color:#2f5d8a}
+      .card p{margin:4px 0;font:600 19px/1.7 Tajawal}
+      .steps{display:flex;gap:6px;justify-content:center;margin:6px 0 10px;flex-wrap:wrap}
+      .steps span{padding:4px 12px;border-radius:999px;background:#e5e3f3;color:#556;font:800 16px Tajawal}
+      .steps span.now{background:#ffd54a;color:#2a1366}
+      .steps span.ok{background:#2bb673;color:#fff}
+      .opts{display:flex;gap:10px;flex-wrap:wrap}
+      .opt{flex:1 1 40%;font:800 19px Tajawal;text-align:center;padding:12px 10px;border-radius:16px;border:3px solid #d6dbe6;background:#f7f9fc;cursor:pointer;min-height:56px;color:#0f1f3d}
+      .opt.sel{border-color:#2fb5a6;background:#e3fbf7}
+      .opt.ok{border-color:#2e7d32;background:#e8f5e9}
+      .fb{margin-top:10px;padding:10px 12px;border-radius:14px;font:700 18px/1.65 Tajawal;display:none}
+      .fb.good{display:block;background:#e8f5e9;color:#1b5e20}
+      .fb.bad{display:block;background:#fff3e0;color:#8a4b00}
+      .actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+      .stamp{width:110px;display:block;margin:4px auto;animation:stampIn .5s ease-out}
+      @keyframes stampIn{from{transform:scale(2.2) rotate(-20deg);opacity:0}to{transform:none}}
+      .reduce .stamp{animation:none}
+      /* نهاية المشهد الأول */
+      .finale{text-align:center}
+      .finale .row3{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+      .finale model-viewer{width:180px;height:180px;--poster-color:transparent;background:transparent}
+      /* المشهد الثاني */
+      .cmdgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+      @media (max-width:820px){.cmdgrid{grid-template-columns:1fr}}
+      #desk{width:100%;height:min(48vh,400px);--poster-color:transparent}
+      .board img{width:100%;border-radius:14px;display:block;cursor:zoom-in}
+      .cert{display:none;text-align:center;background:linear-gradient(#fff8dc,#ffe9a6);color:#3a2a00;border:5px double #c99a1a;border-radius:24px;padding:18px;margin-top:14px}
+      .cert h2{color:#7a4f00;font-size:30px;margin:2px 0}
+      .cert model-viewer{width:200px;height:170px;margin:0 auto;--poster-color:transparent;background:transparent}
+      .notyet{display:none}
+      .lockmsg{font:700 17px Tajawal;color:#ffe08a;text-align:center;margin:6px 0}
+      /* اللوحات: واحدة فقط في كل مرة، قابلة للتكبير والإغلاق */
+      #modal{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(6,10,35,.82);padding:10px}
+      #modal .box{width:min(96vw,900px);max-height:92vh;overflow:auto;background:#fffdf6;color:#0f1f3d;border:4px solid #f5c542;border-radius:24px;padding:14px 16px}
+      #modal h2{margin:0 0 8px;text-align:center;color:#1d2a44;font-size:26px}
+      #modal .body{font:700 20px/1.8 Tajawal}
+      #modal.big .body{font-size:27px}
+      #modal .body ol,#modal .body ul{margin:0;padding-right:26px}
+      #modal .body img{width:100%;border-radius:14px;margin:6px 0}
+      #modal .goal{background:#eef4ff;border-right:6px solid #1d3aa6;border-radius:12px;padding:10px 12px}
+      #modal .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;position:sticky;bottom:-14px;background:#fffdf6;padding:8px 0}
+      #modal .row .btn{font-size:19px;min-height:50px}
+      /* شاشة البدء */
+      #start{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 30%,#2a4fc4,#0b1440 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+      #start img{width:min(190px,40vw)}
+      #start h1{margin:6px 0 0;color:#ffd54a;font-size:clamp(28px,6vw,46px)}
+      #start h2{margin:0 0 8px;color:#cfe2ff;font-size:22px}
+      #start p{font:700 18px/1.7 Tajawal;max-width:600px;margin:4px 0 14px}
+      .teacher{margin-top:16px;text-align:center;font:600 15px Tajawal;color:#b9c6ea}
+      .teacher input{width:90px;font-size:18px;text-align:center;border-radius:10px;border:2px solid #9aa6c8;padding:4px}
+      .teacher .pill{font:800 16px Tajawal;border-radius:999px;border:2px solid #f5c542;background:#0e1d63;color:#fff;padding:6px 12px;margin:3px;cursor:pointer}
+      #station,#finale,#cert,#notyet{scroll-margin-top:80px}
+      .bar{background:#0f1f3d;box-shadow:0 4px 14px #0008}
+      .bubble{left:auto;max-width:min(560px,calc(100vw - 32px));cursor:pointer}
+      .bubble .say{color:#0f1f3d;font-size:18px;line-height:1.6;max-height:40vh;overflow:auto}
+      .bubble.mini .say{display:none}
+      .bubble.mini::after{content:"💬";font-size:26px;background:#fff;border-radius:50%;padding:6px;border:3px solid #f5c542;align-self:flex-start}
+      .bubble img{width:80px;height:80px}
+      .credit{text-align:center;font-size:13px;color:#9fb0dc;margin-top:16px}
+          /* ===== رحلة النور – المهمة الأخيرة: مشاهد متسلسلة ===== */
+      body{background:#0b1440 url(img/rehla/bg_manama.jpg) center top/cover fixed}
+      body::before{content:"";position:fixed;inset:0;background:linear-gradient(#0b1440cc,#0b1440aa 40%,#0b1440ee);z-index:-1}
+      main{padding:112px 12px 170px}
+      .bar .title{font-size:clamp(15px,4.2vw,22px)}
+      .icons4{gap:10px!important}.icons4 .tool{width:84px;min-height:96px;font-size:13.5px}
+      .btn.sm{font-size:16px;min-height:42px;padding:6px 12px}
+      .btn.big{font-size:22px;min-height:60px;padding:10px 26px}
+      .phases{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:3px;margin:4px 0 6px;font:800 clamp(10px,2.9vw,15px) Tajawal}
+      .phases span{white-space:nowrap;padding:3px 6px;border-radius:999px;background:#25305f;color:#b8c4ee;border:2px solid #5a6aa8}
+      .phases span.now{background:linear-gradient(#ffd36b,#e9a10c);color:#2a1a00;border-color:#fff}
+      .phases span.done{background:#1f9d5c;color:#fff;border-color:#9ff0c4}
+      .phases span.done::before{content:"✓ "}
+      .phases i{color:#ffd54a;font-style:normal}
+      .dots{display:flex;justify-content:center;gap:5px;margin-bottom:6px}
+      .dots b{width:10px;height:10px;border-radius:50%;background:#3a4a8a}
+      .dots b.on{background:#ffd54a;box-shadow:0 0 8px #ffd54a}.dots b.past{background:#8fa0d8}
+      .scene{display:none;position:relative}
+      .scene.on{display:block;animation:fadeIn .45s ease-out}
+      @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+      .reduce .scene.on{animation:none}
+      /* الواجهة */
+      .welcome{display:flex;flex-direction:column;align-items:center;gap:6px}
+      .mvTitle{width:min(96vw,720px);height:min(42vw,300px);--poster-color:transparent;background:transparent;animation:fadeIn 1.2s ease-out}
+      .wrow{display:flex;align-items:flex-end;justify-content:center;gap:10px;width:100%;flex-wrap:wrap}
+      .hero{position:relative;width:min(40vw,230px);height:min(52vw,300px)}
+      .hero .battoor{position:absolute;inset:0 0 40px 0;width:100%;height:calc(100% - 40px);--poster-color:transparent;background:transparent}
+      .hero .plat{position:absolute;bottom:0;left:0;width:100%;height:80px;--poster-color:transparent;background:transparent}
+      .seq{display:flex;align-items:center;gap:4px;background:#0b1440b0;border:2px solid #f5c54288;border-radius:22px;padding:6px 10px}
+      .seqbtn{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;width:104px;font:800 14px/1.3 Tajawal;color:#ffe08a;text-align:center}
+      .seqbtn model-viewer{width:84px;height:84px;--poster-color:transparent;background:transparent;pointer-events:none}
+      .seqarrow{width:90px;height:56px;--poster-color:transparent;background:transparent;pointer-events:none}
+      .startbtn{all:unset;cursor:pointer;position:relative;display:block;width:min(80vw,380px);height:min(28vw,140px);margin:4px auto 0;animation:glow 1.8s ease-in-out infinite;border-radius:999px}
+      .startbtn model-viewer{width:100%;height:100%;--poster-color:transparent;background:transparent;pointer-events:none}
+      .startbtn .hand3d{position:absolute;left:-30px;top:50%;width:110px;height:70px;margin-top:-35px;animation:poke 1.1s ease-in-out infinite;pointer-events:none}
+      .startbtn .hand3d model-viewer{width:100%;height:100%}
+      @keyframes poke{0%,100%{transform:translateX(0)}50%{transform:translateX(14px)}}
+      @keyframes glow{0%,100%{filter:drop-shadow(0 0 0 #ffd54a00)}50%{filter:drop-shadow(0 0 16px #ffd54acc)}}
+      .reduce .startbtn,.reduce .hand3d,.reduce .mvTitle{animation:none}
+      .icons4{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:10px}
+      /* لوحة المشهد الرئيسية */
+      .boardmv{width:100%;height:min(60vw,460px);--poster-color:transparent;background:transparent}
+      .boardwrap{position:relative;max-width:900px;margin:0 auto}
+      .boardwrap .battoor3d{bottom:-14px;right:-6px}
+      .sidetext{max-width:900px;margin:10px auto 0}
+      .sidetext .card p,.sidetext .card li{font:700 19px/1.8 Tajawal}
+      .sidetext ol,.sidetext ul{margin:0;padding-right:24px}
+      .kid{background:#fff4cc;border-radius:14px;padding:8px 12px;font:800 19px/1.7 Tajawal;color:#5a3b00;margin-top:8px}
+      .actbar{display:flex;justify-content:center;margin:4px 0 10px}
+      .scenetools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+      .scenetools .btn{font-size:17px;min-height:46px}
+      /* البدائل: مساحة جانبية مستقلة وأصغر من الزر الرئيسي */
+      .alt{position:fixed;left:8px;top:120px;z-index:20}
+      .altbtn{all:unset;cursor:pointer;display:block;width:116px;height:132px;border-radius:18px;background:#0b1440c0;border:2px dashed #f5c54288}
+      .altbtn model-viewer{width:100%;height:100%;--poster-color:transparent;background:transparent;pointer-events:none}
+      @media (max-width:640px){.alt{position:static;display:flex;justify-content:center;margin:10px 0}.altbtn{width:150px;height:130px}}
+      /* شريط التنقل الثابت */
+      .navbar{position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#0f1f3df2;border-top:3px solid #f5c542;direction:rtl}
+      .navbtn{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;min-width:96px;max-width:40vw;padding:4px 10px;border-radius:18px;background:linear-gradient(#ffd36b,#e9a10c);color:#2a1a00;box-shadow:0 4px 0 #7a5a00;text-align:center}
+      .navbtn img{width:70px;height:34px;object-fit:contain}
+      .navbtn b{font:800 18px Tajawal}
+      .navbtn small{font:700 13px/1.3 Tajawal;color:#3a2a00}
+      .navbtn.prev{background:linear-gradient(#cfd8ff,#8ea0e8)}
+      .navbtn[disabled]{opacity:.35;cursor:not-allowed}
+      .navbtn.hide{visibility:hidden}
+      .navbtn .hand{top:-40px;left:50%;margin-left:-18px}
+      .mid{position:relative}
+      .kit{all:unset;cursor:pointer;font:800 16px Tajawal;color:#fff;background:#24409f;border:2px solid #f5c542;border-radius:999px;padding:8px 14px}
+      .kitmenu{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;background:#0b1440;border:2px solid #f5c542;border-radius:16px;padding:8px;min-width:210px}
+      .kitmenu button{all:unset;cursor:pointer;font:800 16px Tajawal;color:#fff;padding:8px 10px;border-radius:10px;background:#1d2f7a}
+      .celebrate{text-align:center}
+      .celebrate .bigmv{width:100%;height:min(50vw,340px);--poster-color:transparent}
+      .celebrate .row3{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+      .celebrate .row3 model-viewer{width:150px;height:150px;--poster-color:transparent;background:transparent}
+      .cells.full{justify-content:center;margin:8px auto}
+      .note{font:700 17px Tajawal;color:#e9efff;text-align:center}
+      .dxbox{max-width:640px;margin:10px auto;text-align:center;background:#fffdf6;color:#0f1f3d;border:3px solid #f5c542;border-radius:20px;padding:12px}
+      .dxbox p{font:700 18px/1.7 Tajawal}
+      .certwrap{position:relative;max-width:820px;margin:0 auto}
+      .certwrap .bigmv{width:100%;height:min(66vw,480px);--poster-color:transparent;background:transparent;animation:certIn 1.2s ease-out}
+      @keyframes certIn{from{opacity:0;transform:scale(.7);filter:drop-shadow(0 0 40px #ffd54a)}to{opacity:1;transform:none;filter:drop-shadow(0 0 12px #ffd54a88)}}
+      #mLink{font-size:19px;min-height:50px}
+      .bubble{bottom:calc(100px + env(safe-area-inset-bottom))!important;z-index:39;left:auto!important;right:8px!important;max-width:min(78vw,460px)!important}
+      .bubble .say{font-size:16px!important;max-height:26vh!important}
+      .bubble img{width:56px!important;height:56px!important}
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <span class="title" id="barTitle">⚡ رحلة النور – المهمة الأخيرة</span>
+      <span style="display:flex;gap:6px"><button class="btn alt sm" id="bMute">🔊 إيقاف الصوت</button><button class="btn alt sm" id="bCalm">🐢 تقليل الحركة</button></span>
+    </div>
+    <main>
+      <!-- مؤشر المرحلة + تقدم الرحلة -->
+      <nav class="phases" aria-label="مراحل الرحلة"><span data-ph="0">الاستعداد</span><i>←</i><span data-ph="1">مفتش الكهرباء</span><i>←</i><span data-ph="2">القرار الأخير</span><i>←</i><span data-ph="3">ختام الرحلة</span></nav>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+
+      <!-- 1. الواجهة الافتتاحية -->
+      <section class="scene" data-s="1" data-ph="0" data-title="الواجهة الافتتاحية">
+        <div class="welcome">
+          <model-viewer class="mvTitle" data-src="models/rehla/title_rehla.glb" alt="رحلة النور – المهمة الأخيرة: من مفتش الكهرباء إلى مهندس المنامة" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 88deg 2m" field-of-view="30deg"></model-viewer>
+          <div class="wrow">
+            <div class="seq">
+              <button class="seqbtn" data-intro="insp"><model-viewer data-src="models/icons3d/icon_magnifier.glb" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer><span>مهمة مفتش الكهرباء</span></button>
+              <model-viewer class="seqarrow" data-src="models/rehla/arrow_energy.glb" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 85deg auto"></model-viewer>
+              <button class="seqbtn" data-intro="final"><model-viewer data-src="models/rehla/icon_engineer_helmet.glb" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 70deg auto"></model-viewer><span>القرار الأخير</span></button>
+            </div>
+            <div class="hero">
+              <model-viewer class="battoor" data-src="models/icons3d/battoor_celebrate.glb" alt="بطّور يرحّب بك" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>
+              <model-viewer class="plat" data-src="models/rehla/energy_platform.glb" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 70deg auto"></model-viewer>
+            </div>
+          </div>
+          <button class="startbtn" id="startJourney"><model-viewer data-src="models/rehla/btn_start_journey.glb" alt="ابدأ رحلتي" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 88deg 1m" field-of-view="30deg"></model-viewer><span class="hand3d"><model-viewer data-src="models/rehla/hand_pointer.glb" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 85deg auto"></model-viewer></span></button>
+          <div class="icons4">
+            <button class="tool" data-panel="goal"><model-viewer data-src="models/icons3d/icon_goal.glb" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>هدفي التعليمي</button>
+            <button class="tool" data-panel="nav"><model-viewer data-src="models/icons3d/icon_guidance.glb" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>الإرشادات</button>
+            <button class="tool" data-panel="safety"><model-viewer data-src="models/rehla/icon_safety_shield.glb" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>سلامتي أولًا</button>
+            <button class="tool" data-listen><model-viewer data-src="models/icons3d/icon_speaker.glb" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>استمع إلى بطّور</button>
+          </div>
+        </div>
+        <aside class="alt"><button class="altbtn" data-alt="home"><model-viewer data-src="models/rehla/icon_alternative_access_home.glb" alt="أتابع رحلتي دون كاميرا" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 85deg auto" field-of-view="20deg"></model-viewer></button></aside>
+      </section>
+
+      <!-- 2-5. التمهيد الإرشادي + 6 و 9: لوحة واحدة رئيسية في كل مشهد -->
+      <section class="scene" data-s="2" data-ph="0" data-title="هدفي التعليمي" data-board="goal" data-voice="goal"></section>
+      <section class="scene" data-s="3" data-ph="0" data-title="خريطة مهمتي الأخيرة" data-board="map" data-voice="map"></section>
+      <section class="scene" data-s="4" data-ph="0" data-title="كيف أتنقل في رحلة النور؟" data-board="navigation" data-voice="nav"></section>
+      <section class="scene" data-s="5" data-ph="0" data-title="سلامتي أولًا" data-board="safety" data-voice="safety"></section>
+      <section class="scene" data-s="6" data-ph="1" data-title="مهمة مفتش الكهرباء" data-board="mission" data-voice="insp"></section>
+
+      <!-- 7. نشاط تحقيق الهدف (المواقع الخمسة) -->
+      <section class="scene" data-s="7" data-ph="1" data-title="أعد النور إلى المنامة">
+        <div class="scenehead"><span class="kicker">مهمة مفتش الكهرباء</span><h1>أعد النور إلى المنامة</h1><p>أفحص، وأحكم، وأبرر؛ لأعيد النور إلى المنامة.</p></div>
+        <div class="meter" aria-live="polite"><span id="meterTxt2">المواقع المكتملة: ٠ من ٥</span><div class="cells" id="cells"></div><span id="meterTxt" class="hidden">0/5</span></div>
+        <div class="actbar"><button class="tool go" id="tStart"><model-viewer data-src="models/icons3d/icon_magnifier.glb" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>افحص الموقع الحالي<span class="hand" aria-hidden="true">👇</span></button></div>
+        <div class="stagebox">
+          <div class="stagehint"><span>👆 اسحب لتدوير المدينة · المس الموقع المضيء بالترتيب</span></div>
+          <model-viewer id="city" dir="ltr" data-src="models/icons3d/manama_city.glb" alt="مدينة المنامة المصغرة ومواقع المهمة الخمسة" camera-controls disable-zoom touch-action="pan-y" environment-image="neutral" exposure="0.3" shadow-intensity="1" camera-orbit="0deg 62deg 2.1m" field-of-view="30deg" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor">
+            <button slot="ar-button" class="btn arbtn">📱 ضع المدينة على طاولتك (AR)</button>
+          </model-viewer>
+          <svg id="pathSvg" aria-hidden="true"><polyline id="pathLine" fill="none" stroke="#ffd54a" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round" opacity=".85" /></svg>
+          <model-viewer class="battoor3d" data-src="models/icons3d/battoor_inspector.glb" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>
+        </div>
+        <section class="station hidden" id="station">
+          <div class="circuitbox">
+            <model-viewer id="mv" dir="ltr" alt="دائرة كهربائية ثلاثية الأبعاد" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor" camera-controls touch-action="pan-y" shadow-intensity="1" environment-image="neutral" camera-orbit="0deg 60deg 0.75m">
+              <button slot="ar-button" class="btn arbtn">📱 افحص الدائرة على طاولتك (AR)</button>
+            </model-viewer>
+            <div class="stagehint" style="top:8px"><span style="color:#fff">👆 دوّر الدائرة وكبّرها، وتتبّع المسار</span></div>
+          </div>
+          <div class="card" id="panel"></div>
+        </section>
+        <aside class="alt"><button class="altbtn" data-alt="task"><model-viewer data-src="models/rehla/icon_alternative_access_task.glb" alt="النسخة البديلة للمهمة" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 85deg auto"></model-viewer></button></aside>
+      </section>
+
+      <!-- 8. الاحتفاء والوسام -->
+      <section class="scene" data-s="8" data-ph="1" data-title="أتممت مهمة مفتش الكهرباء!">
+        <div class="scenehead"><span class="kicker">مهمة مفتش الكهرباء</span><h1>أتممت مهمة مفتش الكهرباء!</h1><p>والآن حان وقت القرار الأخير.</p></div>
+        <div class="celebrate">
+          <model-viewer class="bigmv" data-src="models/icons3d/manama_city.glb" alt="مدينة المنامة مضيئة" disable-zoom camera-controls touch-action="pan-y" environment-image="neutral" exposure="1.3" camera-orbit="0deg 62deg 2.1m" field-of-view="30deg"></model-viewer>
+          <div class="row3">
+            <model-viewer data-src="models/icons3d/badge_inspector.glb" alt="وسام مفتش الكهرباء" disable-zoom interaction-prompt="none" environment-image="neutral" auto-rotate rotation-per-second="30deg"></model-viewer>
+            <model-viewer data-src="models/icons3d/battoor_celebrate.glb" alt="بطّور يحتفل" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>
+            <model-viewer data-src="models/icons3d/golden_key.glb" alt="المفتاح الذهبي إلى غرفة القيادة" disable-zoom interaction-prompt="none" environment-image="neutral" auto-rotate rotation-per-second="20deg"></model-viewer>
+          </div>
+          <div class="cells full"><span class="cell on"></span><span class="cell on"></span><span class="cell on"></span><span class="cell on"></span><span class="cell on"></span></div>
+          <p class="note" id="firstTxt"></p>
+          <div class="actions"><button class="btn big" id="toCmd">🔑 إلى غرفة القيادة الكهربائية</button><button class="btn alt" id="again">🔁 أتدرّب مرة أخرى</button></div>
+        </div>
+      </section>
+
+      <section class="scene" data-s="9" data-ph="2" data-title="القرار الأخير" data-board="assessment" data-voice="assess"></section>
+
+      <!-- 10. غرفة القيادة الكهربائية + Delightex -->
+      <section class="scene" data-s="10" data-ph="2" data-title="غرفة القيادة الكهربائية">
+        <div class="scenehead"><span class="kicker">القرار الأخير</span><h1>غرفة القيادة الكهربائية</h1><p>أتحقق من تحقيق هدفي بنفسي · معيار النجاح: <b>٤ من ٥ على الأقل</b></p></div>
+        <div class="stagebox">
+          <model-viewer id="desk" data-src="models/icons3d/control_desk.glb" alt="غرفة القيادة الكهربائية" camera-controls disable-zoom touch-action="pan-y" environment-image="neutral" exposure="1.1" shadow-intensity="1" camera-orbit="0deg 70deg auto" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor">
+            <button slot="ar-button" class="btn arbtn">📱 ضع غرفة القيادة على طاولتك (AR)</button>
+          </model-viewer>
+          <model-viewer class="battoor3d" data-src="models/icons3d/battoor_engineer.glb" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>
+        </div>
+        <p id="lock" class="lockmsg hidden">🔒 أكمل «مهمة مفتش الكهرباء» أولًا، ثُمَّ يُفتح القرار الأخير.</p>
+        <div class="actions">
+          <button class="tool go" id="ready"><model-viewer data-src="models/rehla/icon_engineer_helmet.glb" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 70deg auto"></model-viewer>أنا مستعد<span class="hand" id="readyHand" aria-hidden="true">👇</span></button>
+        </div>
+        <div class="dxbox hidden" id="dxBox">
+          <p>أجب وحدك، دون تلميحات ودون مساعدة. عندما تنتهي، أرِ معلمتك شاشة النتيجة في Delightex لتسجّلها.</p>
+          <a class="btn big" id="goDx" href="https://edu.delightex.com/BGV-RVR" target="_blank" rel="noopener">🎯 ادخل غرفة القيادة (Delightex)</a>
+        </div>
+        <div class="teacher">
+          🔐 للمعلمة: تسجيل نتيجة «القرار الأخير» من شاشة نتائج Delightex
+          <input id="tPin" inputmode="numeric" placeholder="الرمز" aria-label="رمز المعلمة" /> <button class="pill" id="tOk">دخول</button>
+          <div id="tBody"></div>
+        </div>
+        <aside class="alt"><button class="altbtn" data-alt="assess"><model-viewer data-src="models/rehla/icon_alternative_access_assess.glb" alt="النسخة البديلة للتقويم" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 85deg auto"></model-viewer></button></aside>
+      </section>
+
+      <!-- 11. ختام الرحلة -->
+      <section class="scene" data-s="11" data-ph="3" data-title="ختام الرحلة">
+        <div id="endOk" class="hidden">
+          <div class="scenehead"><span class="kicker">ختام الرحلة</span><h1>أحسنت يا مهندس المنامة!</h1><p>لقد حققت هدفك وأعدت النور إلى المنامة بعلمك وتفكيرك.</p></div>
+          <div class="certwrap">
+            <model-viewer class="bigmv" id="certMv" data-src="models/rehla/board_certificate.glb" poster="img/rehla/board_certificate.jpg" alt="شهادة مهندس المنامة" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 88deg 2.35m" field-of-view="30deg"></model-viewer>
+            <model-viewer class="battoor3d" data-src="models/icons3d/battoor_celebrate.glb" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>
+          </div>
+          <p class="note">النتيجة: <b id="certScore"></b> · <span id="certBy"></span></p>
+          <div class="actions"><button class="btn big" id="showCert">📜 عرض شهادتي</button><button class="btn alt" data-book>📖 العودة إلى كتابي</button><button class="btn alt" data-end>🏁 إنهاء الرحلة</button></div>
+        </div>
+        <div id="endNo" class="hidden card" style="text-align:center">
+          <h2>💪 أحسنت المحاولة يا بطل!</h2>
+          <p id="noTxt"></p>
+          <div class="actions"><a class="btn alt" href="portal.html?learn=1">📖 أراجع «هيا نتعلم»</a><button class="btn alt" data-go="7">🔁 أتدرّب مع مفتش الكهرباء</button><button class="btn alt" data-book>📖 العودة إلى كتابي</button></div>
+        </div>
+        <div id="endWait" class="hidden card" style="text-align:center">
+          <h2>⏳ لم تُسجَّل نتيجة القرار الأخير بعد</h2>
+          <p>أكمل التقويم في غرفة القيادة، ثُمَّ تسجّل معلمتك نتيجتك، أو أكمل النسخة البديلة للتقويم على هذا الجهاز. تظهر الشهادة فقط بعد التحقق من نجاحك (٤ من ٥ على الأقل).</p>
+          <div class="actions"><button class="btn" data-go="10">↩ إلى غرفة القيادة الكهربائية</button></div>
+        </div>
+      </section>
+
+      <p class="credit">تجربة WebAR تعمل في المتصفح عبر model-viewer دون تثبيت. لا تُجمع أي بيانات شخصية؛ التقدم يُحفظ على هذا الجهاز فقط. إعداد: ساره محمد أكبر · TCIT419 · إشراف د. فؤاد علي إكسيل.</p>
+    </main>
+
+    <!-- التنقل الثابت: التالي يسارًا، السابق يمينًا، واسم المرحلة تحت السهم -->
+    <footer class="navbar">
+      <button class="navbtn prev" id="bPrev"><img src="img/rehla/arrow_prev.png" alt="" /><b>السابق</b><small id="prevName"></small></button>
+      <div class="mid">
+        <button class="kit" id="kitBtn" aria-expanded="false">🧰 أدواتي</button>
+        <div class="kitmenu hidden" id="kitMenu">
+          <button data-panel="goal">🎯 هدفي التعليمي</button><button data-panel="nav">🧭 كيف أتنقل؟</button><button data-panel="safety">🛡️ سلامتي أولًا</button><button data-listen>🔈 استمع إلى بطّور</button><button data-stop>⏹ إيقاف الصوت</button><button data-panel="passport">🔋 جواز الطاقة</button><button data-book>📖 العودة إلى كتابي</button>
+        </div>
+      </div>
+      <button class="navbtn next" id="bNext"><img src="img/rehla/arrow_next.png" alt="" /><b>التالي</b><small id="nextName"></small><span class="hand" id="nextHand" aria-hidden="true">👇</span></button>
+    </footer>
+
+    <div id="start">
+      <img src="img/battoor/wave.png" alt="بطّور يلوّح" />
+      <h1>رحلة النور – المهمة الأخيرة</h1>
+      <h2>من مفتش الكهرباء إلى مهندس المنامة</h2>
+      <button class="btn big" id="go">🔊 المس هنا لنبدأ مع بطّور</button>
+    </div>
+    <div class="bubble"><img src="img/battoor/wave.png" alt="بطّور" /><div class="say">أهلًا يا بطل!</div></div>
+    <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
+      <div class="box"><h2 id="mT"></h2><div class="body" id="mB"></div>
+        <div class="row"><button class="btn" id="mListen">🔈 استمع</button><button class="btn alt" id="mStop">⏹ إيقاف الصوت</button><button class="btn alt" id="mZoom">🔍 تكبير</button><a class="btn hidden" id="mLink" target="_blank" rel="noopener"></a><button class="btn ok hidden" id="mOk"></button><button class="btn alt" id="mClose">✖ إغلاق</button></div></div>
+    </div>
+    <script src="shared.js"></script>
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => document.querySelectorAll(s);
+      // ===== الحالات الخمس: منقولة كما هي من نشاط w-city.html المعتمد =====
+      const EV = ["اكتمال المسار", "وجود فجوة", "مادة موصلة", "مادة عازلة"];
+      const ST = [
+        { m: "c1", lit: "c1_lit", name: "الكورنيش", on: true, ev: 0, pos: "0.22m -0.17m 0.36m",
+          look: "الكورنيش: تتبّع السلك الأحمر والسلك الأسود. من أين يخرجان؟ وأين يذهبان؟",
+          hint: "تلميح: ابدأ من طرف البطارية الموجب (+) وتتبّع السلك حتى المصباح، ثُمَّ ارجع إلى الطرف السالب (−). هل الطريق متصل؟",
+          why: "المسار مكتمل: الكهرباء تخرج من طرف البطارية الموجب، وتمر في المصباح، وتعود إلى الطرف السالب. لذلك الدائرة صالحة لإضاءة المصباح." },
+        { m: "c2", name: "المدرسة", on: false, ev: 1, pos: "-0.3m -0.02m 0.2m",
+          look: "المدرسة: انظر جيدًا إلى السلك الأسود. هل هو متصل من أوله إلى آخره؟",
+          hint: "تلميح: كبّر الدائرة عند السلك الأسود. هل ترى مكانًا ينقطع فيه السلك؟",
+          why: "في السلك فجوة، فالمسار مقطوع ولا تستطيع الكهرباء أن تكمل طريقها. لذلك الدائرة غير صالحة لإضاءة المصباح.",
+          fix: "الإصلاح: صِل طرفي السلك المقطوع، أو ضع فيهما سلكًا جديدًا، ليكتمل المسار." },
+        { m: "c3", name: "السوق", on: false, ev: 1, pos: "0.02m 0.02m 0.08m",
+          look: "السوق: انظر إلى طرفي البطارية. أين يتصل كل سلك؟",
+          hint: "تلميح: انظر إلى طرفَي البطارية. هل يوجد سلك عند الطرف السالب (−)؟",
+          why: "السلكان موصولان بالطرف الموجب نفسه، ولا يصل شيء إلى الطرف السالب. الطريق مقطوع قبل أن يعود إلى البطارية، فالدائرة غير صالحة لإضاءة المصباح.",
+          fix: "الإصلاح: انقل أحد السلكين إلى الطرف السالب (−) للبطارية، ليعود المسار إليها." },
+        { m: "c4", lit: "c4_lit", name: "الحديقة", on: true, ev: 2, pos: "0.34m 0.0m 0.0m",
+          look: "الحديقة: في السلك فجوة، ووُضعت فيها ملعقة تلمس طرفيها. فكّر في المادة المصنوعة منها الملعقة.",
+          hint: "تلميح: الملعقة مصنوعة من الفلز. هل الفلزات تسمح للكهرباء بالمرور؟",
+          why: "الملعقة من الفلز، والفلز مادة موصلة للكهرباء، فأغلقت الفجوة وأكملت المسار. لذلك الدائرة صالحة لإضاءة المصباح." },
+        { m: "c5", name: "برج النور", on: false, ev: 3, pos: "-0.3m 0.3m -0.15m",
+          look: "برج النور: وُضعت مسطرة بين طرفي الفجوة. من أي مادة صُنعت المسطرة؟",
+          hint: "تلميح: المسطرة مصنوعة من البلاستيك. هل البلاستيك يسمح للكهرباء بالمرور؟",
+          why: "المسطرة من البلاستيك، والبلاستيك مادة عازلة لا تسمح للكهرباء بالمرور، فبقيت الفجوة مفتوحة. لذلك الدائرة غير صالحة لإضاءة المصباح.",
+          fix: "الإصلاح: استبدل بالمسطرة جسمًا من مادة موصلة، مثل مشبك فلزي، أو صِل طرفي السلك." },
+      ];
+      
+      const GOAL = "أن يحكم تلميذ الصف الثالث على صلاحية خمس دوائر كهربائية لإضاءة المصباح، مبررًا حكمه بدليل علمي (اكتمال المسار أو وجود فجوة، ونوع المادة موصلة أو عازلة)، بحيث يصيب في 4 دوائر من 5 على الأقل، في التقويم النهائي المستقل بعد نشاط «أعد النور إلى المنامة» ضمن 15 دقيقة.";
+
+      const KID = "سأفحص الدوائر الكهربائية، وأحكم على صلاحيتها، وأوضح الدليل الذي يدعم حكمي.";
+      // ===== أصوات بطّور لكل مشهد (ملفات audio/r_*.mp3 من ElevenLabs، وإلى أن تُضاف يقرأ المتصفح النص) =====
+      const V = {
+        welcome: "مرحبًا مجددًا يا بطل! لقد أتممت رحلتك في عالمك، واكتسبت معارف مهمة عن الكهرباء. والآن تنتظرك مهمتان أخيرتان؛ ستصبح أولًا مفتش الكهرباء، ثُمَّ تختبر قدرتك لتصبح مهندس المنامة. قبل أن نبدأ، تعرّف إلى هدفك وإرشادات رحلتك. هيا بنا!",
+        goal: "هدفنا اليوم أن تفحص الدوائر الكهربائية بعناية، وتقرر إن كانت تستطيع إضاءة المصباح، ثُمَّ تبرر قرارك بدليل علمي. وفي نهاية الرحلة، ستثبت قدرتك على ذلك بنفسك.",
+        map: "انظر يا بطل! أمامك محطتان. في المحطة الأولى ستتدرب على فحص الدوائر، وسأساعدك عند الحاجة. أما في المحطة الثانية، فستتخذ قراراتك بنفسك دون مساعدة. وعندما تحقق هدفك، ستحصل على شهادة مهندس المنامة.",
+        nav: "التنقل في رحلتنا سهل! المس الأيقونة التي تريدها، واقرأ التعليمات أو استمع إليّ. يمكنك تكبير اللوحة وإغلاقها، ثُمَّ الانتقال إلى المهمة التالية. وإذا لم تعمل الكاميرا، يمكنك متابعة الرحلة على الشاشة.",
+        safety: "قبل أن تبدأ، تذكّر أن سلامتك أهم من أي مغامرة. اختر مكانًا آمنًا، وابق ثابتًا، وانتبه إلى ما حولك. سنفحص الكهرباء افتراضيًا، ولن نجرب المقابس أو الأسلاك المنزلية الحقيقية.",
+        insp: "مرحبًا يا مفتش الكهرباء! أمامك خمسة مواقع تحتاج إلى مساعدتك. ستفحص الدائرة الكهربائية في كل موقع، وتحكم على صلاحيتها لإضاءة المصباح، ثُمَّ تختار الدليل العلمي الذي يبرر حكمك. استعن بالإرشادات عند الحاجة، وحاول مرة أخرى إذا أخطأت. هيا نعيد النور إلى المنامة!",
+        praise: "أحسنت يا مفتش الكهرباء! حكمك صحيح، ودليلك العلمي مناسب. لقد ساعدت في إعادة النور إلى هذا الموقع.",
+        retry: "لا بأس يا بطل! أعد النظر في الدائرة، وتأمل أجزاءها بعناية، ثُمَّ حاول من جديد.",
+        inspDone: "أحسنت يا مفتش الكهرباء! لقد فحصت الدوائر وأعدت النور إلى مواقع المنامة. والآن حان وقت إثبات قدرتك على اتخاذ القرار دون مساعدتي. استعد لدخول غرفة القيادة الكهربائية!",
+        assess: "وصلت إلى المهمة الأخيرة يا بطل! أمامك خمس دوائر كهربائية جديدة. ستفحصها وتحكم على صلاحيتها، ثُمَّ تختار الدليل العلمي الذي يبرر حكمك. هذه المرة ستجيب بنفسك دون مساعدة. أثق بقدراتك، وأتمنى لك النجاح!",
+        cmd: "أنت الآن في غرفة القيادة الكهربائية. عندما تكون مستعدًا، المس «أنا مستعد». أجب وحدك، دون تلميحات ودون مساعدة.",
+        success: "لقد أعدت النور إلى المنامة بقراراتك العلمية! بدأت رحلتك مستكشفًا، ثُمَّ أصبحت مفتش الكهرباء، والآن أثبتَّ أنك مهندس المنامة الصغير. تذكّر دائمًا أن العلم نورٌ، وأن المستقبل يبدأ بفكرة تضيء في عقلك.",
+        notyet: "أحسنت المحاولة يا بطل! لقد اقتربت من هدفك. راجع ما تعلمته، واستعن بمعلمتك، ثُمَّ استعد للمحاولة من جديد.",
+        alt: "لا تقلق يا بطل! قد تختلف أجهزتنا وطرق تعلمنا، لكن هدفنا واحد. اختر الطريقة التي تناسب جهازك، وأكمل رحلتك نحو النور.",
+      };
+      const list = (a, tag = "ol") => `<${tag}>${a.map((x) => `<li>${x}</li>`).join("")}</${tag}>`;
+      const NAV6 = ["أوجّه الكاميرا نحو سطح مستوٍ.", "ألمس الأيقونة لفتحها.", "أستمع إلى بطّور.", "أكبّر اللوحة عند الحاجة.", "أغلق اللوحة بعد قراءتها.", "أنتقل إلى المهمة التالية."];
+      const SAFE7 = ["أستخدم الجهاز في مكان آمن وخالٍ من العوائق.", "أبقى جالسًا أو ثابتًا أثناء استخدام الواقع المعزز.", "أنتبه إلى ما يحيط بي.", "لا أتحرك خلف المجسمات الافتراضية.", "أقرأ اللوحات من مسافة مريحة.", "أطلب مساعدة المعلمة عند مواجهة مشكلة تقنية.", "أتعلم من التجارب الافتراضية، ولا أجرب الكهرباء المنزلية بنفسي."];
+      const GUIDE6 = ["أبدأ من الموقع الأول.", "أفحص الدائرة الكهربائية وأتأمل أجزاءها.", "أحكم على صلاحيتها لإضاءة المصباح.", "أختار الدليل العلمي الذي يبرر حكمي.", "أستفيد من تغذية بطّور الراجعة.", "أكمل المواقع الخمسة، ثُمَّ أنتقل إلى القرار الأخير."];
+      const ASSESS5 = ["أفحص خمس دوائر كهربائية جديدة.", "أحكم على صلاحية كل دائرة لإضاءة المصباح.", "أختار الدليل العلمي الذي يبرر حكمي.", "أجيب بصورة مستقلة دون تلميحات أو مساعدة.", "أحقق النجاح عندما يصح حكمي ودليلي في ٤ دوائر من ٥ على الأقل."];
+      // اللوحات المنبثقة (لوحة واحدة فقط في كل مرة)
+      const PANELS = {
+        goal: { t: "🎯 هدفي التعليمي", key: "r_goal", say: GOAL, html: () => `<img src="img/rehla/board_goal.jpg" alt="شريحة هدفنا التعليمي"><div class="goal">${GOAL}</div><div class="kid">${KID}</div>` },
+        nav: { t: "🧭 كيف أتنقل في رحلة النور؟", key: "r_nav", say: V.nav, html: () => `<img src="img/rehla/board_navigation.jpg" alt="شريحة كيف أتنقل">` + list(NAV6) + `<p>إذا تعذّر تشغيل الكاميرا، أستخدم النسخة البديلة.</p>` },
+        safety: { t: "🛡️ سلامتي أولًا", key: "r_safety", say: V.safety, html: () => `<img src="img/rehla/board_safety.jpg" alt="شريحة سلامتي أولًا">` + list(SAFE7, "ul") },
+        guide: { t: "🔍 كيف أعيد النور إلى المنامة؟", key: "r_guide", say: GUIDE6.join(" "), ok: "فهمت، أبدأ التفتيش", html: () => list(GUIDE6) },
+        assess: { t: "🏅 إرشادات التقويم – القرار الأخير", key: "r_assess_steps", say: ASSESS5.join(" "), html: () => list(ASSESS5) },
+        insp: { t: "🔍 مهمة مفتش الكهرباء", key: null, say: "في المحطة الأولى ستتدرب على فحص الدوائر الكهربائية في خمسة مواقع من المنامة، وسأساعدك عند الحاجة.", html() { return `<p>${this.say}</p><p>نبدأها بعد التعرّف إلى هدفك وإرشادات رحلتك.</p>`; } },
+        final: { t: "⛑️ القرار الأخير", key: null, say: "في المحطة الثانية ستدخل غرفة القيادة الكهربائية، وتتخذ قراراتك بنفسك دون مساعدة. يُفتح القرار الأخير بعد إتمام مهمة مفتش الكهرباء.", html() { return `<p>${this.say}</p>`; } },
+        passport: { t: "🔋 جواز الطاقة", key: null, html: passportHtml },
+        alt_home: { t: "💻 أتابع رحلتي دون كاميرا", key: "r_alt", say: V.alt, link: ["https://saraakbar6654-cyber.github.io/Sarah/final.html", "🖥️ افتح النسخة التفاعلية البديلة"],
+          html: () => `<p>هل تواجه صعوبة في تشغيل الواقع المعزز؟ لا تقلق يا بطل! يمكنك متابعة رحلتك باستخدام النسخة التفاعلية البديلة.</p><p style="font-size:16px">تفتح مباشرة على المرحلة النهائية في موقع عوالم بطّور، دون إعادة الاختبار التشخيصي أو المسارات.</p>` },
+        alt_task: { t: "💻 النسخة البديلة للمهمة", key: "r_alt", say: V.alt, link: ["https://saraakbar6654-cyber.github.io/Sarah/w-city.html", "🖥️ افتح النسخة البديلة للمهمة"],
+          html: () => `<p>إذا لم تتمكن من استخدام الواقع المعزز، يمكنك فحص الدوائر الكهربائية وإكمال مهمتك باستخدام الشاشة.</p><p style="font-size:16px">المواقع الخمسة نفسها، والتلميحات والتغذية الراجعة نفسها.</p>` },
+        alt_assess: { t: "💻 أتحقق من تعلمي بطريقة بديلة", key: "r_alt", say: V.alt, link: ["https://saraakbar6654-cyber.github.io/Sarah/w-goal-check.html", "🖥️ افتح النسخة البديلة للتقويم"],
+          html: () => `<p>إذا تعذر عليك الدخول إلى غرفة القيادة الكهربائية، يمكنك إكمال التقويم باستخدام النسخة البديلة.</p><p style="font-size:16px">الأسئلة نفسها ومعيار النجاح نفسه (٤ من ٥)، وتجيب بنفسك دون تلميحات أو مساعدة.</p>` },
+      };
+      // ===== المشاهد الإحدى عشرة =====
+      const SC = {
+        1: { name: "واجهة الترحيب", voice: ["r_welcome", V.welcome], pose: "wave" },
+        2: { name: "هدفي التعليمي", next: "التالي: خريطة مهمتي", prev: "السابق: واجهة الترحيب", voice: ["r_goal", V.goal], board: "goal", kick: "الاستعداد",
+          sub: "هذا ما سأحققه في نهاية الرحلة", side: () => `<div class="goal">${GOAL}</div><div class="kid">${KID}</div>` },
+        3: { name: "خريطة مهمتي", next: "التالي: كيف أتنقل؟", voice: ["r_map", V.map], board: "map", kick: "الاستعداد", sub: "محطتان تفصلانك عن شهادة مهندس المنامة",
+          side: () => list(["<b>المحطة الأولى:</b> مهمة مفتش الكهرباء – أفحص، وأحكم، وأبرر.", "<b>المحطة الثانية:</b> القرار الأخير – أتحقق من تعلّمي بنفسي.", "<b>في النهاية:</b> شهادة مهندس المنامة بعد تحقيق الهدف."], "ul") },
+        4: { name: "كيف أتنقل؟", next: "التالي: سلامتي أولًا", voice: ["r_nav", V.nav], board: "navigation", kick: "الاستعداد", sub: "خطوات سهلة للتنقل في الرحلة",
+          side: () => list(NAV6) + `<p>إذا تعذّر تشغيل الكاميرا، أستخدم النسخة البديلة.</p>` },
+        5: { name: "سلامتي أولًا", next: "فهمت، أنا مستعد للتفتيش", voice: ["r_safety", V.safety], board: "safety", kick: "الاستعداد", sub: "سلامتي أهم من أي مغامرة", side: () => list(SAFE7, "ul") },
+        6: { name: "مهمة مفتش الكهرباء", next: "فهمت، أبدأ التفتيش", voice: ["r_insp", V.insp], board: "mission", kick: "المحطة الأولى", sub: "أفحص، وأحكم، وأبرر؛ لأعيد النور إلى المنامة.", pose: "point",
+          side: () => `<h3 style="margin:0 0 6px;color:#2f5d8a">كيف أعيد النور إلى المنامة؟</h3>` + list(GUIDE6), char: "battoor_inspector", alt: "task" },
+        7: { name: "المواقع الخمسة", next: "أتممت مهمة المفتش", voice: ["r_insp", V.insp], pose: "point_left" },
+        8: { name: "وسام مفتش الكهرباء", next: "إلى غرفة القيادة الكهربائية", voice: ["r_insp_done", V.inspDone], pose: "celebrate" },
+        9: { name: "إرشادات القرار الأخير", next: "التالي: غرفة القيادة", voice: ["r_assess", V.assess], board: "assessment", kick: "المحطة الثانية", sub: "أتحقق من تحقيق هدفي بنفسي · معيار النجاح: ٤ من ٥ على الأقل",
+          side: () => list(ASSESS5), char: "battoor_engineer", alt: "assess" },
+        10: { name: "غرفة القيادة", next: "التالي: ختام الرحلة", voice: ["r_cmd", V.cmd], pose: "celebrate" },
+        11: { name: "ختام الرحلة", next: null },
+      };
+      const N = 11;
+      // نبني مشاهد اللوحات (2-6 و9) من القالب نفسه: عنوان + لوحة مجسمة كبيرة + بطّور + نص اللوحة
+      $$(".scene[data-board]").forEach((el) => {
+        const n = +el.dataset.s, c = SC[n], b = el.dataset.board;
+        el.innerHTML = `<div class="scenehead"><span class="kicker">${c.kick}</span><h1>${el.dataset.title}</h1><p>${c.sub}</p></div>
+          <div class="boardwrap"><model-viewer class="boardmv" data-src="models/rehla/board_${b}.glb" poster="img/rehla/board_${b}.jpg" alt="لوحة: ${el.dataset.title}" disable-zoom camera-controls touch-action="pan-y" interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 88deg 2.3m" field-of-view="30deg" min-camera-orbit="-35deg 70deg 2.3m" max-camera-orbit="35deg 100deg 2.3m" ar ar-modes="webxr scene-viewer quick-look" ar-placement="wall"><button slot="ar-button" class="btn arbtn">📱 اعرض اللوحة في مكانك (AR)</button></model-viewer>
+          <model-viewer class="battoor3d" data-src="models/icons3d/${c.char || "battoor_point"}.glb" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer></div>
+          <div class="scenetools"><button class="btn" data-listen>🔈 استمع</button><button class="btn alt" data-stop>⏹ إيقاف الصوت</button><button class="btn alt" data-zoomboard="${b}">🔍 تكبير اللوحة</button>${n === 6 ? '<button class="btn alt" data-panel="goal">🎯 هدفي التعليمي</button>' : ""}</div>
+          <div class="sidetext"><div class="card">${c.side()}</div></div>` +
+          (c.alt ? `<aside class="alt"><button class="altbtn" data-alt="${c.alt}"><model-viewer data-src="models/rehla/icon_alternative_access_${c.alt}.glb" alt="${c.alt === "task" ? "النسخة البديلة للمهمة" : "النسخة البديلة للتقويم"}" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 85deg auto"></model-viewer></button></aside>` : "");
+      });
+
+      // ===== الصوت والحركة =====
+      function stopAudio() { try { speechSynthesis.cancel(); } catch (e) {} if (BXR.scn) { try { BXR.scn.pause(); } catch (e) {} BXR.scn = null; } }
+      const muteTxt = () => ($("#bMute").textContent = BXR.muted() ? "🔇 تشغيل الصوت" : "🔊 إيقاف الصوت");
+      $("#bMute").onclick = () => { BXR.setMute(!BXR.muted()); if (BXR.muted()) stopAudio(); muteTxt(); };
+      const calmOn = () => !!BXR.store.get().calm || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function applyCalm() { document.body.classList.toggle("reduce", calmOn()); $("#bCalm").textContent = calmOn() ? "🏃 حركة عادية" : "🐢 تقليل الحركة"; $$("model-viewer[auto-rotate]").forEach((m) => (calmOn() ? m.removeAttribute("auto-rotate") : null)); }
+      $("#bCalm").onclick = () => { const s = BXR.store.get(); s.calm = !s.calm; BXR.store.set(s); applyCalm(); };
+      let sw = 0;
+      setInterval(() => {
+        if (document.hidden || calmOn()) return;
+        sw += 0.05;
+        $$(".scene.on .tool model-viewer, .scene.on .seqbtn model-viewer").forEach((m, i) => (m.cameraOrbit = `${(Math.sin(sw + i) * 30).toFixed(1)}deg 80deg auto`));
+        $$(".scene.on .battoor3d, .scene.on .hero .battoor").forEach((m) => (m.cameraOrbit = `${(Math.sin(sw * 0.8) * 15).toFixed(1)}deg 80deg auto`));
+      }, 70);
+
+      // ===== اللوحات المنبثقة =====
+      let curPanel = null;
+      function openPanel(id) {
+        const p = PANELS[id]; curPanel = id; stopAudio(); BXR.sfx("click");
+        $("#mT").textContent = p.t; $("#mB").innerHTML = p.html.call(p);
+        $("#modal").classList.remove("big");
+        $("#mListen").style.display = p.say ? "" : "none";
+        $("#mOk").classList.toggle("hidden", !p.ok); $("#mOk").textContent = p.ok ? "✔ " + p.ok : "";
+        $("#mLink").classList.toggle("hidden", !p.link); if (p.link) { $("#mLink").href = p.link[0]; $("#mLink").textContent = p.link[1]; }
+        $("#modal").style.display = "flex"; $("#mClose").focus();
+        if (id.startsWith("alt_")) BXR.say(V.alt, true, "r_alt");
+      }
+      function closePanel() { stopAudio(); $("#modal").style.display = "none"; }
+      $("#mClose").onclick = closePanel;
+      $("#modal").onclick = (e) => { if (e.target.id === "modal") closePanel(); };
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#modal").style.display === "flex") closePanel(); });
+      $("#mStop").onclick = stopAudio;
+      $("#mZoom").onclick = () => $("#modal").classList.toggle("big");
+      $("#mListen").onclick = () => { const p = PANELS[curPanel]; BXR.play(p.key, p.say); };
+      $("#mOk").onclick = () => { const id = curPanel; closePanel(); if (id === "guide") go(7); };
+      document.addEventListener("click", (e) => {
+        const t = e.target.closest("[data-panel],[data-alt],[data-intro],[data-listen],[data-stop],[data-book],[data-end],[data-go],[data-zoomboard]");
+        if (!t) return;
+        if (t.dataset.panel) { openPanel(t.dataset.panel); closeKit(); }
+        else if (t.dataset.alt) openPanel("alt_" + t.dataset.alt);
+        else if (t.dataset.intro) openPanel(t.dataset.intro);
+        else if (t.hasAttribute("data-listen")) { closeKit(); listen(); }
+        else if (t.hasAttribute("data-stop")) { closeKit(); stopAudio(); }
+        else if (t.hasAttribute("data-book")) { closeKit(); toBook(); }
+        else if (t.hasAttribute("data-end")) endJourney();
+        else if (t.dataset.go) go(+t.dataset.go);
+        else if (t.dataset.zoomboard) { const b = t.dataset.zoomboard; curPanel = null; $("#mT").textContent = SC[scn].name; $("#mB").innerHTML = `<img src="img/rehla/board_${b}.jpg" alt="">`; $("#mListen").style.display = "none"; $("#mOk").classList.add("hidden"); $("#mLink").classList.add("hidden"); $("#modal").classList.add("big"); $("#modal").style.display = "flex"; }
+      });
+      // زر «استمع إلى بطّور» في الواجهة: تشغيل وإيقاف
+      let speaking = false;
+      function listen() { const v = SC[scn].voice; if (!v) return; if (speaking && scn === 1) { stopAudio(); speaking = false; return; } stopAudio(); BXR.say(v[1], true, v[0]); speaking = true; }
+      function toBook() { stopAudio(); BXR.say("أحسنت! تقدمك محفوظ على هذا الجهاز. أغلق هذه الصفحة لتعود إلى كتابك الإلكتروني.", true, null); setTimeout(() => { if (history.length > 1) history.back(); else window.close(); }, 2200); }
+      function endJourney() { stopAudio(); BXR.say("انتهت رحلتك يا مهندس المنامة! يمكنك إغلاق الصفحة والعودة إلى كتابك.", true, null); }
+      const closeKit = () => { $("#kitMenu").classList.add("hidden"); $("#kitBtn").setAttribute("aria-expanded", "false"); };
+      $("#kitBtn").onclick = () => { const h = $("#kitMenu").classList.toggle("hidden"); $("#kitBtn").setAttribute("aria-expanded", String(!h)); };
+
+      // ===== جواز الطاقة =====
+      function passportHtml() {
+        const s = BXR.store.get(), d = s.done || {};
+        const W = { 1: ["badge_explorer", "مستكشف الكهرباء (بيتي المضيء)"], 2: ["badge_detective", "محقق الدوائر (مختبر الدوائر)"], 3: ["badge_engineer", "المهندس الصغير"] };
+        const rows = [];
+        if (s.world && W[s.world]) rows.push([W[s.world][0], "وسام مسارك: " + W[s.world][1], !!(s.badges || {})[s.world]]);
+        rows.push(["badge_inspector", "وسام مفتش الكهرباء", !!d.goal_city]);
+        rows.push(["certificate_scroll", "شهادة مهندس المنامة", !!(d.goal_check && d.goal_check.ok)]);
+        return `<p style="font-size:17px">يعرض الجواز ما حُفظ على هذا الجهاز فقط، دون أسماء أو بيانات شخصية.</p>` +
+          rows.map(([img, t, on]) => `<div style="display:flex;align-items:center;gap:10px;margin:6px 0;opacity:${on ? 1 : 0.45}"><img src="img/journey/ui/${img}.png" alt="" style="width:64px;height:64px;object-fit:contain;margin:0"> <span>${t} ${on ? "✅" : "— لم يُحصَل بعد"}</span></div>`).join("");
+      }
+
+      
+
+      // ===== نشاط تحقيق الهدف (المشهد 7) =====
+      // ===== المشهد الأول =====
+      const city = $("#city"), mv = $("#mv");
+      const res = ST.map(() => null); // 'first' | 'later' | 'miss'
+      let cur = -1, tries = 0, pick = { on: null, ev: null }, started = false;
+      const doneAll = () => res.every((r) => r);
+      const nextIdx = () => res.findIndex((r) => !r);
+      // مواقع المهمة الخمسة على مجسم المدينة (Hotspots ثلاثية الأبعاد)
+      ST.forEach((s, i) => {
+        const b = document.createElement("button");
+        b.className = "hs"; b.slot = "hotspot-" + (i + 1); b.dataset.position = s.pos; b.dataset.normal = "0m 1m 0m";
+        b.setAttribute("aria-label", `الموقع ${i + 1}: ${s.name}`);
+        b.innerHTML = `<b>${i + 1}</b>${s.name}`;
+        b.onclick = () => tapSite(i);
+        city.appendChild(b);
+      });
+      function tapSite(i) {
+        if (!started) { BXR.say("ابدأ أولًا بزر «ابدأ التفتيش».", true, null); return; }
+        if (res[i]) { BXR.say(`أعدت النور إلى ${ST[i].name}. ${ST[i].why}`, true, null); return; }
+        const n = nextIdx();
+        if (i !== n) { BXR.sfx("no"); BXR.say(`اتبع الترتيب: الموقع التالي هو ${n + 1}. ${ST[n].name}.`, true, null); return; }
+        station(i);
+      }
+      function drawSites() {
+        const n = res.filter(Boolean).length, nx = nextIdx();
+        ST.forEach((s, i) => {
+          const b = city.querySelector(`[slot="hotspot-${i + 1}"]`);
+          b.className = "hs" + (res[i] ? " ok" : started && i === nx ? " cur" : "");
+          b.innerHTML = `<b>${res[i] ? "✓" : i + 1}</b>${s.name}` + (started && i === nx && !res[i] ? '<span class="hand" aria-hidden="true">👇</span>' : "");
+        });
+        $("#cells").innerHTML = ST.map((_, i) => `<span class="cell ${res[i] ? "on" : ""}"></span>`).join("");
+        $("#meterTxt").textContent = `${n}/5`; $("#meterTxt2").textContent = `المواقع المكتملة: ${"٠١٢٣٤٥"[n]} من ٥`;
+        city.exposure = +(0.3 + n * 0.18).toFixed(2); city.style.setProperty('--dim', (0.55 - n * 0.11).toFixed(2));
+        $("#tStart .hand").style.display = started ? "none" : "";
+      }
+      // المسار البصري الذي يربط المواقع بالترتيب
+      function drawPath() {
+        const box = city.getBoundingClientRect(), svg = $("#pathSvg");
+        svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+        const pts = [];
+        for (let i = 1; i <= 5; i++) { const h = city.queryHotspot && city.queryHotspot("hotspot-" + i); if (h && h.canvasPosition) pts.push(`${h.canvasPosition.x.toFixed(0)},${h.canvasPosition.y.toFixed(0)}`); }
+        $("#pathLine").setAttribute("points", pts.join(" "));
+        requestAnimationFrame(drawPath);
+      }
+      city.addEventListener("load", () => requestAnimationFrame(drawPath));
+
+      function startInspection() {
+        if (!started) { started = true; BXR.done("final_s1_start"); }
+        drawSites();
+        const n = nextIdx();
+        if (n < 0) return showFinale();
+        station(n);
+      }
+      $("#tStart").onclick = () => { $("#tStart .hand").style.display = "none"; startInspection(); };
+
+      function steps(k) { $("#steps").innerHTML = ["افحص", "احكم", "برّر", "تحقّق"].map((t, n) => `<span class="${n < k ? "ok" : n === k ? "now" : ""}">${n + 1}. ${t}</span>`).join(""); }
+      function setModel(name) { mv.src = "models/city/" + name + ".glb"; mv.setAttribute("ios-src", "models/city/" + name + ".usdz"); }
+      function station(i) {
+        cur = i; tries = 0; pick = { on: null, ev: null };
+        const s = ST[i];
+        setModel(s.m);
+        $("#station").classList.remove("hidden");
+        $("#panel").innerHTML = `
+          <h2>🔍 ${i + 1}. ${s.name}</h2>
+          <div class="steps" id="steps"></div>
+          <p>${s.look}</p>
+          <div class="actions"><button class="btn" id="looked">🔍 فحصت الدائرة</button></div>
+          <div id="judge" class="hidden"><h3>احكم: هل هذه الدائرة صالحة لإضاءة المصباح؟</h3>
+            <div class="opts" id="o1"><button class="opt" data-on="1">صالحة لإضاءة المصباح</button><button class="opt" data-on="0">غير صالحة لإضاءة المصباح</button></div></div>
+          <div id="prove" class="hidden"><h3>برّر: ما دليلك العلمي؟</h3>
+            <div class="opts" id="o2">${EV.map((e, k) => `<button class="opt" data-ev="${k}">${e}</button>`).join("")}</div></div>
+          <div class="fb" id="fb"></div>
+          <div class="actions"><button class="btn hidden" id="check">✔ تحقّق</button><button class="btn alt hidden" id="retry">🔁 أعد المحاولة</button><button class="btn alt hidden" id="next">⬅ التالي</button></div>`;
+        steps(0);
+        $("#looked").onclick = () => { BXR.sfx("click"); mv.cameraOrbit = "20deg 45deg 0.45m"; setTimeout(() => (mv.cameraOrbit = "0deg 60deg 0.75m"), calmOn() ? 400 : 2000); $("#looked").disabled = true; $("#judge").classList.remove("hidden"); steps(1); };
+        $("#o1").onclick = (e) => { const b = e.target.closest(".opt"); if (!b || locked()) return; pick.on = b.dataset.on === "1"; mark("#o1", b); $("#prove").classList.remove("hidden"); steps(2); };
+        $("#o2").onclick = (e) => { const b = e.target.closest(".opt"); if (!b || locked()) return; pick.ev = +b.dataset.ev; mark("#o2", b); $("#check").classList.remove("hidden"); steps(3); };
+        $("#check").onclick = check;
+        $("#retry").onclick = () => { $("#retry").classList.add("hidden"); $("#fb").className = "fb"; $("#check").classList.remove("hidden"); BXR.pose("point_left"); };
+        $("#next").onclick = () => { const n = nextIdx(); if (n < 0) showFinale(); else station(n); $("#station").scrollIntoView({ behavior: calmOn() ? "auto" : "smooth" }); };
+        drawSites(); BXR.pose("point_left");
+        BXR.say(s.look, true, "insp_s" + (i + 1) + "_look");
+        setTimeout(() => $("#station").scrollIntoView({ behavior: calmOn() ? "auto" : "smooth", block: "start" }), 120);
+      }
+      const locked = () => $("#check").classList.contains("hidden") && !$("#retry").classList.contains("hidden") || !!res[cur];
+      function mark(sel, b) { document.querySelectorAll(sel + " .opt").forEach((x) => x.classList.remove("sel")); b.classList.add("sel"); }
+      function check() {
+        const s = ST[cur], fb = $("#fb");
+        if (pick.on === null || pick.ev === null) { fb.className = "fb bad"; fb.textContent = "احكم على الدائرة أولًا، ثُمَّ اختر دليلك العلمي."; BXR.say(fb.textContent, true, "city_choose"); return; }
+        tries++;
+        const ok = pick.on === s.on && pick.ev === s.ev;
+        $("#check").classList.add("hidden");
+        if (ok) {
+          res[cur] = tries === 1 ? "first" : "later";
+          if (s.lit) setModel(s.lit);
+          BXR.sfx("ok"); setTimeout(() => BXR.sfx("zap"), 350);
+          fb.className = "fb good";
+          fb.innerHTML = `<b>${V.praise}</b><br><img class="stamp" src="img/journey/ui/${s.on ? "stamp_approve" : "stamp_repair"}.png" alt="${s.on ? "ختم: معتمدة" : "ختم: تحتاج إصلاحًا"}"><b>${s.on ? "معتمدة ✅" : "حكمك صحيح ودليلك صحيح: تحتاج إصلاحًا 🔧"}</b><br>${s.why}${s.fix ? "<br><b>" + s.fix + "</b>" : ""}`;
+          BXR.pose("celebrate"); BXR.say(s.why, true, "insp_s" + (cur + 1) + "_why");
+          $("#next").textContent = doneAll() ? "🏁 أنهيت المواقع الخمسة" : "⬅ إلى الموقع التالي"; $("#next").classList.remove("hidden");
+          drawSites();
+          return;
+        }
+        // خطأ: تلميح يوجّه النظر دون كشف الإجابة، ثُمَّ إعادة المحاولة
+        BXR.sfx("no"); BXR.sadThen("think");
+        fb.className = "fb bad";
+        fb.textContent = V.retry + " " + (pick.on !== s.on ? "حكمك يحتاج مراجعة. " : "حكمك صحيح، لكن دليلك يحتاج مراجعة. ") + s.hint;
+        BXR.say(s.hint, true, "city_s" + (cur + 1) + "_hint");
+        $("#retry").classList.remove("hidden");
+      }
+      
+      function showFinale() {
+        const first = res.filter((r) => r === "first").length;
+        $("#firstTxt").textContent = `أصبت من المحاولة الأولى في ${first} من 5 مواقع (لمتابعة تعلّمك فقط، وليست درجة التقويم).`;
+        BXR.done("goal_city", { first });
+        drawSites(); navState(); go(8);
+      }
+      $("#again").onclick = () => { res.fill(null); go(7); startInspection(); };
+      $("#toCmd").onclick = () => go(9);
+
+      // ===== القرار الأخير (المشهدان 9 و10) =====
+      const st = () => BXR.store.get();
+      const finalOpen = () => !!(st().done || {}).goal_city || !!st().unlockFinal;
+      function enterCmd() {
+        const open = finalOpen();
+        $("#lock").classList.toggle("hidden", open);
+        $("#ready").classList.toggle("hidden", !open);
+      }
+      $("#ready").onclick = () => { BXR.sfx("click"); $("#dxBox").classList.remove("hidden"); $("#readyHand").style.display = "none"; BXR.say("أجب وحدك، دون تلميحات ودون مساعدة. بالتوفيق يا مهندس!", true, "r_ready"); };
+      $("#goDx").addEventListener("click", () => { const s = st(); s.dxOpened = Date.now(); BXR.store.set(s); });
+      // لوحة المعلمة: تسجيل نتيجة Delightex كما تظهر في شاشة النتائج
+      $("#tOk").onclick = () => {
+        if ($("#tPin").value.trim() !== "419") { $("#tPin").style.background = "#ffd6d6"; return; }
+        const draw = () => {
+          const g = (st().done || {}).goal_check;
+          $("#tBody").innerHTML = `<p>النتيجة المسجّلة: <b>${g ? g.score + " من 5" : "لا شيء"}</b></p>` + [0, 1, 2, 3, 4, 5].map((k) => `<button class="pill" data-gc="${k}">${k} / 5</button>`).join("") + `<br><button class="pill" id="tUnlock">🔓 فتح القرار الأخير لهذا الجهاز</button>`;
+          $("#tBody").querySelectorAll("[data-gc]").forEach((b) => (b.onclick = () => { const k = +b.dataset.gc, s = st(); s.done = s.done || {}; s.done.goal_check = { ok: k >= 4, score: k, t: Date.now(), by: "teacher", src: "delightex" }; BXR.store.set(s); draw(); navState(); }));
+          $("#tUnlock").onclick = () => { const s = st(); s.unlockFinal = true; BXR.store.set(s); enterCmd(); navState(); };
+        };
+        draw();
+      };
+
+      // ===== الختام (المشهد 11): الشهادة فقط بعد نجاح مثبت =====
+      function renderEnd() {
+        const g = (st().done || {}).goal_check;
+        $("#endOk").classList.toggle("hidden", !(g && g.ok));
+        $("#endNo").classList.toggle("hidden", !(g && !g.ok));
+        $("#endWait").classList.toggle("hidden", !!g);
+        if (g && g.ok) { $("#certScore").textContent = `${g.score} من 5`; $("#certBy").textContent = g.by === "teacher" ? "سجّلتها المعلمة من نتيجة Delightex" : "من التقويم البديل على هذا الجهاز"; return ["r_success", V.success, "celebrate"]; }
+        if (g) { $("#noTxt").textContent = V.notyet + ` (النتيجة: ${g.score} من 5)`; return ["r_notyet", V.notyet, "think"]; }
+        return [null, "لم تُسجَّل نتيجة القرار الأخير بعد. أكمل التقويم، ثُمَّ تظهر شهادتك بعد التحقق من نجاحك.", "think"];
+      }
+      $("#showCert").onclick = () => { curPanel = null; $("#mT").textContent = "📜 شهادة مهندس المنامة"; $("#mB").innerHTML = `<img src="img/rehla/board_certificate.jpg" alt="شهادة مهندس المنامة"><p style="text-align:center">النتيجة: ${$("#certScore").textContent}</p>`; $("#mListen").style.display = "none"; $("#mOk").classList.add("hidden"); $("#mLink").classList.add("hidden"); $("#modal").style.display = "flex"; BXR.sfx("star"); };
+      window.addEventListener("focus", () => { if (scn === 11) go(11, true); });
+      window.addEventListener("storage", () => { if (scn === 11) go(11, true); });
+
+      // ===== الموجّه: مشهد واحد في كل مرة، والرابط rehla.html#sN =====
+      let scn = 1;
+      const PH = ["الاستعداد", "مفتش الكهرباء", "القرار الأخير", "ختام الرحلة"];
+      function canEnter(n) { if (n === 8) return !!(st().done || {}).goal_city; if (n === 9 || n === 10) return finalOpen(); return true; }
+      function nextOf(n) { return n === 8 ? 9 : n + 1; }
+      function prevOf(n) { return n === 9 ? 7 : n - 1; }
+      function navState() {
+        const c = SC[scn], nx = nextOf(scn), pv = prevOf(scn);
+        $("#bPrev").classList.toggle("hide", scn === 1);
+        $("#prevName").textContent = scn > 1 ? SC[pv].name : "";
+        $("#bNext").classList.toggle("hide", scn === N);
+        $("#nextName").textContent = c.next || "";
+        const ok = scn < N && canEnter(nx);
+        $("#bNext").disabled = !ok;
+        $("#nextHand").style.display = ok && scn !== 1 && scn !== 7 ? "" : "none";
+        const ph = +$(`.scene[data-s="${scn}"]`).dataset.ph, done = (st().done || {});
+        $$(".phases span").forEach((s) => { const k = +s.dataset.ph; s.className = k === ph ? "now" : k < ph ? "done" : ""; });
+        $("#dots").innerHTML = Array.from({ length: N }, (_, i) => `<b class="${i + 1 === scn ? "on" : i + 1 < scn ? "past" : ""}"></b>`).join("");
+      }
+      function loadModels(el) { el.querySelectorAll("model-viewer[data-src]").forEach((m) => { if (!m.getAttribute("src")) m.setAttribute("src", m.dataset.src); }); }
+      function go(n, quiet) {
+        if (!canEnter(n)) { BXR.sfx("no"); BXR.say(n === 8 ? "أكمل المواقع الخمسة أولًا يا بطل." : "أكمل «مهمة مفتش الكهرباء» أولًا، ثُمَّ يُفتح القرار الأخير.", true, null); return; }
+        stopAudio(); closePanel(); closeKit(); speaking = false;
+        scn = n;
+        $$(".scene").forEach((s) => s.classList.toggle("on", +s.dataset.s === n));
+        const el = $(`.scene[data-s="${n}"]`); loadModels(el);
+        $("#barTitle").textContent = "⚡ " + el.dataset.title;
+        if (location.hash !== "#s" + n) history.replaceState(null, "", "#s" + n);
+        window.scrollTo({ top: 0 });
+        navState();
+        let v = SC[n].voice, pose = SC[n].pose;
+        if (n === 7) { drawSites(); setTimeout(() => window.dispatchEvent(new Event("resize")), 50); }
+        if (n === 10) enterCmd();
+        if (n === 11) { const r = renderEnd(); v = [r[0], r[1]]; pose = r[2]; if (r[0] === "r_success") BXR.sfx("star"); }
+        if (n === 8) BXR.sfx("star");
+        if (pose) BXR.pose(pose);
+        if (v && !quiet) { BXR.say(v[1], true, v[0]); speaking = true; }
+      }
+      $("#bNext").onclick = () => { if (scn === 7) return showFinale(); if (scn === 5 || scn === 6) BXR.sfx("click"); go(scn === 6 ? 7 : nextOf(scn)); if (scn === 7) startInspection(); };
+      $("#bPrev").onclick = () => go(prevOf(scn));
+      $("#startJourney").onclick = () => { BXR.sfx("click"); go(2); };
+      window.addEventListener("hashchange", () => { const m = location.hash.match(/^#s(\d+)$/); if (m && +m[1] !== scn) go(+m[1]); });
+
+      $("#go").onclick = () => {
+        try { speechSynthesis.speak(new SpeechSynthesisUtterance("")); } catch (e) {}
+        $("#start").remove();
+        const m = location.hash.match(/^#s(\d+)$/);
+        go(m ? Math.min(N, Math.max(1, +m[1])) : 1);
+        if (scn === 7) startInspection();
+      };
+      muteTxt(); applyCalm(); drawSites(); navState();
+      // فقاعة بطّور تصغر بعد الكلام حتى لا تغطي اللوحة
+      (function () {
+        const bub = document.querySelector(".bubble"); let t = 0;
+        const shrink = (txt) => { clearTimeout(t); bub.classList.remove("mini"); t = setTimeout(() => bub.classList.add("mini"), Math.min(9000, 3500 + String(txt || "").length * 30)); };
+        const orig = BXR.say.bind(BXR);
+        BXR.say = function (text, ...r) { shrink(text); return orig(text, ...r); };
+        bub.addEventListener("click", () => { if (bub.classList.toggle("mini")) clearTimeout(t); else shrink(bub.textContent); });
+      })();
+      // model-viewer داخل صفحة RTL: نجعل كل عارض LTR، ونلغي اللمعان المعدني لأيقونات icons3d فقط
+      document.querySelectorAll("model-viewer").forEach((m) => {
+        m.dir = "ltr";
+        m.addEventListener("load", () => { if (!(m.getAttribute("src") || "").includes("icons3d")) return; try { m.model.materials.forEach((mt) => mt.pbrMetallicRoughness.setMetallicFactor(0)); } catch (e) {} });
+      });
+    </script>
+  </body>
+</html>
