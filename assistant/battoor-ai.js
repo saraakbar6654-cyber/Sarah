@@ -43,7 +43,7 @@
 
   function setMode() {
     var t = $('modeTag');
-    t.textContent = smart ? 'متصل بالذكاء الاصطناعي (Gemini)' : 'الوضع المحلي: تلميحات جاهزة من بطّور';
+    t.textContent = smart ? 'متصل الآن' : 'الوضع المحلي: تلميحات جاهزة من بطّور';
     t.className = smart ? 'mode' : 'mode off';
   }
 
