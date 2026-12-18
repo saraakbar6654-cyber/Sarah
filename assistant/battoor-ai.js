@@ -81,7 +81,7 @@
     var u = new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, ''));
     u.lang = arVoice.lang; u.voice = arVoice; u.rate = 0.92;
     u.onstart = function () { pose('talk'); };
-    u.onend = function () { pose('', 'wave'); };
+    u.onend = function () { pose('', 'wave'); if (window.__btAfterSpeak) window.__btAfterSpeak(); };
     speechSynthesis.speak(u); return true;
   }
 
@@ -101,7 +101,7 @@
   function bot(text, links, sayIt) {
     add('bot', text, links);
     history.push({ role: 'model', text: text }); history = history.slice(-8);
-    if (sayIt) speak(text);
+    if (sayIt && !speak(text) && window.__btAfterSpeak) window.__btAfterSpeak();
   }
 
   /* ---------- حماية التقويم ---------- */
@@ -229,6 +229,51 @@
       ask(LABEL[f], f);
     });
   });
+  /* ---------- المحادثة الصوتية: بطّور يسمع ويتكلم ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var talk = false, rec = null, hearing = false;
+  function micLabel() {
+    var b = $('mic'); if (!b) return;
+    b.textContent = hearing ? '👂 أسمعك…' : (talk ? '⏹ أوقف المحادثة' : '🎤 تكلّم مع بطّور');
+    b.setAttribute('aria-pressed', String(talk));
+  }
+  function listen() {
+    if (!SR || !talk || hearing) return;
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    rec = new SR(); rec.lang = 'ar-SA'; rec.interimResults = false; rec.maxAlternatives = 1; rec.continuous = false;
+    var got = false;
+    rec.onstart = function () { hearing = true; micLabel(); pose('think', 'think'); };
+    rec.onresult = function (e) {
+      got = true; var t = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+      hearing = false; micLabel(); if (t.trim()) send(t); else listen();
+    };
+    rec.onerror = function (e) {
+      hearing = false; micLabel();
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        talk = false; micLabel();
+        bot('لم أستطع استخدام الميكروفون. اطلب من معلمتك السماح للمتصفح باستخدام الميكروفون، ثم اضغط 🎤 مرة أخرى.', null, false);
+      }
+    };
+    rec.onend = function () {
+      hearing = false; micLabel(); pose('', 'wave');
+      if (!got && talk) setTimeout(function () { if (talk && !hearing) { talk = false; micLabel(); } }, 50);
+    };
+    try { rec.start(); } catch (err) { hearing = false; micLabel(); }
+  }
+  window.__btAfterSpeak = function () { if (talk) setTimeout(listen, 350); };
+  if ($('mic')) {
+    micLabel();
+    $('mic').addEventListener('click', function () {
+      if (!SR) {
+        bot('متصفحك لا يدعم الاستماع الصوتي. جرّب Google Chrome، أو اضغط زر الميكروفون في لوحة المفاتيح واكتب بصوتك، وأنا أرد عليك بصوتي. 🙂', null, true);
+        return;
+      }
+      if (talk) { talk = false; if (rec) try { rec.abort(); } catch (e) {} hearing = false; micLabel(); return; }
+      talk = true;
+      if (muted) { muted = false; try { localStorage.setItem('bt_mute', '0'); } catch (e) {} $('mute').setAttribute('aria-pressed', 'false'); $('mute').textContent = '🔈 الصوت'; }
+      micLabel(); listen();
+    });
+  }
   $('form').addEventListener('submit', function (e) { e.preventDefault(); var q = $('q').value; $('q').value = ''; send(q); });
   $('mute').setAttribute('aria-pressed', String(muted)); $('mute').textContent = muted ? '🔇 مكتوم' : '🔈 الصوت';
   $('mute').addEventListener('click', function () {
