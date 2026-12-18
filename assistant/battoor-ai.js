@@ -25,7 +25,7 @@
   if (locked) {
     $('main').hidden = true; $('form').hidden = true; $('lock').hidden = false;
     $('modeTag').textContent = 'متوقف أثناء التقويم';
-    $('modeTag').className = 'mode off';
+    $('modeTag').className = 'mode off'; $('modeTag').style.display = '';
     return;
   }
 
@@ -43,8 +43,7 @@
 
   function setMode() {
     var t = $('modeTag');
-    t.textContent = smart ? 'متصل الآن' : 'الوضع المحلي: تلميحات جاهزة من بطّور';
-    t.className = smart ? 'mode' : 'mode off';
+    t.textContent = ''; t.className = 'mode'; t.style.display = 'none';
   }
 
   /* ---------- الأصوات والحركة ---------- */
