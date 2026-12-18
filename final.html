@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-no-welcome>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>القرار الأخير – أعد النور إلى المنامة (WebAR)</title>
+    <link rel="stylesheet" href="shared.css" />
+    <script type="module" src="lib/model-viewer.min.js"></script>
+    <style>
+      :root{--deep:#0b1440;--blue:#1d3aa6;--elec:#2fa8ff;--orange:#ff9a3c}
+      body{background:radial-gradient(circle at 50% -10%,#1d3aa6,#0b1440 55%);color:#fff;min-height:100vh}
+      main{max-width:1150px;margin:0 auto;padding:78px 12px 150px}
+      h1,h2,h3{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif}
+      .hidden{display:none!important}
+      /* عنوان المشهد: مرتفع وواضح ولا يحجب المجسم */
+      .scenehead{text-align:center;margin:4px 0 10px}
+      .scenehead .kicker{display:inline-block;font:800 16px Tajawal;color:#0b1440;background:var(--gold);border-radius:999px;padding:2px 14px}
+      .scenehead h1{margin:6px 0 0;font-size:clamp(26px,4.4vw,40px);color:#ffd54a;text-shadow:0 2px 0 #000}
+      .scenehead p{margin:2px 0 0;font:700 18px Tajawal;color:#cfe2ff}
+      /* أدوات الرحلة: منطقة مستقلة عن مواقع المهمة، أزرار كبيرة متباعدة */
+      .tools{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:8px 0 14px}
+      .tool{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:104px;min-height:104px;padding:6px 4px;border-radius:22px;background:linear-gradient(#24409f,#0e1d63);border:3px solid #f5c542;box-shadow:inset 0 3px 0 #ffffff33,0 5px 0 #7a5a00,0 8px 16px #0007;font:800 15px/1.25 Tajawal;color:#fff;text-align:center;position:relative}
+      .tool:focus-visible{outline:4px solid #fff}
+      .tool:active{transform:translateY(3px);box-shadow:inset 0 3px 0 #ffffff33,0 2px 0 #7a5a00}
+      .tool model-viewer,.tool img{width:58px;height:58px;pointer-events:none;background:transparent;--poster-color:transparent;object-fit:contain}
+      .tool.go{background:linear-gradient(#ffd36b,#e9a10c);color:#2a1a00;border-color:#fff}
+      .tool[disabled]{opacity:.45;cursor:not-allowed}
+      /* اليد المشيرة: تتحرك فوق العنصر المطلوب فقط */
+      .hand{position:absolute;font-size:38px;line-height:1;pointer-events:none;z-index:6;filter:drop-shadow(0 3px 4px #000a);animation:tap 1.1s ease-in-out infinite}
+      .tool .hand{top:-30px;left:50%;margin-left:-18px}
+      @keyframes tap{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+      .reduce .hand{animation:none}
+      .reduce *{transition:none!important}
+      /* مؤشر الطاقة: خمس وحدات */
+      .meter{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;font:800 18px Tajawal}
+      .cells{display:flex;gap:6px;direction:rtl}
+      .cell{width:34px;height:22px;border-radius:7px;background:#25305f;border:2px solid #5a6aa8;transition:background .6s,box-shadow .6s}
+      .cell.on{background:linear-gradient(#fff36b,#ffb300);border-color:#fff;box-shadow:0 0 12px #ffd54a}
+      /* مسرح المدينة */
+      .stagebox{position:relative;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#203a8f,#081033);border:3px solid #f5c54255;margin-bottom:14px}
+      #city{width:100%;height:min(62vh,520px);--poster-color:transparent;transition:filter 1.4s}
+      #pathSvg{position:absolute;inset:0;pointer-events:none;z-index:2}
+      .hs{all:unset;box-sizing:border-box;cursor:pointer;min-width:54px;height:54px;padding:0 12px 0 6px;border-radius:999px;display:flex;align-items:center;gap:6px;background:#3b4566;border:3px solid #9aa6c8;color:#fff;font:800 15px Tajawal;white-space:nowrap;box-shadow:0 4px 10px #0009;position:relative;transform:translateY(-6px);direction:rtl}
+      .hs b{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#0b1440;font-size:18px}
+      .hs.cur{background:linear-gradient(#ffd36b,#e9a10c);border-color:#fff;color:#2a1a00;animation:pulse 1.4s ease-in-out infinite}
+      .hs.cur b{background:#fff;color:#0b1440}
+      .hs.ok{background:linear-gradient(#6fe3a4,#1f9d5c);border-color:#fff;box-shadow:0 0 18px #ffd54a}
+      .hs .hand{top:-44px;left:50%;margin-left:-18px}
+      @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #ffd54a99}50%{box-shadow:0 0 0 10px #ffd54a00}}
+      .reduce .hs.cur{animation:none}
+      .battoor3d{position:absolute;bottom:6px;right:6px;width:min(26vw,170px);height:min(30vw,200px);z-index:3;pointer-events:none;--poster-color:transparent;background:transparent}
+      .arbtn{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:18px;min-height:48px;z-index:4}
+      .stagehint{position:absolute;top:10px;right:12px;left:12px;text-align:center;z-index:3;pointer-events:none}
+      .stagehint span{display:inline-block;background:#0b1440e6;border:2px solid #f5c542;border-radius:14px;padding:3px 12px;font:700 15px Tajawal}
+      /* لوحة الموقع: سطح فاتح عالي التباين خلف النص */
+      .station{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:6px}
+      @media (max-width:820px){.station{grid-template-columns:1fr}}
+      .circuitbox{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,#ffe7b8);min-height:360px}
+      #mv{width:100%;height:400px;--poster-color:transparent}
+      .card{background:#fffdf6;color:#0f1f3d;border-radius:22px;padding:16px;border:3px solid #f5c542;box-shadow:0 6px 22px #0006}
+      .card h2{margin:0 0 6px;color:#1d2a44;font-size:24px}
+      .card h3{margin:12px 0 6px;font-size:19px;color:#2f5d8a}
+      .card p{margin:4px 0;font:600 19px/1.7 Tajawal}
+      .steps{display:flex;gap:6px;justify-content:center;margin:6px 0 10px;flex-wrap:wrap}
+      .steps span{padding:4px 12px;border-radius:999px;background:#e5e3f3;color:#556;font:800 16px Tajawal}
+      .steps span.now{background:#ffd54a;color:#2a1366}
+      .steps span.ok{background:#2bb673;color:#fff}
+      .opts{display:flex;gap:10px;flex-wrap:wrap}
+      .opt{flex:1 1 40%;font:800 19px Tajawal;text-align:center;padding:12px 10px;border-radius:16px;border:3px solid #d6dbe6;background:#f7f9fc;cursor:pointer;min-height:56px;color:#0f1f3d}
+      .opt.sel{border-color:#2fb5a6;background:#e3fbf7}
+      .opt.ok{border-color:#2e7d32;background:#e8f5e9}
+      .fb{margin-top:10px;padding:10px 12px;border-radius:14px;font:700 18px/1.65 Tajawal;display:none}
+      .fb.good{display:block;background:#e8f5e9;color:#1b5e20}
+      .fb.bad{display:block;background:#fff3e0;color:#8a4b00}
+      .actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+      .stamp{width:110px;display:block;margin:4px auto;animation:stampIn .5s ease-out}
+      @keyframes stampIn{from{transform:scale(2.2) rotate(-20deg);opacity:0}to{transform:none}}
+      .reduce .stamp{animation:none}
+      /* نهاية المشهد الأول */
+      .finale{text-align:center}
+      .finale .row3{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+      .finale model-viewer{width:180px;height:180px;--poster-color:transparent;background:transparent}
+      /* المشهد الثاني */
+      .cmdgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+      @media (max-width:820px){.cmdgrid{grid-template-columns:1fr}}
+      #desk{width:100%;height:min(48vh,400px);--poster-color:transparent}
+      .board img{width:100%;border-radius:14px;display:block;cursor:zoom-in}
+      .cert{display:none;text-align:center;background:linear-gradient(#fff8dc,#ffe9a6);color:#3a2a00;border:5px double #c99a1a;border-radius:24px;padding:18px;margin-top:14px}
+      .cert h2{color:#7a4f00;font-size:30px;margin:2px 0}
+      .cert model-viewer{width:200px;height:170px;margin:0 auto;--poster-color:transparent;background:transparent}
+      .notyet{display:none}
+      .lockmsg{font:700 17px Tajawal;color:#ffe08a;text-align:center;margin:6px 0}
+      /* اللوحات: واحدة فقط في كل مرة، قابلة للتكبير والإغلاق */
+      #modal{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(6,10,35,.82);padding:10px}
+      #modal .box{width:min(96vw,900px);max-height:92vh;overflow:auto;background:#fffdf6;color:#0f1f3d;border:4px solid #f5c542;border-radius:24px;padding:14px 16px}
+      #modal h2{margin:0 0 8px;text-align:center;color:#1d2a44;font-size:26px}
+      #modal .body{font:700 20px/1.8 Tajawal}
+      #modal.big .body{font-size:27px}
+      #modal .body ol,#modal .body ul{margin:0;padding-right:26px}
+      #modal .body img{width:100%;border-radius:14px;margin:6px 0}
+      #modal .goal{background:#eef4ff;border-right:6px solid #1d3aa6;border-radius:12px;padding:10px 12px}
+      #modal .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;position:sticky;bottom:-14px;background:#fffdf6;padding:8px 0}
+      #modal .row .btn{font-size:19px;min-height:50px}
+      /* شاشة البدء */
+      #start{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 30%,#2a4fc4,#0b1440 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+      #start img{width:min(190px,40vw)}
+      #start h1{margin:6px 0 0;color:#ffd54a;font-size:clamp(28px,6vw,46px)}
+      #start h2{margin:0 0 8px;color:#cfe2ff;font-size:22px}
+      #start p{font:700 18px/1.7 Tajawal;max-width:600px;margin:4px 0 14px}
+      .teacher{margin-top:16px;text-align:center;font:600 15px Tajawal;color:#b9c6ea}
+      .teacher input{width:90px;font-size:18px;text-align:center;border-radius:10px;border:2px solid #9aa6c8;padding:4px}
+      .teacher .pill{font:800 16px Tajawal;border-radius:999px;border:2px solid #f5c542;background:#0e1d63;color:#fff;padding:6px 12px;margin:3px;cursor:pointer}
+      .bubble{left:auto;max-width:min(560px,calc(100vw - 32px));cursor:pointer}
+      .bubble .say{color:#0f1f3d;font-size:18px;line-height:1.6;max-height:40vh;overflow:auto}
+      .bubble.mini .say{display:none}
+      .bubble.mini::after{content:"💬";font-size:26px;background:#fff;border-radius:50%;padding:6px;border:3px solid #f5c542;align-self:flex-start}
+      .bubble img{width:80px;height:80px}
+      .credit{text-align:center;font-size:13px;color:#9fb0dc;margin-top:16px}
+    </style>
+  </head>
+  <body data-journey="4">
+    <div class="bar">
+      <span class="title" id="barTitle">⚡ القرار الأخير · أعد النور إلى المنامة</span>
+      <span style="display:flex;gap:6px"><button class="btn alt" id="bMute" style="font-size:17px;min-height:44px;padding:6px 14px">🔊 إيقاف الصوت</button><button class="btn alt" id="bCalm" style="font-size:17px;min-height:44px;padding:6px 14px">🐢 تقليل الحركة</button></span>
+    </div>
+
+    <main>
+      <!-- ============ المشهد الأول: مهمة مفتش الكهرباء ============ -->
+      <section id="scene1">
+        <div class="scenehead"><span class="kicker">المشهد الأول</span><h1>مهمة مفتش الكهرباء</h1><p>أعد النور إلى مواقع المنامة الخمسة</p></div>
+
+        <div class="tools" role="toolbar" aria-label="أدوات الرحلة">
+          <button class="tool" data-panel="goal"><model-viewer src="models/icons3d/icon_goal.glb" poster="img/journey/ui/icon_goal.png" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>هدفي التعليمي</button>
+          <button class="tool" data-panel="guide"><model-viewer src="models/icons3d/icon_guidance.glb" poster="img/journey/ui/icon_guidance.png" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>إرشادات المهمة</button>
+          <button class="tool" data-panel="nav"><model-viewer src="models/icons3d/icon_ar_phone.glb" poster="img/journey/ui/icon_ar_phone.png" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>كيف أتنقل؟</button>
+          <button class="tool" data-panel="safety"><img src="img/journey/ui/approval_slot.png" alt="" />سلامتي أولًا</button>
+          <button class="tool" data-listen1><model-viewer src="models/icons3d/icon_speaker.glb" poster="img/journey/ui/icon_speaker.png" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>استمع إلى بطّور</button>
+          <button class="tool" data-panel="passport"><img src="img/journey/ui/badge_inspector.png" alt="" />جواز الطاقة</button>
+          <button class="tool go" id="tStart"><img src="img/journey/ui/icon_magnifier.png" alt="" />ابدأ التفتيش<span class="hand" aria-hidden="true">👇</span></button>
+        </div>
+
+        <div class="meter" aria-live="polite"><span>⚡ مؤشر الطاقة</span><div class="cells" id="cells"></div><span id="meterTxt">0/5</span></div>
+
+        <div class="stagebox">
+          <div class="stagehint"><span>👆 اسحب لتدوير المدينة · المس الموقع المضيء بالترتيب</span></div>
+          <model-viewer id="city" dir="ltr" src="models/icons3d/manama_city.glb" alt="مدينة المنامة المصغرة ثلاثية الأبعاد ومواقع المهمة الخمسة" camera-controls disable-zoom touch-action="pan-y" environment-image="neutral" exposure="1.1" shadow-intensity="1" camera-orbit="0deg 62deg 2.1m" field-of-view="30deg" interaction-prompt="none" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="auto">
+            <button slot="ar-button" class="btn arbtn">📱 ضع المدينة على طاولتك (AR)</button>
+          </model-viewer>
+          <svg id="pathSvg" aria-hidden="true"><polyline id="pathLine" fill="none" stroke="#ffd54a" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round" opacity=".85" /></svg>
+          <model-viewer class="battoor3d" id="b3d" src="models/icons3d/battoor_inspector.glb" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="180deg 80deg auto"></model-viewer>
+        </div>
+
+        <!-- لوحة الموقع: تظهر عند لمس الموقع فقط -->
+        <section class="station hidden" id="station">
+          <div class="circuitbox">
+            <model-viewer id="mv" alt="دائرة كهربائية ثلاثية الأبعاد" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor" camera-controls touch-action="pan-y" shadow-intensity="1" environment-image="neutral" exposure="1.05" camera-orbit="0deg 60deg 0.75m" min-camera-orbit="auto auto 0.2m" interaction-prompt="auto">
+              <button slot="ar-button" class="btn arbtn">📱 افحص الدائرة على طاولتك (AR)</button>
+            </model-viewer>
+            <div class="stagehint" style="top:8px"><span style="color:#fff">👆 دوّر الدائرة وكبّرها، وتتبّع المسار</span></div>
+          </div>
+          <div class="card" id="panel"></div>
+        </section>
+
+        <section class="card finale hidden" id="finale">
+          <h2>✨ عاد النور إلى المنامة!</h2>
+          <div class="row3">
+            <model-viewer src="models/icons3d/badge_inspector.glb" poster="img/journey/ui/badge_inspector.png" alt="وسام مفتش الكهرباء" disable-zoom interaction-prompt="none" environment-image="neutral" auto-rotate rotation-per-second="30deg" camera-orbit="0deg 80deg auto"></model-viewer>
+            <model-viewer id="key3d" src="models/icons3d/golden_key.glb" poster="img/journey/ui/golden_key.png" alt="المفتاح الذهبي إلى غرفة القيادة" disable-zoom interaction-prompt="none" environment-image="neutral" auto-rotate rotation-per-second="20deg" camera-orbit="0deg 80deg auto"></model-viewer>
+          </div>
+          <p><b>حصلت على وسام «مفتش الكهرباء»</b>. <span id="firstTxt"></span></p>
+          <div class="actions"><button class="btn" id="toCmd">🔑 انتقل إلى غرفة القيادة الكهربائية</button><button class="btn alt" id="again">🔁 أتدرّب مرة أخرى</button></div>
+        </section>
+      </section>
+
+      <!-- ============ المشهد الثاني: غرفة القيادة الكهربائية ============ -->
+      <section id="scene2" class="hidden">
+        <div class="scenehead"><span class="kicker">المشهد الثاني</span><h1>غرفة القيادة الكهربائية</h1><p>القرار الأخير – أثبت أنني مهندس المنامة</p></div>
+
+        <div class="tools" role="toolbar" aria-label="أدوات غرفة القيادة">
+          <button class="tool" data-panel="assess"><model-viewer src="models/icons3d/icon_guidance.glb" poster="img/journey/ui/icon_guidance.png" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>إرشادات التقويم<span class="hand" aria-hidden="true" id="assessHand">👇</span></button>
+          <button class="tool" data-panel="goal"><model-viewer src="models/icons3d/icon_goal.glb" poster="img/journey/ui/icon_goal.png" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>هدفي التعليمي</button>
+          <button class="tool" data-listen2><model-viewer src="models/icons3d/icon_speaker.glb" poster="img/journey/ui/icon_speaker.png" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>صوت التعليمات</button>
+          <button class="tool" data-panel="nav"><model-viewer src="models/icons3d/icon_ar_phone.glb" poster="img/journey/ui/icon_ar_phone.png" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>كيف أتنقل؟</button>
+          <button class="tool" data-panel="safety"><img src="img/journey/ui/approval_slot.png" alt="" />سلامتي أولًا</button>
+          <button class="tool" id="tBook"><model-viewer src="models/icons3d/icon_learn_book.glb" poster="img/journey/ui/icon_learn_book.png" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>العودة إلى كتابي</button>
+        </div>
+
+        <div class="cmdgrid">
+          <div class="stagebox" style="margin:0">
+            <model-viewer id="desk" src="models/icons3d/control_desk.glb" alt="غرفة القيادة الكهربائية" camera-controls disable-zoom touch-action="pan-y" environment-image="neutral" exposure="1.1" shadow-intensity="1" camera-orbit="0deg 70deg auto" interaction-prompt="none" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor">
+              <button slot="ar-button" class="btn arbtn">📱 ضع غرفة القيادة على طاولتك (AR)</button>
+            </model-viewer>
+            <model-viewer class="battoor3d" src="models/icons3d/battoor_engineer.glb" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="180deg 80deg auto"></model-viewer>
+          </div>
+          <div class="card board">
+            <h2 style="text-align:center">🏅 القرار الأخير</h2>
+            <img src="img/journey/slides/slide_15.jpg" alt="لوحة القرار الأخير: افحص الدائرة، أصدر حكمك، اختر الدليل، اعتمد قرارك، أكمل المحطات الخمس. معيار النجاح 4 من 5 على الأقل بصحة الحكم والدليل معًا. أجب بنفسك دون تلميحات." id="boardImg" />
+            <p id="lock" class="lockmsg hidden" style="color:#8a4b00">🔒 أكمل «مهمة مفتش الكهرباء» أولًا، ثُمَّ يُفتح القرار الأخير.</p>
+            <div class="actions">
+              <button class="btn ok" id="ready">✋ أنا مستعد</button>
+              <a class="btn hidden" id="goDx" href="https://edu.delightex.com/BGV-RVR" target="_blank" rel="noopener">🎯 أتحقق من تحقيق هدفي</a>
+            </div>
+            <p id="dxNote" class="hidden" style="font-size:16px;text-align:center">يفتح في Delightex في صفحة جديدة. إذا لم يفتح: <a href="w-goal-check.html" target="_blank" rel="noopener">النسخة الاحتياطية للتقويم</a>. بعد أن تنتهي ارجع إلى هذه الصفحة، وأرِ معلمتك شاشة نتيجتك.</p>
+          </div>
+        </div>
+
+        <section class="card notyet" id="notyet"></section>
+
+        <section class="cert" id="cert" aria-live="polite">
+          <model-viewer src="models/icons3d/certificate_scroll.glb" poster="img/journey/ui/certificate_scroll.png" alt="شهادة مهندس المنامة" disable-zoom interaction-prompt="none" environment-image="neutral" auto-rotate rotation-per-second="15deg" camera-orbit="0deg 80deg auto"></model-viewer>
+          <h2>📜 شهادة مهندس المنامة</h2>
+          <p style="font:800 20px/1.7 Tajawal">حكمتَ على صلاحية الدوائر الكهربائية، وبرّرتَ أحكامك بدليل علمي، بصورة مستقلة.<br />النتيجة: <b id="certScore"></b> · <span id="certBy"></span></p>
+          <p style="font:700 17px Tajawal">Battoor XR – عوالم الكهرباء · الصف الثالث · مملكة البحرين</p>
+        </section>
+
+        <div class="teacher">
+          🔐 للمعلمة: تسجيل نتيجة «القرار الأخير» من شاشة نتائج Delightex
+          <input id="tPin" inputmode="numeric" placeholder="الرمز" aria-label="رمز المعلمة" /> <button class="pill" id="tOk">دخول</button>
+          <div id="tBody"></div>
+        </div>
+        <div class="actions"><button class="btn alt" id="back1">↩ رجوع إلى مهمة المفتش</button></div>
+      </section>
+
+      <p class="credit">تجربة WebAR تعمل في المتصفح عبر model-viewer دون تثبيت. لا تُجمع أي بيانات شخصية؛ التقدم يُحفظ على هذا الجهاز فقط.</p>
+    </main>
+
+    <div id="start">
+      <img src="img/journey/ui/battoor_inspector.png" alt="بطّور المفتش" />
+      <h1>القرار الأخير – أعد النور إلى المنامة</h1>
+      <h2>من مفتش الكهرباء إلى مهندس المنامة</h2>
+      <p>أنهيت رحلتك في عالمك، وتعلّمت في «هيا نتعلم». الآن: افحص دوائر خمسة مواقع في المنامة، ثُمَّ ادخل غرفة القيادة للقرار الأخير.</p>
+      <button class="btn" id="go">🔊 ابدأ مع بطّور</button>
+    </div>
+
+    <div class="bubble"><img src="img/battoor/wave.png" alt="بطّور" /><div class="say">أهلًا يا بطل!</div></div>
+
+    <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
+      <div class="box"><h2 id="mT"></h2><div class="body" id="mB"></div>
+        <div class="row"><button class="btn" id="mListen">🔈 استمع</button><button class="btn alt" id="mStop">⏹ إيقاف الصوت</button><button class="btn alt" id="mZoom">🔍 كبّر اللوحة</button><button class="btn" id="mOk" style="display:none"></button><button class="btn" id="mClose">✕ إغلاق</button></div></div>
+    </div>
+
+    <script src="shared.js"></script>
+    <script>
+      const $ = (s) => document.querySelector(s);
+      // ===== الحالات الخمس للتدريب: منقولة كما هي من نشاط w-city.html المعتمد (لم تُغيَّر) =====
+      const EV = ["اكتمال المسار", "وجود فجوة", "مادة موصلة", "مادة عازلة"];
+      const ST = [
+        { m: "c1", lit: "c1_lit", name: "الكورنيش", on: true, ev: 0, pos: "0.22m -0.17m 0.36m",
+          look: "الكورنيش: تتبّع السلك الأحمر والسلك الأسود. من أين يخرجان؟ وأين يذهبان؟",
+          hint: "تلميح: ابدأ من طرف البطارية الموجب (+) وتتبّع السلك حتى المصباح، ثُمَّ ارجع إلى الطرف السالب (−). هل الطريق متصل؟",
+          why: "المسار مكتمل: الكهرباء تخرج من طرف البطارية الموجب، وتمر في المصباح، وتعود إلى الطرف السالب. لذلك الدائرة صالحة لإضاءة المصباح." },
+        { m: "c2", name: "المدرسة", on: false, ev: 1, pos: "-0.3m -0.02m 0.2m",
+          look: "المدرسة: انظر جيدًا إلى السلك الأسود. هل هو متصل من أوله إلى آخره؟",
+          hint: "تلميح: كبّر الدائرة عند السلك الأسود. هل ترى مكانًا ينقطع فيه السلك؟",
+          why: "في السلك فجوة، فالمسار مقطوع ولا تستطيع الكهرباء أن تكمل طريقها. لذلك الدائرة غير صالحة لإضاءة المصباح.",
+          fix: "الإصلاح: صِل طرفي السلك المقطوع، أو ضع فيهما سلكًا جديدًا، ليكتمل المسار." },
+        { m: "c3", name: "السوق", on: false, ev: 1, pos: "0.02m 0.02m 0.08m",
+          look: "السوق: انظر إلى طرفي البطارية. أين يتصل كل سلك؟",
+          hint: "تلميح: انظر إلى طرفَي البطارية. هل يوجد سلك عند الطرف السالب (−)؟",
+          why: "السلكان موصولان بالطرف الموجب نفسه، ولا يصل شيء إلى الطرف السالب. الطريق مقطوع قبل أن يعود إلى البطارية، فالدائرة غير صالحة لإضاءة المصباح.",
+          fix: "الإصلاح: انقل أحد السلكين إلى الطرف السالب (−) للبطارية، ليعود المسار إليها." },
+        { m: "c4", lit: "c4_lit", name: "الحديقة", on: true, ev: 2, pos: "0.34m 0.0m 0.0m",
+          look: "الحديقة: في السلك فجوة، ووُضعت فيها ملعقة تلمس طرفيها. فكّر في المادة المصنوعة منها الملعقة.",
+          hint: "تلميح: الملعقة مصنوعة من الفلز. هل الفلزات تسمح للكهرباء بالمرور؟",
+          why: "الملعقة من الفلز، والفلز مادة موصلة للكهرباء، فأغلقت الفجوة وأكملت المسار. لذلك الدائرة صالحة لإضاءة المصباح." },
+        { m: "c5", name: "برج النور", on: false, ev: 3, pos: "-0.3m 0.3m -0.15m",
+          look: "برج النور: وُضعت مسطرة بين طرفي الفجوة. من أي مادة صُنعت المسطرة؟",
+          hint: "تلميح: المسطرة مصنوعة من البلاستيك. هل البلاستيك يسمح للكهرباء بالمرور؟",
+          why: "المسطرة من البلاستيك، والبلاستيك مادة عازلة لا تسمح للكهرباء بالمرور، فبقيت الفجوة مفتوحة. لذلك الدائرة غير صالحة لإضاءة المصباح.",
+          fix: "الإصلاح: استبدل بالمسطرة جسمًا من مادة موصلة، مثل مشبك فلزي، أو صِل طرفي السلك." },
+      ];
+      const GOAL = "أن يحكم تلميذ الصف الثالث على صلاحية خمس دوائر كهربائية لإضاءة المصباح، مبررًا حكمه بدليل علمي (اكتمال المسار أو وجود فجوة، ونوع المادة موصلة أو عازلة)، بحيث يصيب في 4 دوائر من 5 على الأقل، في التقويم النهائي المستقل بعد نشاط «أعد النور إلى المنامة» ضمن 15 دقيقة.";
+      const V = {
+        welcome: "مرحبًا مجددًا يا بطل! لقد أتممت رحلتك في عالمك، واكتسبت المعرفة التي تحتاج إليها. ولكن المنامة ما زالت تنتظر مساعدتك! أمامك خمسة مواقع تحتاج إلى النور، ومهمتك أن تفحص دوائرها الكهربائية، وتحكم على صلاحيتها، وتبرر حكمك بدليل علمي. هل أنت مستعد لتصبح مفتش الكهرباء؟",
+        s1done: "أحسنت يا مفتش الكهرباء! لقد أعدت النور إلى مواقع المنامة، وأصبحت مستعدًا للمهمة الأخيرة. الآن حان وقت اختبار قدرتك على اتخاذ القرار بنفسك. هيا بنا إلى غرفة القيادة الكهربائية!",
+        cmd: "أحسنت يا بطل! لقد تدربت على فحص الدوائر الكهربائية، والآن حان وقت القرار الأخير. سأترك لك غرفة القيادة لتثبت قدرتك على اتخاذ القرار بنفسك. تذكّر أن المهندس الحقيقي لا يكتفي باتخاذ القرار، بَلْ يبرره بدليل علمي. أثق بقدراتك يا مهندس المنامة الصغير!",
+        cert: "لقد أعدت النور إلى المنامة بعلمك وتفكيرك وقراراتك! لم تعد مجرد مستكشف للكهرباء، بَلْ أصبحت مهندس المنامة الصغير. تذكّر دائمًا أن العلم نور، وأن المستقبل يبدأ بفكرة تضيء في عقلك.",
+        notyet: "أحسنت المحاولة يا بطل! كل مهندس يتعلّم من محاولاته. راجع المحتوى العلمي في «هيا نتعلم»، وتدرّب مرة أخرى مع مفتش الكهرباء، ثُمَّ حاول من جديد مع معلمتك.",
+      };
+      const list = (a, tag = "ol") => `<${tag}>${a.map((x) => `<li>${x}</li>`).join("")}</${tag}>`;
+      const PANELS = {
+        goal: { t: "🎯 هدفي التعليمي", key: "fin_goal", say: GOAL,
+          html: () => `<div class="goal">${GOAL}</div><p style="font-size:17px;margin-top:8px">المستوى المعرفي: التقويم (تصنيف بلوم).</p>` },
+        guide: { t: "🧭 مهمتي: أعيد النور إلى المنامة", key: "fin_guide", ok: "فهمت، أبدأ المهمة",
+          items: ["ألمس الموقع المطلوب حسب الترتيب.", "أتأمل الدائرة الكهربائية وأفحص أجزاءها.", "أحكم على صلاحيتها لإضاءة المصباح.", "أختار الدليل العلمي الذي يبرر حكمي.", "أستفيد من تغذية بطّور الراجعة، وأحاول مرة أخرى عند الحاجة.", "أكمل المواقع الخمسة، ثُمَّ أنتقل إلى القرار الأخير."],
+          html() { return `<img src="img/journey/slides/slide_14.jpg" alt="شريحة: افحص، احكم، برّر، تحقّق">` + list(this.items); } },
+        nav: { t: "🗺️ كيف أتنقل في رحلة النور؟", key: "fin_nav",
+          items: ["📷 أسمح باستخدام الكاميرا عند الحاجة.", "🪑 أوجّه الكاميرا نحو سطح مستوٍ وآمن.", "⏳ أنتظر ظهور المجسمات وثباتها.", "👆 ألمس الأيقونة التي أريد فتحها.", "🔈 أقرأ اللوحة أو أضغط على زر الاستماع.", "🔍 أستخدم زر «كبّر اللوحة» عند الحاجة.", "✕ أستخدم زر الإغلاق للعودة إلى المشهد.", "⬅ أضغط على «التالي» بعد إتمام المهمة.", "📖 أستخدم زر «العودة إلى كتابي» عند الانتهاء.", "🖥️ إذا تعذّر الواقع المعزز: أكمل على الشاشة نفسها، فالمجسمات تدور وتكبر دون كاميرا."],
+          html() { return list(this.items, "ul"); } },
+        safety: { t: "🛡️ سلامتي أولًا", key: "fin_safety",
+          items: ["أستخدم الجهاز في مكان آمن وخالٍ من العوائق.", "أبقى جالسًا أو ثابتًا أثناء استخدام الواقع المعزز.", "أنتبه إلى البيئة المحيطة بي.", "لا أتحرك خلف المجسمات الافتراضية.", "أقرأ اللوحات من مسافة مريحة.", "أطلب مساعدة المعلمة عند مواجهة مشكلة تقنية.", "أتعلم من التجربة الافتراضية، ولا أجرب الكهرباء المنزلية بنفسي."],
+          html() { return list(this.items, "ul"); } },
+        assess: { t: "🏅 القرار الأخير – أثبت أنني مهندس المنامة", key: "fin_assess", ok: "أنا مستعد",
+          items: ["أدخل غرفة القيادة الكهربائية.", "أفحص خمس دوائر كهربائية جديدة.", "أحكم على صلاحية كل دائرة لإضاءة المصباح.", "أختار الدليل العلمي الذي يبرر حكمي.", "أجيب بصورة مستقلة دون تلميحات أو مساعدة.", "أحقق النجاح عندما يكون حكمي ودليلي صحيحين في أربع دوائر من خمس على الأقل."],
+          html() { return list(this.items); } },
+        passport: { t: "🔋 جواز الطاقة", key: null, html: passportHtml },
+      };
+      PANELS.guide.say = PANELS.guide.items.join(" ");
+      PANELS.nav.say = PANELS.nav.items.map((x) => x.replace(/^\S+\s/, "")).join(" ");
+      PANELS.safety.say = PANELS.safety.items.join(" ");
+      PANELS.assess.say = PANELS.assess.items.join(" ");
+
+      // ===== الصوت والحركة =====
+      function stopAudio() { try { speechSynthesis.cancel(); } catch (e) {} if (BXR.cur) { try { BXR.cur.pause(); } catch (e) {} BXR.cur = null; } }
+      const muteTxt = () => ($("#bMute").textContent = BXR.muted() ? "🔇 تشغيل الصوت" : "🔊 إيقاف الصوت");
+      $("#bMute").onclick = () => { BXR.setMute(!BXR.muted()); if (BXR.muted()) stopAudio(); muteTxt(); };
+      const calmOn = () => !!BXR.store.get().calm || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function applyCalm() { document.body.classList.toggle("reduce", calmOn()); $("#bCalm").textContent = calmOn() ? "🏃 حركة عادية" : "🐢 تقليل الحركة"; document.querySelectorAll("model-viewer[auto-rotate]").forEach((m) => (calmOn() ? m.removeAttribute("auto-rotate") : m.setAttribute("auto-rotate", ""))); }
+      $("#bCalm").onclick = () => { const s = BXR.store.get(); s.calm = !s.calm; BXR.store.set(s); applyCalm(); };
+      // تأرجح هادئ لأيقونات الأدوات وبطّور (يتوقف مع «تقليل الحركة»)
+      let sw = 0;
+      setInterval(() => {
+        if (document.hidden) return;
+        const ms = document.querySelectorAll(".tool model-viewer");
+        if (calmOn()) { ms.forEach((m) => (m.cameraOrbit = "0deg 80deg auto")); return; }
+        sw += 0.05;
+        ms.forEach((m, i) => (m.cameraOrbit = `${(Math.sin(sw + i) * 35).toFixed(1)}deg 80deg auto`));
+        document.querySelectorAll(".battoor3d").forEach((m) => (m.cameraOrbit = `${(180 + Math.sin(sw * 0.8) * 18).toFixed(1)}deg 80deg auto`));
+      }, 60);
+
+      // ===== اللوحات: لوحة واحدة فقط في كل مرة =====
+      let curPanel = null;
+      function openPanel(id) {
+        const p = PANELS[id]; curPanel = id; BXR.sfx("click");
+        $("#mT").textContent = p.t; $("#mB").innerHTML = p.html.call(p);
+        $("#modal").classList.remove("big");
+        $("#mListen").style.display = p.say ? "" : "none";
+        $("#mOk").style.display = p.ok ? "" : "none"; $("#mOk").textContent = p.ok ? "✔ " + p.ok : "";
+        $("#modal").style.display = "flex"; $("#mClose").focus();
+      }
+      function closePanel() { stopAudio(); $("#modal").style.display = "none"; }
+      $("#mClose").onclick = closePanel;
+      $("#modal").onclick = (e) => { if (e.target.id === "modal") closePanel(); };
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#modal").style.display === "flex") closePanel(); });
+      $("#mStop").onclick = stopAudio;
+      $("#mZoom").onclick = () => $("#modal").classList.toggle("big");
+      $("#mListen").onclick = () => { const p = PANELS[curPanel]; BXR.play(p.key, p.say); };
+      $("#mOk").onclick = () => { const id = curPanel; closePanel(); if (id === "guide") startInspection(); if (id === "assess") ready(); };
+      document.querySelectorAll("[data-panel]").forEach((b) => (b.onclick = () => openPanel(b.dataset.panel)));
+      $("#boardImg").onclick = () => openPanel("assess");
+
+      // ===== المشهد الأول =====
+      const city = $("#city"), mv = $("#mv");
+      const res = ST.map(() => null); // 'first' | 'later' | 'miss'
+      let cur = -1, tries = 0, pick = { on: null, ev: null }, started = false;
+      const doneAll = () => res.every((r) => r);
+      const nextIdx = () => res.findIndex((r) => !r);
+      // مواقع المهمة الخمسة على مجسم المدينة (Hotspots ثلاثية الأبعاد)
+      ST.forEach((s, i) => {
+        const b = document.createElement("button");
+        b.className = "hs"; b.slot = "hotspot-" + (i + 1); b.dataset.position = s.pos; b.dataset.normal = "0m 1m 0m";
+        b.setAttribute("aria-label", `الموقع ${i + 1}: ${s.name}`);
+        b.innerHTML = `<b>${i + 1}</b>${s.name}`;
+        b.onclick = () => tapSite(i);
+        city.appendChild(b);
+      });
+      function tapSite(i) {
+        if (!started) { BXR.say("ابدأ أولًا بزر «ابدأ التفتيش».", true, null); return; }
+        if (res[i]) { BXR.say(`أعدت النور إلى ${ST[i].name}. ${ST[i].why}`, true, null); return; }
+        const n = nextIdx();
+        if (i !== n) { BXR.sfx("no"); BXR.say(`اتبع الترتيب: الموقع التالي هو ${n + 1}. ${ST[n].name}.`, true, null); return; }
+        station(i);
+      }
+      function drawSites() {
+        const n = res.filter(Boolean).length, nx = nextIdx();
+        ST.forEach((s, i) => {
+          const b = city.querySelector(`[slot="hotspot-${i + 1}"]`);
+          b.className = "hs" + (res[i] ? " ok" : started && i === nx ? " cur" : "");
+          b.innerHTML = `<b>${res[i] ? "✓" : i + 1}</b>${s.name}` + (started && i === nx && !res[i] ? '<span class="hand" aria-hidden="true">👇</span>' : "");
+        });
+        $("#cells").innerHTML = ST.map((_, i) => `<span class="cell ${res[i] ? "on" : ""}"></span>`).join("");
+        $("#meterTxt").textContent = `${n}/5`;
+        city.exposure = +(0.3 + n * 0.18).toFixed(2); city.style.setProperty('--dim', (0.55 - n * 0.11).toFixed(2));
+        $("#tStart .hand").style.display = started ? "none" : "";
+      }
+      // المسار البصري الذي يربط المواقع بالترتيب
+      function drawPath() {
+        const box = city.getBoundingClientRect(), svg = $("#pathSvg");
+        svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+        const pts = [];
+        for (let i = 1; i <= 5; i++) { const h = city.queryHotspot && city.queryHotspot("hotspot-" + i); if (h && h.canvasPosition) pts.push(`${h.canvasPosition.x.toFixed(0)},${h.canvasPosition.y.toFixed(0)}`); }
+        $("#pathLine").setAttribute("points", pts.join(" "));
+        requestAnimationFrame(drawPath);
+      }
+      city.addEventListener("load", () => requestAnimationFrame(drawPath));
+
+      function startInspection() {
+        if (!started) { started = true; BXR.done("final_s1_start"); }
+        drawSites();
+        const n = nextIdx();
+        if (n < 0) return showFinale();
+        station(n);
+      }
+      $("#tStart").onclick = () => openPanel("guide");
+
+      function steps(k) { $("#steps").innerHTML = ["افحص", "احكم", "برّر", "تحقّق"].map((t, n) => `<span class="${n < k ? "ok" : n === k ? "now" : ""}">${n + 1}. ${t}</span>`).join(""); }
+      function setModel(name) { mv.src = "models/city/" + name + ".glb"; mv.setAttribute("ios-src", "models/city/" + name + ".usdz"); }
+      function station(i) {
+        cur = i; tries = 0; pick = { on: null, ev: null };
+        const s = ST[i];
+        setModel(s.m);
+        $("#station").classList.remove("hidden");
+        $("#panel").innerHTML = `
+          <h2>🔍 ${i + 1}. ${s.name}</h2>
+          <div class="steps" id="steps"></div>
+          <p>${s.look}</p>
+          <div class="actions"><button class="btn" id="looked">🔍 فحصت الدائرة</button></div>
+          <div id="judge" class="hidden"><h3>احكم: هل هذه الدائرة صالحة لإضاءة المصباح؟</h3>
+            <div class="opts" id="o1"><button class="opt" data-on="1">صالحة لإضاءة المصباح</button><button class="opt" data-on="0">غير صالحة لإضاءة المصباح</button></div></div>
+          <div id="prove" class="hidden"><h3>برّر: ما دليلك العلمي؟</h3>
+            <div class="opts" id="o2">${EV.map((e, k) => `<button class="opt" data-ev="${k}">${e}</button>`).join("")}</div></div>
+          <div class="fb" id="fb"></div>
+          <div class="actions"><button class="btn hidden" id="check">✔ تحقّق</button><button class="btn alt hidden" id="retry">🔁 أعد المحاولة</button><button class="btn alt hidden" id="next">⬅ التالي</button></div>`;
+        steps(0);
+        $("#looked").onclick = () => { BXR.sfx("click"); mv.cameraOrbit = "20deg 45deg 0.45m"; setTimeout(() => (mv.cameraOrbit = "0deg 60deg 0.75m"), calmOn() ? 400 : 2000); $("#looked").disabled = true; $("#judge").classList.remove("hidden"); steps(1); };
+        $("#o1").onclick = (e) => { const b = e.target.closest(".opt"); if (!b || locked()) return; pick.on = b.dataset.on === "1"; mark("#o1", b); $("#prove").classList.remove("hidden"); steps(2); };
+        $("#o2").onclick = (e) => { const b = e.target.closest(".opt"); if (!b || locked()) return; pick.ev = +b.dataset.ev; mark("#o2", b); $("#check").classList.remove("hidden"); steps(3); };
+        $("#check").onclick = check;
+        $("#retry").onclick = () => { $("#retry").classList.add("hidden"); $("#fb").className = "fb"; $("#check").classList.remove("hidden"); BXR.pose("point_left"); };
+        $("#next").onclick = () => { const n = nextIdx(); if (n < 0) showFinale(); else station(n); $("#station").scrollIntoView({ behavior: calmOn() ? "auto" : "smooth" }); };
+        drawSites(); BXR.pose("point_left");
+        BXR.say(s.look, true, "insp_s" + (i + 1) + "_look");
+        setTimeout(() => $("#station").scrollIntoView({ behavior: calmOn() ? "auto" : "smooth", block: "start" }), 120);
+      }
+      const locked = () => $("#check").classList.contains("hidden") && !$("#retry").classList.contains("hidden") || !!res[cur];
+      function mark(sel, b) { document.querySelectorAll(sel + " .opt").forEach((x) => x.classList.remove("sel")); b.classList.add("sel"); }
+      function check() {
+        const s = ST[cur], fb = $("#fb");
+        if (pick.on === null || pick.ev === null) { fb.className = "fb bad"; fb.textContent = "احكم على الدائرة أولًا، ثُمَّ اختر دليلك العلمي."; BXR.say(fb.textContent, true, "city_choose"); return; }
+        tries++;
+        const ok = pick.on === s.on && pick.ev === s.ev;
+        $("#check").classList.add("hidden");
+        if (ok) {
+          res[cur] = tries === 1 ? "first" : "later";
+          if (s.lit) setModel(s.lit);
+          BXR.sfx("ok"); setTimeout(() => BXR.sfx("zap"), 350);
+          fb.className = "fb good";
+          fb.innerHTML = `<img class="stamp" src="img/journey/ui/${s.on ? "stamp_approve" : "stamp_repair"}.png" alt="${s.on ? "ختم: معتمدة" : "ختم: تحتاج إصلاحًا"}"><b>${s.on ? "معتمدة ✅" : "حكمك صحيح ودليلك صحيح: تحتاج إصلاحًا 🔧"}</b><br>${s.why}${s.fix ? "<br><b>" + s.fix + "</b>" : ""}`;
+          BXR.pose("celebrate"); BXR.say(s.why, true, "insp_s" + (cur + 1) + "_why");
+          $("#next").textContent = doneAll() ? "🏁 أنهيت المواقع الخمسة" : "⬅ الموقع التالي"; $("#next").classList.remove("hidden");
+          drawSites();
+          return;
+        }
+        // خطأ: تلميح يوجّه النظر دون كشف الإجابة، ثُمَّ إعادة المحاولة
+        BXR.sfx("no"); BXR.sadThen("think");
+        fb.className = "fb bad";
+        fb.textContent = (pick.on !== s.on ? "حكمك يحتاج مراجعة. " : "حكمك صحيح، لكن دليلك يحتاج مراجعة. ") + s.hint;
+        BXR.say(s.hint, true, "city_s" + (cur + 1) + "_hint");
+        $("#retry").classList.remove("hidden");
+      }
+      function showFinale() {
+        $("#station").classList.add("hidden");
+        const first = res.filter((r) => r === "first").length;
+        $("#firstTxt").textContent = `أصبت من المحاولة الأولى في ${first} من 5 مواقع (لمتابعة تعلّمك فقط، وليست درجة التقويم).`;
+        $("#finale").classList.remove("hidden");
+        BXR.done("goal_city", { first }); // إنجاز حقيقي: أنهى المواقع الخمسة
+        BXR.pose("celebrate"); BXR.sfx("star");
+        BXR.say(V.s1done, true, "fin_s1_done");
+        setTimeout(() => $("#finale").scrollIntoView({ behavior: calmOn() ? "auto" : "smooth" }), 150);
+        drawSites();
+      }
+      $("#again").onclick = () => { res.fill(null); $("#finale").classList.add("hidden"); startInspection(); };
+      $("#toCmd").onclick = () => { location.hash = "control"; };
+      $("[data-listen1]").onclick = () => { BXR.sfx("click"); if (BXR.lastKey || BXR.lastText) BXR.play(BXR.lastKey, BXR.lastText); else BXR.play("fin_welcome", V.welcome); };
+
+      // ===== جواز الطاقة: من هذا الجهاز فقط =====
+      function passportHtml() {
+        const s = BXR.store.get(), d = s.done || {};
+        const W = { 1: ["badge_explorer", "مستكشف الكهرباء (بيتي المضيء)"], 2: ["badge_detective", "محقق الدوائر (مختبر الدوائر)"], 3: ["badge_engineer", "المهندس الصغير"] };
+        const rows = [];
+        if (s.world && W[s.world]) rows.push([W[s.world][0], "وسام مسارك: " + W[s.world][1], !!(s.badges || {})[s.world]]);
+        rows.push(["badge_inspector", "وسام مفتش الكهرباء", !!d.goal_city]);
+        rows.push(["certificate_scroll", "شهادة مهندس المنامة", !!(d.goal_check && d.goal_check.ok)]);
+        return `<p style="font-size:17px">يعرض الجواز ما حُفظ على هذا الجهاز فقط، دون أسماء أو بيانات شخصية.</p>` +
+          rows.map(([img, t, on]) => `<div style="display:flex;align-items:center;gap:10px;margin:6px 0;opacity:${on ? 1 : 0.45}"><img src="img/journey/ui/${img}.png" alt="" style="width:64px;height:64px;object-fit:contain;margin:0"> <span>${t} ${on ? "✅" : "— لم يُحصَل بعد"}</span></div>`).join("");
+      }
+
+      // ===== المشهد الثاني: غرفة القيادة =====
+      const st = () => BXR.store.get();
+      function showScene(n) {
+        $("#scene1").classList.toggle("hidden", n !== 1);
+        $("#scene2").classList.toggle("hidden", n !== 2);
+        $("#barTitle").textContent = n === 1 ? "⚡ القرار الأخير · مهمة مفتش الكهرباء" : "⚡ القرار الأخير · غرفة القيادة الكهربائية";
+        window.scrollTo({ top: 0 });
+        if (n === 2) enterCmd();
+      }
+      function enterCmd() {
+        const d = st().done || {};
+        const open = !!d.goal_city || !!st().unlockFinal;
+        $("#lock").classList.toggle("hidden", open);
+        $("#ready").classList.toggle("hidden", !open);
+        BXR.pose("celebrate");
+        if (open) BXR.say(V.cmd, true, "fin_cmd"); else BXR.say("أكمل مهمة مفتش الكهرباء أولًا، ثُمَّ ارجع إلى غرفة القيادة.", true, null);
+        refreshResult();
+      }
+      function ready() { if ($("#ready").classList.contains("hidden")) return; BXR.sfx("click"); $("#goDx").classList.remove("hidden"); $("#dxNote").classList.remove("hidden"); $("#assessHand").style.display = "none"; BXR.say("أجب وحدك، دون تلميحات ودون مساعدة. بالتوفيق يا مهندس!", true, "fin_ready"); }
+      $("#ready").onclick = () => openPanel("assess");
+      $("#goDx").addEventListener("click", () => { const s = st(); s.dxOpened = Date.now(); BXR.store.set(s); });
+      $("[data-listen2]").onclick = () => { BXR.sfx("click"); BXR.play("fin_cmd", V.cmd); };
+      $("#back1").onclick = () => { location.hash = ""; };
+      $("#tBook").onclick = () => { BXR.sfx("click"); BXR.say("أحسنت! أغلق هذه الصفحة لتعود إلى كتابك الإلكتروني.", true, null); setTimeout(() => { if (history.length > 1) history.back(); else window.close(); }, 1600); };
+
+      // الشهادة: لا تظهر إلا بعد نجاح فعلي مسجّل (التقويم الاحتياطي على الجهاز نفسه، أو تسجيل المعلمة لنتيجة Delightex)
+      let certShown = false;
+      function refreshResult() {
+        const g = (st().done || {}).goal_check;
+        $("#cert").style.display = g && g.ok ? "block" : "none";
+        $("#notyet").style.display = g && !g.ok ? "block" : "none";
+        if (g && g.ok) {
+          $("#certScore").textContent = `${g.score} من 5`;
+          $("#certBy").textContent = g.by === "teacher" ? "سجّلتها المعلمة من نتيجة Delightex" : "من التقويم على هذا الجهاز";
+          if (!certShown && !$("#scene2").classList.contains("hidden")) { certShown = true; BXR.sfx("star"); BXR.pose("celebrate"); BXR.say(V.cert, true, "fin_cert"); $("#desk").style.filter = "brightness(1.25)"; setTimeout(() => $("#cert").scrollIntoView({ behavior: calmOn() ? "auto" : "smooth", block: "center" }), 300); }
+        } else if (g) {
+          $("#notyet").innerHTML = `<h2>💪 لم تصل إلى معيار النجاح بعد (${g.score} من 5)</h2><p>${V.notyet}</p><div class="actions"><a class="btn alt" href="portal.html?learn=1">📖 أراجع «هيا نتعلم»</a><button class="btn alt" id="practice">🔁 أتدرّب مع مفتش الكهرباء</button></div>`;
+          $("#practice").onclick = () => { location.hash = ""; };
+        }
+      }
+      // عند العودة من Delightex أو من التقويم الاحتياطي: نعيد قراءة النتيجة المحفوظة
+      window.addEventListener("focus", refreshResult);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshResult(); });
+      window.addEventListener("storage", refreshResult);
+
+      // لوحة المعلمة: تسجيل نتيجة Delightex كما تظهر في شاشة النتائج (الآلية نفسها في البوابة)
+      $("#tOk").onclick = () => {
+        if ($("#tPin").value.trim() !== "419") { $("#tPin").style.background = "#ffd6d6"; return; }
+        const draw = () => {
+          const g = (st().done || {}).goal_check;
+          $("#tBody").innerHTML = `<p>النتيجة المسجّلة: <b>${g ? g.score + " من 5" : "لا شيء"}</b></p>` + [0, 1, 2, 3, 4, 5].map((k) => `<button class="pill" data-gc="${k}">${k} / 5</button>`).join("") + `<br><button class="pill" id="tUnlock">🔓 فتح القرار الأخير لهذا الجهاز</button>`;
+          $("#tBody").querySelectorAll("[data-gc]").forEach((b) => (b.onclick = () => { const k = +b.dataset.gc, s = st(); s.done = s.done || {}; s.done.goal_check = { ok: k >= 4, score: k, t: Date.now(), by: "teacher", src: "delightex" }; BXR.store.set(s); certShown = false; draw(); refreshResult(); }));
+          $("#tUnlock").onclick = () => { const s = st(); s.unlockFinal = true; BXR.store.set(s); enterCmd(); };
+        };
+        draw();
+      };
+
+      // ===== التنقل بين المشهدين برابط واحد: final.html و final.html#control =====
+      function route() { showScene(location.hash === "#control" ? 2 : 1); }
+      window.addEventListener("hashchange", route);
+
+      $("#go").onclick = () => {
+        try { speechSynthesis.speak(new SpeechSynthesisUtterance("")); } catch (e) {}
+        $("#start").remove();
+        route();
+        if (location.hash !== "#control") { BXR.pose("wave"); BXR.say(V.welcome, true, "fin_welcome"); }
+      };
+      muteTxt(); applyCalm(); drawSites();
+      if ((st().done || {}).goal_city) { /* أنهى المفتش سابقًا: يبقى التدريب متاحًا */ }
+
+      // فقاعة بطّور: تظهر مع الكلام ثم تصغر حتى لا تغطي المدينة أو العناوين؛ لمسها يعيد إظهارها
+      (function () {
+        const bub = document.querySelector(".bubble"); let t = 0;
+        const shrink = (txt) => { clearTimeout(t); bub.classList.remove("mini"); t = setTimeout(() => bub.classList.add("mini"), 5000 + String(txt || "").length * 70); };
+        const orig = BXR.say.bind(BXR);
+        BXR.say = function (text, ...r) { shrink(text); return orig(text, ...r); };
+        bub.addEventListener("click", () => { if (bub.classList.toggle("mini")) clearTimeout(t); else shrink(bub.textContent); });
+      })();
+    </script>
+  </body>
+</html>
