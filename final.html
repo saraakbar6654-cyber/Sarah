@@ -110,6 +110,8 @@
       .teacher{margin-top:16px;text-align:center;font:600 15px Tajawal;color:#b9c6ea}
       .teacher input{width:90px;font-size:18px;text-align:center;border-radius:10px;border:2px solid #9aa6c8;padding:4px}
       .teacher .pill{font:800 16px Tajawal;border-radius:999px;border:2px solid #f5c542;background:#0e1d63;color:#fff;padding:6px 12px;margin:3px;cursor:pointer}
+      #station,#finale,#cert,#notyet{scroll-margin-top:80px}
+      .bar{background:#0f1f3d;box-shadow:0 4px 14px #0008}
       .bubble{left:auto;max-width:min(560px,calc(100vw - 32px));cursor:pointer}
       .bubble .say{color:#0f1f3d;font-size:18px;line-height:1.6;max-height:40vh;overflow:auto}
       .bubble.mini .say{display:none}
@@ -147,7 +149,7 @@
             <button slot="ar-button" class="btn arbtn">📱 ضع المدينة على طاولتك (AR)</button>
           </model-viewer>
           <svg id="pathSvg" aria-hidden="true"><polyline id="pathLine" fill="none" stroke="#ffd54a" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round" opacity=".85" /></svg>
-          <model-viewer class="battoor3d" id="b3d" src="models/icons3d/battoor_inspector.glb" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="180deg 80deg auto"></model-viewer>
+          <model-viewer class="battoor3d" id="b3d" src="models/icons3d/battoor_inspector.glb" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>
         </div>
 
         <!-- لوحة الموقع: تظهر عند لمس الموقع فقط -->
@@ -190,7 +192,7 @@
             <model-viewer id="desk" src="models/icons3d/control_desk.glb" alt="غرفة القيادة الكهربائية" camera-controls disable-zoom touch-action="pan-y" environment-image="neutral" exposure="1.1" shadow-intensity="1" camera-orbit="0deg 70deg auto" interaction-prompt="none" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor">
               <button slot="ar-button" class="btn arbtn">📱 ضع غرفة القيادة على طاولتك (AR)</button>
             </model-viewer>
-            <model-viewer class="battoor3d" src="models/icons3d/battoor_engineer.glb" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="180deg 80deg auto"></model-viewer>
+            <model-viewer class="battoor3d" src="models/icons3d/battoor_engineer.glb" alt="" aria-hidden="true" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="0deg 80deg auto"></model-viewer>
           </div>
           <div class="card board">
             <h2 style="text-align:center">🏅 القرار الأخير</h2>
@@ -207,7 +209,7 @@
         <section class="card notyet" id="notyet"></section>
 
         <section class="cert" id="cert" aria-live="polite">
-          <model-viewer src="models/icons3d/certificate_scroll.glb" poster="img/journey/ui/certificate_scroll.png" alt="شهادة مهندس المنامة" disable-zoom interaction-prompt="none" environment-image="neutral" auto-rotate rotation-per-second="15deg" camera-orbit="0deg 80deg auto"></model-viewer>
+          <model-viewer src="models/icons3d/certificate_scroll.glb" poster="img/journey/ui/certificate_scroll.png" alt="شهادة مهندس المنامة" disable-zoom interaction-prompt="none" environment-image="neutral" camera-orbit="90deg 80deg auto"></model-viewer>
           <h2>📜 شهادة مهندس المنامة</h2>
           <p style="font:800 20px/1.7 Tajawal">حكمتَ على صلاحية الدوائر الكهربائية، وبرّرتَ أحكامك بدليل علمي، بصورة مستقلة.<br />النتيجة: <b id="certScore"></b> · <span id="certBy"></span></p>
           <p style="font:700 17px Tajawal">Battoor XR – عوالم الكهرباء · الصف الثالث · مملكة البحرين</p>
@@ -315,7 +317,7 @@
         if (calmOn()) { ms.forEach((m) => (m.cameraOrbit = "0deg 80deg auto")); return; }
         sw += 0.05;
         ms.forEach((m, i) => (m.cameraOrbit = `${(Math.sin(sw + i) * 35).toFixed(1)}deg 80deg auto`));
-        document.querySelectorAll(".battoor3d").forEach((m) => (m.cameraOrbit = `${(180 + Math.sin(sw * 0.8) * 18).toFixed(1)}deg 80deg auto`));
+        document.querySelectorAll(".battoor3d").forEach((m) => (m.cameraOrbit = `${(Math.sin(sw * 0.8) * 18).toFixed(1)}deg 80deg auto`));
       }, 60);
 
       // ===== اللوحات: لوحة واحدة فقط في كل مرة =====
