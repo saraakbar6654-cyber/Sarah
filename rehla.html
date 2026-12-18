@@ -424,7 +424,7 @@
       const ASSESS5 = ["أفحص خمس دوائر كهربائية جديدة.", "أحكم على صلاحية كل دائرة لإضاءة المصباح.", "أختار الدليل العلمي الذي يبرر حكمي.", "أجيب بصورة مستقلة دون تلميحات أو مساعدة.", "أحقق النجاح عندما يصح حكمي ودليلي في ٤ دوائر من ٥ على الأقل."];
       // اللوحات المنبثقة (لوحة واحدة فقط في كل مرة)
       const PANELS = {
-        goal: { t: "🎯 هدفي التعليمي", key: "r_goal", say: GOAL, html: () => `<img src="img/rehla/board_goal.jpg" alt="شريحة هدفنا التعليمي"><div class="goal">${GOAL}</div><div class="kid">${KID}</div>` },
+        goal: { t: "🎯 هدفي التعليمي", key: "r_goal_obj", say: GOAL, html: () => `<img src="img/rehla/board_goal.jpg" alt="شريحة هدفنا التعليمي"><div class="goal">${GOAL}</div><div class="kid">${KID}</div>` },
         nav: { t: "🧭 كيف أتنقل في رحلة النور؟", key: "r_nav", say: V.nav, html: () => `<img src="img/rehla/board_navigation.jpg" alt="شريحة كيف أتنقل">` + list(NAV6) + `<p>إذا تعذّر تشغيل الكاميرا، أستخدم النسخة البديلة.</p>` },
         safety: { t: "🛡️ سلامتي أولًا", key: "r_safety", say: V.safety, html: () => `<img src="img/rehla/board_safety.jpg" alt="شريحة سلامتي أولًا">` + list(SAFE7, "ul") },
         guide: { t: "🔍 كيف أعيد النور إلى المنامة؟", key: "r_guide", say: GUIDE6.join(" "), ok: "فهمت، أبدأ التفتيش", html: () => list(GUIDE6) },
