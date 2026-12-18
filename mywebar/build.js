@@ -16,14 +16,14 @@ const mk=(k,type,url,pos,w,opt={})=>{
    : type==='glb'? {object_list_id:2,vars:{url},rules:{url:'required|url|max:2048'},object_list_version_id:524,allow_upload:{url:{maxSize:52428800,ext:['glb','fbx','dae']}}}
    : {object_list_id:15,vars:{url,muted:'0',autoplay:'1',loop:'0',volume:'1'},rules:{url:'required|url|max:2048',muted:'boolean',autoplay:'boolean',loop:'boolean',volume:'numeric'},object_list_version_id:526,allow_upload:{url:{maxSize:52428800,ext:['mp3']}}};
   const sc= type==='img'? w*K : w;
-  const o=Object.assign({id,caption:k,transform_scale_x:sc,transform_scale_y:sc,transform_scale_z:sc,transform_pos_x:pos[0],transform_pos_y:pos[1],transform_pos_z:pos[2],transform_rot_x:0,transform_rot_y:opt.ry||0,transform_rot_z:0,transform_rot_w:0,visible:true},base);
+  const o=Object.assign({id,caption:k,transform_scale_x:sc,transform_scale_y:sc,transform_scale_z:sc,transform_pos_x:pos[0],transform_pos_y:pos[1],transform_pos_z:pos[2],transform_rot_x:0,transform_rot_y:opt.q?opt.q[1]:0,transform_rot_z:0,transform_rot_w:opt.q?opt.q[3]:0,visible:true},base);
   objs[k]={id,o,pos,scene:opt.scene,beh:[],opt};
   return objs[k];
 };
 const B=(o,list,src,vars)=>o.beh.push({id:rid(),behaviour_list_id:list,source_page_object_id:src,page_object_id:o.id,vars});
 const RULES={15:{Do_show:'boolean|required',Do_hide:'boolean|required'},14:{Move_end_position:'regex:/^-?\\d+(\\.\\d+)?;-?\\d+(\\.\\d+)?;-?\\d+(\\.\\d+)?$/|required',Move_speed:'required|min:0.01|max:10000|numeric',Delay:'numeric'},3:{url:'required|url|max:2048'},1:{url:'required|url|max:2048',target:'required|in:_blank,_self,_parent,_top'},8:{Rotate_by_default:'required|boolean',Rotation_speed_in_degrees_per_second:'required|numeric'},7:{Index:'required|integer|min:0',Loop:'required|boolean',Stop_animation_on_last_frame:'boolean',Delay:'integer|min:0'}};
 // ---------- layout ----------
-const T=[0,1.85,-0.4], BD=[0,1.08,-0.4], BAT=[1.3,0.3,-0.1], LST=[-1.25,1.85,-0.35], NX=[-0.95,0.2,0.15], PV=[0.95,0.2,0.15], ACT=[0,0.2,0.25], HNX=[-0.95,0.55,0.2];
+const T=[0,1.85,-0.4], BD=[0,1.08,-0.4], BAT=[1.5,0.3,-0.1], LST=[-1.25,1.85,-0.35], NX=[-0.95,0.2,0.15], PV=[0.95,0.2,0.15], ACT=[0,0.2,0.25], HNX=[-0.95,0.55,0.2];
 const sceneVoice={1:'r_welcome',2:'r_goal',3:'r_map',4:'r_nav',5:'r_safety',6:'r_insp',7:'r_guide',8:'r_insp_done',9:'r_assess',10:'r_cmd'};
 const listenVoice={1:'r_welcome',2:'r_goal_obj',3:'r_map',4:'r_nav',5:'r_safety',6:'r_guide',7:'r_guide',8:'r_insp_done',9:'r_assess_steps',10:'r_cmd'};
 const S={};
@@ -46,7 +46,7 @@ for(const n of [2,3,4,5,6,7,8,9,10,11]){
   add(n,'prev','img',I('prev_'+n),PV,0.6);
   if(listenVoice[n]) add(n,'listen','img',I('btn_listen'),LST,0.55);
 }
-for(const [n,[b,bat]] of Object.entries(boards)){ add(+n,'board','img',G+'img/rehla/'+b+'.jpg',BD,1.6); add(+n,'battoor','glb',M(bat),BAT,0.75); }
+for(const [n,[b,bat]] of Object.entries(boards)){ add(+n,'board','img',G+'img/rehla/'+b+'.jpg',BD,1.6); add(+n,'battoor','glb',M(bat),BAT,0.75,bat==='battoor_engineer'?{q:[0,-0.7071,0,0.7071]}:{}); }
 add(2,'hint','img',I('hint_listen'),[-1.25,2.1,-0.3],0.42,{hint:'listen'});
 add(6,'hint','img',I('hint_read'),[-0.95,0.5,0.2],0.45,{hint:'next'});
 // 7 activity
@@ -63,14 +63,14 @@ add(8,'battoor','glb',M('battoor_celebrate'),BAT,0.75);
 add(8,'hint','img',I('hint_final'),HNX,0.48,{hint:'next'});
 // 10 command room
 add(10,'board','img',I('board_10'),[0,1.3,-0.45],1.35);
-add(10,'desk','glb',M('control_desk'),[0,0.45,-0.4],0.6);
-add(10,'battoor','glb',M('battoor_engineer'),BAT,0.75);
+add(10,'desk','glb',M('control_desk'),[0,0.5,-0.4],0.95);
+add(10,'battoor','glb',M('battoor_engineer'),BAT,0.75,{q:[0,-0.7071,0,0.7071]});
 add(10,'ready','img',I('btn_ready'),ACT,0.55,{link:'https://edu.delightex.com/BGV-RVR',voice:'r_ready'});
 add(10,'backup','img',I('btn_backup'),[0,-0.1,0.3],0.75,{link:G+'w-goal-check.html'});
 add(10,'hint','img',I('hint_here'),[0,0.48,0.3],0.4,{hint:'ready'});
 // 11 closing
 add(11,'board','img',I('board_11'),[0,1.3,-0.45],1.35);
-add(11,'battoor','glb',M('battoor_engineer'),BAT,0.75);
+add(11,'battoor','glb',M('battoor_engineer'),BAT,0.75,{q:[0,-0.7071,0,0.7071]});
 add(11,'cert','img',I('btn_cert'),[0,0.5,0.2],0.6,{link:G+'rehla.html#s11'});
 add(11,'book','img',I('btn_book'),[-0.55,0.12,0.25],0.6);
 add(11,'end','img',I('btn_end'),[0.3,0.12,0.25],0.5);
