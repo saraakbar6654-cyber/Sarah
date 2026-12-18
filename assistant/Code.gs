@@ -77,9 +77,9 @@ function doPost(e) {
     const payload = {
       systemInstruction: {parts: [{text: sys}]},
       contents: contents,
-      generationConfig: {maxOutputTokens: 300, temperature: 0.4},
+      generationConfig: {maxOutputTokens: 1024, temperature: 0.4},
       safetySettings: ['HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT']
-        .map(function (c) { return {category: c, threshold: 'BLOCK_LOW_AND_ABOVE'}; })
+        .map(function (c) { return {category: c, threshold: 'BLOCK_ONLY_HIGH'}; })
     };
     const res = UrlFetchApp.fetch(
       'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
@@ -88,7 +88,7 @@ function doPost(e) {
     const data = JSON.parse(res.getContentText());
     const c = data && data.candidates && data.candidates[0];
     let text = c && c.content && c.content.parts ? c.content.parts.map(function (p) { return p.text || ''; }).join('').trim() : '';
-    if (!text) return out_({ok: false, answer: 'لم أفهم جيدًا. اسألني بطريقة أخرى عن الكهرباء.'});
+    if (!text) return out_({ok: false, why: (c && c.finishReason) || (data && data.promptFeedback && data.promptFeedback.blockReason) || (data && data.error && data.error.status) || 'EMPTY', answer: 'لم أفهم جيدًا. اسألني بطريقة أخرى عن الكهرباء.'});
     if (LEAK.test(text)) text = 'لنفكر معًا: تتبّع المسار بإصبعك. هل هو مكتمل؟ وهل المواد موصلة؟';
     return out_({ok: true, answer: text.replace(/[*#`]/g, '')});
   } catch (err) {
