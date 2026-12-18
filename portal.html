@@ -789,6 +789,8 @@
         if (!S.world) S = Object.assign(S, { world: w, done: S.done || {}, via: "link" });
         if (S.world === w || S.support === w) S.scene = 3 + w;
       }
+      // زر «هيا نتعلم» في ملتقى Assemblr: يفتح محطة المعرفة مباشرة إن كانت مفتوحة لهذا التلميذ
+      if (Q.has("learn") && S.world) S.scene = 7;
       S.done = S.done || {};
       S.learn = S.learn || {};
       BXR.store.set(S);
